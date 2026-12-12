@@ -229,7 +229,7 @@ def test_delayed_paper_execution_collar_and_unset_double() -> None:
     from types import SimpleNamespace
     import math
     from ib_async import Future, StopLimitOrder
-    from ib_async.objects import UNSET_DOUBLE
+    from ib_async.util import UNSET_DOUBLE
     from ibkr_execution import IBKRNQBotRunner
     from strategy import TradeSignal
 

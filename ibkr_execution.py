@@ -36,7 +36,7 @@ from ib_async import (
     Trade,
     util,
 )
-from ib_async.objects import UNSET_DOUBLE
+from ib_async.util import UNSET_DOUBLE
 
 from config import BotConfig
 from economic_calendar import EconomicCalendar
