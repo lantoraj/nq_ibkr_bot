@@ -1380,31 +1380,44 @@ def test_mr_b_signal_filters_sl_cap_and_causal_daily_ema50() -> None:
     reg2 = compute_daily_ema_regime(closes_crash_last, ema_period=50)
     assert bool(reg2.iloc[-1]["daily_bull_50"]) is True
 
-    # 2. Signal filter checks
+    # Fail-closed check: < 50 prior days must NEVER enable daily_bull_50
+    reg_short = compute_daily_ema_regime(closes_up.iloc[:30], ema_period=50)
+    assert bool(reg_short["daily_bull_50"].any()) is False
+
+    # 2. Signal filter checks (with >= 55-bar warmup + fail-closed <55-bar guard)
     cfg = BotConfig()
     cfg.strategy.enable_mr_b = True
     cfg.strategy.mr_b_max_sl_points = 45.0
     strat = NQIntradayStrategy(cfg.strategy, cfg.risk, cfg.contract)
 
-    ts = pd.date_range("2026-10-20 11:00:00", periods=3, freq="2min", tz="America/New_York").tz_convert("UTC")
+    n_bars = 60
+    ts = pd.date_range("2026-10-20 09:30:00", periods=n_bars, freq="2min", tz="America/New_York").tz_convert("UTC")
+    opens = [25000.0] * (n_bars - 3) + [25010.0, 25005.0, 24992.0]
+    highs = [25005.0] * (n_bars - 3) + [25012.0, 25006.0, 25004.0]
+    lows = [24995.0] * (n_bars - 3) + [24998.0, 24990.0, 24991.0]
+    closes = [25000.0] * (n_bars - 3) + [25000.0, 24994.0, 25000.0]
+    vz = [0.0] * (n_bars - 3) + [-1.8, -2.2, -2.1]
     df = pd.DataFrame(
         {
             "timestamp": ts,
-            "open": [25010.0, 25005.0, 24992.0],
-            "high": [25012.0, 25006.0, 25004.0],
-            "low": [24998.0, 24990.0, 24991.0],
-            "close": [25000.0, 24994.0, 25000.0],  # bar 2 > bar 2 open (24992) and > bar 1 close (24994)
-            "volume": [1000.0, 1100.0, 1200.0],
-            "vwap": [25050.0, 25050.0, 25050.0],
-            "vwap_z": [-1.8, -2.2, -2.1],
-            "atr": [30.0, 30.0, 30.0],
-            "atr_pct": [0.120, 0.120, 0.120],
-            "rsi": [40.0, 38.0, 42.0],
-            "ema_fast": [25010.0, 25005.0, 25003.0],
-            "ema_slow": [25020.0, 25015.0, 25012.0],
-            "daily_bull_50": [True, True, True],
+            "open": opens,
+            "high": highs,
+            "low": lows,
+            "close": closes,  # final bar > open (24992) and > prev close (24994)
+            "volume": [1000.0] * (n_bars - 3) + [1000.0, 1100.0, 1200.0],
+            "vwap": [25050.0] * n_bars,
+            "vwap_z": vz,
+            "atr": [30.0] * n_bars,
+            "atr_pct": [0.120] * n_bars,
+            "rsi": [40.0] * (n_bars - 2) + [38.0, 42.0],
+            "ema_fast": [25010.0] * (n_bars - 2) + [25005.0, 25003.0],
+            "ema_slow": [25020.0] * (n_bars - 2) + [25015.0, 25012.0],
+            "daily_bull_50": [True] * n_bars,
         }
     )
+
+    # Insufficient warmup (< 55 bars) fails closed
+    assert strat.evaluate_mr_b_bar(df.iloc[10:].reset_index(drop=True), idx=-1) is None
 
     # SL cap: 2 * 30 = 60 -> capped at 45.0 pts; fixed VWAP TP = 25050.0 (RR = 50/45 = 1.11 >= 0.80)
     sig = strat.evaluate_mr_b_bar(df, idx=-1)
@@ -1415,19 +1428,20 @@ def test_mr_b_signal_filters_sl_cap_and_causal_daily_ema50() -> None:
     assert sig.stop_loss == 24955.0
     assert sig.take_profit == 25050.0
 
+    last_i = n_bars - 1
     # Half-open ATR% bounds [0.050, 0.150)
     df_lo = df.copy()
-    df_lo.at[2, "atr_pct"] = 0.049
+    df_lo.at[last_i, "atr_pct"] = 0.049
     assert strat.evaluate_mr_b_bar(df_lo, idx=-1) is None
 
     df_exact_lo = df.copy()
-    df_exact_lo.at[2, "atr_pct"] = 0.050
-    df_exact_lo.at[2, "atr"] = 12.5
+    df_exact_lo.at[last_i, "atr_pct"] = 0.050
+    df_exact_lo.at[last_i, "atr"] = 12.5
     sig_lo = strat.evaluate_mr_b_bar(df_exact_lo, idx=-1)
     assert sig_lo is not None and sig_lo.stop_distance_points == 25.0
 
     df_hi = df.copy()
-    df_hi.at[2, "atr_pct"] = 0.150
+    df_hi.at[last_i, "atr_pct"] = 0.150
     assert strat.evaluate_mr_b_bar(df_hi, idx=-1) is None
 
     # Bull50 False or override False blocks signal
@@ -1435,14 +1449,14 @@ def test_mr_b_signal_filters_sl_cap_and_causal_daily_ema50() -> None:
 
     # Min RR < 0.80 blocks signal (sl_dist=45, VWAP distance=30 -> RR=0.67 < 0.80)
     df_rr = df.copy()
-    df_rr.at[2, "vwap"] = 25030.0
+    df_rr.at[last_i, "vwap"] = 25030.0
     assert strat.evaluate_mr_b_bar(df_rr, idx=-1) is None
 
     # SL floor 8.0 pts
     df_floor = df.copy()
-    df_floor.at[2, "atr"] = 3.0
-    df_floor.at[2, "atr_pct"] = 0.060
-    df_floor.at[2, "vwap"] = 25010.0  # RR = 10/8 = 1.25 >= 0.80
+    df_floor.at[last_i, "atr"] = 3.0
+    df_floor.at[last_i, "atr_pct"] = 0.060
+    df_floor.at[last_i, "vwap"] = 25010.0  # RR = 10/8 = 1.25 >= 0.80
     sig_floor = strat.evaluate_mr_b_bar(df_floor, idx=-1)
     assert sig_floor is not None and sig_floor.stop_distance_points == 8.0
 
@@ -1787,6 +1801,7 @@ def test_runner_mr_b_bracket_no_scaleout_reanchor_preempt_and_recovery(tmp_path)
         }
     )
     runner.strategy.evaluate_bar = lambda d, idx=-1: v42_sig
+    runner._is_signal_bar_stale = lambda lag: (False, "")
     bar_df = pd.DataFrame(
         {
             "timestamp": [
@@ -1911,12 +1926,13 @@ def test_collar_35_stale_lag_guard_and_immediate_close_cleanup(tmp_path) -> None
     cfg.risk.enable_partial_tp = True
     cfg.risk.max_daily_loss_usd = 1000.0
 
-    # Verify _is_signal_bar_stale bounds (20s..300s blocked; fresh <=20s & delayed >=300s allowed)
+    # Verify _is_signal_bar_stale blocks all lags > 20s (no 300s bypass)
     runner = IBKRNQBotRunner(cfg, mode="paper")
     assert runner._is_signal_bar_stale(4.0)[0] is False
     stale, reason = runner._is_signal_bar_stale(35.0)
     assert stale is True and "Stale signal bar lag" in reason
-    assert runner._is_signal_bar_stale(600.0)[0] is False  # IBKR 10m delayed fallback unaffected
+    assert runner._is_signal_bar_stale(300.0)[0] is True
+    assert runner._is_signal_bar_stale(600.0)[0] is True
 
     runner.journal = TradeJournal(base_dir=str(tmp_path / "j_lag"), timezone="America/New_York")
     runner.contract = Future(conId=815824267, symbol="MNQ", localSymbol="MNQZ6", multiplier="2", exchange="CME", currency="USD")
@@ -2027,3 +2043,317 @@ def test_collar_35_stale_lag_guard_and_immediate_close_cleanup(tmp_path) -> None
     assert runner._signal_bar_ts is None
     assert runner._trade_entry_price is None
     assert runner._be_moved is False
+
+
+def test_tier1_tv_refuses_unadjusted_cfd_fallback() -> None:
+    """TradingViewDataFeed must fail closed when CME futures bars are empty instead of returning unadjusted CFDs."""
+    import pytest
+    from tv_data_feed import TradingViewDataFeed
+
+    prx_df = pd.DataFrame(
+        {
+            "timestamp": pd.date_range("2026-12-08 14:30:00", periods=5, freq="2min", tz="UTC"),
+            "open": [22000.0] * 5,
+            "high": [22010.0] * 5,
+            "low": [21995.0] * 5,
+            "close": [22005.0] * 5,
+            "volume": [100.0] * 5,
+        }
+    )
+    tv = TradingViewDataFeed()
+    tv._fetch_dual_series = lambda **kwargs: (
+        pd.DataFrame(columns=["timestamp", "open", "high", "low", "close", "volume"]),
+        "delayed",
+        prx_df,
+        "streaming",
+    )
+    with pytest.raises(RuntimeError, match="refusing unadjusted CFD proxy"):
+        tv.fetch_bars("MNQZ6", "MNQ", "2 mins", 50)
+
+
+def test_tier1_stale_bar_no_upper_bypass_and_bar_size_seconds() -> None:
+    """Verify stale-bar guard has no >=300s bypass and bar_size parser handles all timeframes."""
+    from ibkr_execution import IBKRNQBotRunner
+
+    cfg = BotConfig()
+    runner = IBKRNQBotRunner(cfg, mode="paper")
+    assert runner._bar_size_seconds() == 120.0
+    cfg.strategy.bar_size = "1 min"
+    assert runner._bar_size_seconds() == 60.0
+    cfg.strategy.bar_size = "5 mins"
+    assert runner._bar_size_seconds() == 300.0
+    cfg.strategy.bar_size = "30 secs"
+    assert runner._bar_size_seconds() == 30.0
+    cfg.strategy.bar_size = "2 mins"
+
+    assert runner._is_signal_bar_stale(4.0)[0] is False
+    assert runner._is_signal_bar_stale(20.0)[0] is False
+    assert runner._is_signal_bar_stale(21.0)[0] is True
+    assert runner._is_signal_bar_stale(300.0)[0] is True
+    assert runner._is_signal_bar_stale(350.0)[0] is True
+    assert runner._is_signal_bar_stale(600.0)[0] is True
+
+
+def test_tier1_preempt_v42_fomc_ordering_and_deferred_kill_switch(tmp_path) -> None:
+    """Verify FOMC 13:56 ET flatten beats PREEMPT_V42 and deferred MR-B loss enforces RTH kill-switch."""
+    from types import SimpleNamespace
+    from ib_async import Future
+    from ibkr_execution import IBKRNQBotRunner
+    from strategy import TradeSignal
+    from trade_journal import TradeJournal
+
+    cfg = BotConfig()
+    cfg.strategy.enable_mr_b = True
+    cfg.risk.fixed_contracts = 2
+    cfg.risk.mr_b_contracts = 2
+    cfg.risk.max_daily_loss_usd = 1000.0
+
+    # 1. On FOMC day at 13:56 ET, FOMC_FLAT must run BEFORE PREEMPT_V42
+    runner = IBKRNQBotRunner(cfg, mode="paper")
+    runner.journal = TradeJournal(base_dir=str(tmp_path / "j_fomc_preempt"), timezone="America/New_York")
+    runner.contract = Future(conId=815824267, symbol="MNQ", localSymbol="MNQZ6", multiplier="2", exchange="CME", currency="USD")
+    runner._send_discord_alert = lambda *a, **k: None
+    runner._is_signal_bar_stale = lambda lag: (False, "")
+
+    req_ids = iter(range(9000, 9100))
+    placed_orders = []
+    positions = [SimpleNamespace(contract=runner.contract, position=2.0, avgCost=25000.0 * 2.0)]
+    open_trades = []
+    runner.ib.client = SimpleNamespace(getReqId=lambda: next(req_ids), isConnected=lambda: False)
+    runner.ib.placeOrder = lambda c, o: placed_orders.append(o) or SimpleNamespace(contract=c, order=o)
+    runner.ib.cancelOrder = lambda o: None
+    runner.ib.openTrades = lambda: list(open_trades)
+    runner.ib.trades = lambda: list(open_trades)
+    runner.ib.positions = lambda: list(positions)
+
+    mr_sig = TradeSignal(
+        timestamp=pd.Timestamp("2026-10-28 13:40:00-04:00"),
+        direction="LONG", reason="MR-B Dip", entry_price=25000.0, stop_loss=24960.0,
+        take_profit=25050.0, stop_distance_points=40.0, atr=30.0, rsi=40.0,
+        vwap=25050.0, ema_fast=25010.0, ema_slow=25020.0, strategy_id="MR-B",
+    )
+    v42_sig = TradeSignal(
+        timestamp=pd.Timestamp("2026-10-28 13:56:00-04:00"),
+        direction="SHORT", reason="Bearish Pullback", entry_price=24990.0, stop_loss=25020.0,
+        take_profit=24900.0, stop_distance_points=30.0, atr=30.0, rsi=42.0,
+        vwap=25010.0, ema_fast=24995.0, ema_slow=25005.0, strategy_id="v4.2",
+    )
+    runner._active_signal = mr_sig
+    runner._active_strategy_id = "MR-B"
+    runner.strategy.prepare_dataframe = lambda d: d.assign(
+        vwap=25010.0, ema_fast=24995.0, ema_slow=25005.0, vwap_z=-0.5, hurst=0.55, kalman_vel_atr=-0.2,
+    )
+    runner.strategy.evaluate_bar = lambda d, idx=-1: v42_sig
+
+    fomc_bars = pd.DataFrame(
+        {
+            "timestamp": [
+                pd.Timestamp("2026-10-28 13:54:00-04:00").tz_convert("UTC"),
+                pd.Timestamp("2026-10-28 13:56:00-04:00").tz_convert("UTC"),
+            ],
+            "open": [25000.0, 24995.0],
+            "high": [25005.0, 24996.0],
+            "low": [24992.0, 24988.0],
+            "close": [24995.0, 24990.0],
+            "volume": [1000.0, 1200.0],
+        }
+    )
+    runner._on_bar_update(fomc_bars, has_new_bar=True)
+    assert len(placed_orders) == 1
+    assert placed_orders[0].orderType == "MKT"
+    assert placed_orders[0].orderRef == "MR-B:FOMC_FLAT"
+
+    # 2. Deferred commissionReport kill-switch check inside _preempt_mr_b_for_v42
+    runner2 = IBKRNQBotRunner(cfg, mode="paper")
+    runner2.journal = TradeJournal(base_dir=str(tmp_path / "j_def_kill"), timezone="America/New_York")
+    runner2.contract = runner.contract
+    runner2._send_discord_alert = lambda *a, **k: None
+    runner2.risk.check_and_reset_session(pd.Timestamp("2026-10-20 11:00:00-04:00"))
+    runner2.risk.state.rth_realized_pnl_usd = -960.0  # $40 buffer left under -$1000 limit
+    runner2._active_signal = mr_sig
+    runner2._active_strategy_id = "MR-B"
+    runner2._trade_entry_price = 25000.0
+    runner2._trade_direction = "LONG"
+    runner2._current_trade_filled_qty = 2
+
+    placed2 = []
+    pos2 = [SimpleNamespace(contract=runner.contract, position=2.0, avgCost=25000.0 * 2.0)]
+
+    def _flat_place(c, o):
+        placed2.append(o)
+        if getattr(o, "orderType", "") == "MKT":
+            pos2.clear()
+        return SimpleNamespace(contract=c, order=o)
+
+    req2 = iter(range(9200, 9300))
+    runner2.ib.client = SimpleNamespace(getReqId=lambda: next(req2), isConnected=lambda: False)
+    runner2.ib.placeOrder = _flat_place
+    runner2.ib.openTrades = lambda: []
+    runner2.ib.positions = lambda: list(pos2)
+
+    # Flattening 2 MNQ LONG @ 24985 = -$60 gross (-$62.48 net) -> projected -$1022.48 <= -$1000!
+    ok_preempt = runner2._preempt_mr_b_for_v42(v42_sig, pd.Timestamp("2026-10-20 11:00:00-04:00"), 24985.0, has_pos=True)
+    assert ok_preempt is False
+    assert len(placed2) == 1 and placed2[0].orderType == "MKT"  # ZERO v4.2 orders submitted
+    # No double-counting: rth_realized_pnl_usd waits cleanly for real _on_commission_report
+    assert runner2.risk.state.rth_realized_pnl_usd == -960.0
+
+
+def test_tier1_restart_recovery_preserves_1r_timer_and_cancels_orphans(tmp_path) -> None:
+    """Verify _recover_active_trade restores original 1R + hold timer from journal and cancels orphans when flat."""
+    from types import SimpleNamespace
+    from ib_async import Future, LimitOrder, StopOrder
+    from ibkr_execution import IBKRNQBotRunner
+    from trade_journal import TradeJournal
+
+    cfg = BotConfig()
+    cfg.risk.fixed_contracts = 2
+    cfg.risk.max_daily_loss_usd = 1000.0
+
+    runner = IBKRNQBotRunner(cfg, mode="paper")
+    j = TradeJournal(base_dir=str(tmp_path / "j_recover_1r"), timezone="America/New_York")
+    runner.journal = j
+    runner.contract = Future(conId=815824267, symbol="MNQ", localSymbol="MNQZ6", multiplier="2", exchange="CME", currency="USD")
+    runner.bar_count = 100
+
+    fill_ts = pd.Timestamp.now(tz="UTC") - pd.Timedelta(minutes=30)
+    j.log(
+        "entry_filled",
+        bar_ts=fill_ts - pd.Timedelta(minutes=2),
+        strategy_id="v4.2",
+        direction="LONG",
+        quantity=2,
+        signal_price=25000.0,
+        fill_price=25000.0,
+        stop_loss=24960.0,  # true 1R = 40.0 pts
+        take_profit=25200.0,
+        take_profit_1=25080.0,
+        filled_at_utc=fill_ts,
+    )
+    j.log(
+        "stop_moved",
+        bar_ts=fill_ts + pd.Timedelta(minutes=12),
+        kind="time_decay",
+        direction="LONG",
+        new_stop=24984.0,  # -0.40R stop (16 pts away)
+        entry_price=25000.0,
+    )
+
+    stp = StopOrder(action="SELL", totalQuantity=2, stopPrice=24984.0)
+    stp.orderRef = "v4.2:101"
+    tp1 = LimitOrder(action="SELL", totalQuantity=1, lmtPrice=25080.0)
+    tp1.parentId = 101
+    tp2 = LimitOrder(action="SELL", totalQuantity=1, lmtPrice=25200.0)
+    tp2.parentId = 101
+
+    runner.ib.positions = lambda: [SimpleNamespace(contract=runner.contract, position=2.0, avgCost=25000.0 * 2.0)]
+    runner.ib.reqAllOpenOrders = lambda: [
+        SimpleNamespace(contract=runner.contract, order=stp, orderStatus=SimpleNamespace(status="Submitted")),
+        SimpleNamespace(contract=runner.contract, order=tp1, orderStatus=SimpleNamespace(status="Submitted")),
+        SimpleNamespace(contract=runner.contract, order=tp2, orderStatus=SimpleNamespace(status="Submitted")),
+    ]
+    runner._recover_active_trade()
+
+    assert runner._active_signal is not None
+    assert runner._active_signal.stop_distance_points == 40.0  # Original 1R preserved, NOT 16.0!
+    assert runner._trade_initial_sl == 24960.0
+    assert runner._decay_moved is True
+    assert runner._be_moved is False
+    assert runner._post_fill_bars >= 14
+    assert runner._trade_filled_ts_utc == fill_ts
+
+    # When flat on restart, orphaned working entry orders must be cancelled
+    orphan_ord = LimitOrder(action="BUY", totalQuantity=1, lmtPrice=25002.0)
+    orphan_ord.orderId = 5555
+    cancelled = []
+    runner_flat = IBKRNQBotRunner(cfg, mode="paper")
+    runner_flat.journal = j
+    runner_flat.contract = runner.contract
+    runner_flat.ib.positions = lambda: []
+    runner_flat.ib.reqAllOpenOrders = lambda: [
+        SimpleNamespace(contract=runner.contract, order=orphan_ord, orderStatus=SimpleNamespace(status="Submitted")),
+    ]
+    runner_flat.ib.cancelOrder = lambda o: cancelled.append(o)
+    runner_flat._recover_active_trade()
+    assert orphan_ord in cancelled
+
+
+def test_tier1_us_holidays_and_early_close_half_days() -> None:
+    """Verify full US market holidays stay flat and 13:00 ET half-days cut off entries at 12:30 ET & flatten 12:55 ET."""
+    cfg = BotConfig()
+    cfg.strategy.enable_mr_b = True
+    rm = RiskManager(cfg.risk, cfg.contract)
+
+    # Full-day NYSE/CME equity holidays block both v4.2 and MR-B
+    for hol_ts_str in (
+        "2026-01-01 11:00:00-05:00",  # New Year's Day
+        "2026-04-03 11:00:00-04:00",  # Good Friday
+        "2026-07-03 11:00:00-04:00",  # Independence Day (Observed Friday)
+        "2026-11-26 11:00:00-05:00",  # Thanksgiving Day
+        "2026-12-25 11:00:00-05:00",  # Christmas Day
+    ):
+        ts_hol = pd.Timestamp(hol_ts_str)
+        ok_v, reason_v = rm.can_open_trade(ts_hol, 100)
+        ok_m, reason_m = rm.can_open_mr_b_trade(ts_hol, 100)
+        assert ok_v is False and "Holiday" in reason_v
+        assert ok_m is False and "Holiday" in reason_m
+
+    # 13:00 ET half-day early-close days
+    for half_day in ("2025-07-03", "2026-11-27", "2026-12-24"):
+        ts_ok = pd.Timestamp(f"{half_day} 11:00:00", tz="America/New_York")
+        ts_cutoff = pd.Timestamp(f"{half_day} 12:32:00", tz="America/New_York")
+        ts_pre_flat = pd.Timestamp(f"{half_day} 12:50:00", tz="America/New_York")
+        ts_flat = pd.Timestamp(f"{half_day} 12:55:00", tz="America/New_York")
+
+        assert rm.is_early_close_day(ts_ok)[0] is True
+        assert rm.can_open_trade(ts_ok, 10)[0] is True
+        assert rm.can_open_mr_b_trade(ts_ok, 10)[0] is True
+
+        assert rm.can_open_trade(ts_cutoff, 20)[0] is False
+        assert rm.can_open_mr_b_trade(ts_cutoff, 20)[0] is False
+
+        assert rm.should_flatten_eod(ts_pre_flat) is False
+        assert rm.should_flatten_eod(ts_flat) is True
+
+    # Regular trading day (2026-12-08) is neither holiday nor early close
+    ts_reg = pd.Timestamp("2026-12-08 13:00:00", tz="America/New_York")
+    assert rm.is_market_holiday(ts_reg)[0] is False
+    assert rm.is_early_close_day(ts_reg)[0] is False
+    assert rm.can_open_trade(ts_reg, 50)[0] is True
+    assert rm.should_flatten_eod(ts_reg) is False
+
+
+def test_resolve_front_month_contract_auto_rolls_before_expiry(monkeypatch) -> None:
+    """Verify resolve_front_month_contract holds Z6 on Dec 11 and auto-rolls to H7 on Dec 12 (roll_days=6)."""
+    from datetime import datetime as real_datetime
+    from types import SimpleNamespace
+    from ib_async import Future
+    import ibkr_execution
+    from ibkr_execution import IBKRNQBotRunner
+
+    z6 = Future(conId=815824267, symbol="MNQ", localSymbol="MNQZ6", lastTradeDateOrContractMonth="20261218", exchange="CME", currency="USD")
+    h7 = Future(conId=849301111, symbol="MNQ", localSymbol="MNQH7", lastTradeDateOrContractMonth="20270319", exchange="CME", currency="USD")
+    details = [SimpleNamespace(contract=h7), SimpleNamespace(contract=z6)]
+
+    # 1. Friday before expiry week (2026-12-11, 7 days out): stay on MNQZ6
+    cfg1 = BotConfig()
+    cfg1.contract.roll_days_before_expiry = 6
+    r1 = IBKRNQBotRunner(cfg1, mode="paper")
+    r1.ib.reqContractDetails = lambda probe: details
+    monkeypatch.setattr(ibkr_execution, "datetime", SimpleNamespace(now=lambda: real_datetime(2026, 12, 11, 10, 0)))
+    c1 = r1.resolve_front_month_contract()
+    assert c1.localSymbol == "MNQZ6"
+
+    # 2. Saturday before expiry week (2026-12-12, 6 days out): roll to MNQH7
+    monkeypatch.setattr(ibkr_execution, "datetime", SimpleNamespace(now=lambda: real_datetime(2026, 12, 12, 8, 0)))
+    c2 = r1.resolve_front_month_contract()
+    assert c2.localSymbol == "MNQH7"
+
+    # 3. roll_days=0 keeps Z6 even on expiry day (2026-12-18)
+    cfg0 = BotConfig()
+    cfg0.contract.roll_days_before_expiry = 0
+    r0 = IBKRNQBotRunner(cfg0, mode="paper")
+    r0.ib.reqContractDetails = lambda probe: details
+    monkeypatch.setattr(ibkr_execution, "datetime", SimpleNamespace(now=lambda: real_datetime(2026, 12, 18, 8, 0)))
+    c3 = r0.resolve_front_month_contract()
+    assert c3.localSymbol == "MNQZ6"

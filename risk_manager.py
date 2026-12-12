@@ -17,7 +17,11 @@ import pandas as pd
 import pytz
 
 from config import ContractConfig, RiskConfig
-from economic_calendar import is_fomc_decision_date
+from economic_calendar import (
+    get_us_equity_early_close_name,
+    get_us_equity_holiday_name,
+    is_fomc_decision_date,
+)
 
 
 @dataclass
@@ -112,19 +116,51 @@ class RiskManager:
                 self.state.account_halted = False
                 self.state.account_halt_reason = ""
 
+    def is_market_holiday(self, ts: pd.Timestamp) -> Tuple[bool, str]:
+        """Return (True, holiday_name) if `ts` falls on a full US NYSE/CME equity holiday."""
+        name = get_us_equity_holiday_name(ts, timezone_name=self.r_cfg.timezone)
+        if name:
+            return True, name
+        return False, ""
+
+    def is_early_close_day(self, ts: pd.Timestamp) -> Tuple[bool, str]:
+        """Return (True, half_day_name) if `ts` falls on a 13:00 ET US equity early-close session."""
+        name = get_us_equity_early_close_name(ts, timezone_name=self.r_cfg.timezone)
+        if name:
+            return True, name
+        return False, ""
+
+    def effective_flatten_time(self, ts: pd.Timestamp) -> time:
+        """Return 12:55 ET on 13:00 ET early-close days, otherwise the configured EOD flatten time."""
+        is_early, _ = self.is_early_close_day(ts)
+        if is_early:
+            return min(self._flatten_time, time(12, 55))
+        return self._flatten_time
+
+    def effective_entry_end_time(self, ts: pd.Timestamp, base_end: time) -> time:
+        """Cap RTH/MR-B new-entry cutoff at 12:30 ET on 13:00 ET early-close sessions."""
+        is_early, _ = self.is_early_close_day(ts)
+        if is_early:
+            return min(base_end, time(12, 30))
+        return base_end
+
     def should_flatten_eod(self, ts: pd.Timestamp) -> bool:
-        """Return True if current time is at Pre-Market close (09:24-09:29 ET) or EOD flatten time (15:55-17:00 ET)."""
+        """Return True at Pre-Market close (09:24-09:29 ET) or EOD flatten (15:55 ET, or 12:55 ET on half-days)."""
         local_dt = self._to_session_dt(ts)
         t = local_dt.time()
         if getattr(self.r_cfg, "use_premarket_session", False) and (time(9, 24) <= t < time(9, 30)):
             return True
-        return self._flatten_time <= t <= time(17, 0)
+        eff_flatten = self.effective_flatten_time(ts)
+        return eff_flatten <= t <= time(17, 0)
 
     def is_within_entry_window(self, ts: pd.Timestamp) -> bool:
         """Return True if current timestamp falls within allowed Pre-Market (when enabled) or RTH entry hours."""
+        if self.is_market_holiday(ts)[0]:
+            return False
         local_dt = self._to_session_dt(ts)
         t = local_dt.time()
-        in_rth = self._entry_start <= t <= self._entry_end
+        rth_end = self.effective_entry_end_time(ts, self._entry_end)
+        in_rth = self._entry_start <= t <= rth_end
         in_pm = getattr(self.r_cfg, "use_premarket_session", False) and (self._pm_start <= t <= self._pm_end)
         return in_rth or in_pm
 
@@ -143,7 +179,14 @@ class RiskManager:
             reason = self.state.halt_reason or self.state.account_halt_reason
             return False, f"Session halted: {reason}"
 
+        is_hol, hol_name = self.is_market_holiday(ts)
+        if is_hol:
+            return False, f"US Market Holiday ({hol_name})"
+
         if not self.is_within_entry_window(ts):
+            is_early, early_name = self.is_early_close_day(ts)
+            if is_early and not self.state.in_premarket_phase and self._to_session_dt(ts).time() > time(12, 30):
+                return False, f"Outside early-close entry window ({early_name}, 12:30 ET cutoff)"
             return False, "Outside allowed RTH / Premarket entry time window"
 
         if not self.state.in_premarket_phase:
@@ -224,9 +267,16 @@ class RiskManager:
         if self.state.account_halted:
             return False, f"Session account halted: {self.state.account_halt_reason}"
 
+        is_hol, hol_name = self.is_market_holiday(ts)
+        if is_hol:
+            return False, f"US Market Holiday ({hol_name})"
+
         local_dt = self._to_session_dt(ts)
         local_t = local_dt.time()
-        if self.state.in_premarket_phase or not (self._mr_b_start <= local_t <= self._mr_b_end):
+        mr_end = self.effective_entry_end_time(ts, self._mr_b_end)
+        if self.state.in_premarket_phase or not (self._mr_b_start <= local_t <= mr_end):
+            if mr_end < self._mr_b_end and local_t > mr_end:
+                return False, f"Outside early-close MR-B entry window ({mr_end.strftime('%H:%M')} ET cutoff)"
             return False, "Outside allowed MR-B entry window (10:15-14:30 ET)"
 
         if self.is_fomc_day(ts) and (self._mr_b_fomc_b_start <= local_t <= self._mr_b_fomc_b_end):

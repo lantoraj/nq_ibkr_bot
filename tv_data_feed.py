@@ -30,6 +30,7 @@ import socket
 import ssl
 import string
 import struct
+import time
 from datetime import datetime, timezone
 from typing import Dict, List, Optional, Tuple
 
@@ -313,8 +314,11 @@ class TradingViewDataFeed:
             )
             ws.send_cmd("create_series", [cs_prx, "sds_2", "s2", "sds_sym_2", tv_interval, req_prx_bars, ""])
 
-            for _ in range(80):
+            deadline = time.monotonic() + max(self.timeout * 2.5, 25.0)
+            for _ in range(240):
                 if cme_done and prx_done:
+                    break
+                if time.monotonic() >= deadline:
                     break
                 try:
                     raw = ws.recv_text()
@@ -434,12 +438,12 @@ class TradingViewDataFeed:
 
         self.last_cme_update_mode = cme_mode
 
-        if cme_df.empty and prx_df.empty:
-            raise RuntimeError("TradingView returned no bars for both CME futures and real-time proxy")
-
         if cme_df.empty:
-            self.last_stitched_bars_count = len(prx_df)
-            return prx_df.reset_index(drop=True)
+            if prx_df.empty:
+                raise RuntimeError("TradingView returned no bars for both CME futures and real-time proxy")
+            raise RuntimeError(
+                f"TradingView returned no CME futures bars for {cme_sym}; refusing unadjusted CFD proxy ({self.realtime_proxy_symbol}) fallback"
+            )
 
         if prx_df.empty or cme_mode == "streaming":
             self.last_stitched_bars_count = 0

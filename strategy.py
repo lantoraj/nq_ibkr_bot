@@ -362,10 +362,9 @@ class NQIntradayStrategy:
         - LONG-only, `SL = min(max(8.0, 2.0 * ATR), max_sl_points)`, fixed signal VWAP TP with `RR >= 0.80`
         """
         n = len(enriched_df)
-        if n < 2:
-            return None
         pos_idx = n + idx if idx < 0 else idx
-        if pos_idx < 1 or pos_idx >= n:
+        warmup = max(self.s_cfg.trend_ema_period, self.s_cfg.slow_ema_period, self.s_cfg.atr_period) + 5
+        if pos_idx < warmup or pos_idx >= n:
             return None
 
         curr = enriched_df.iloc[pos_idx]

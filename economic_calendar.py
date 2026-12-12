@@ -106,6 +106,106 @@ def is_fomc_decision_date(
     return False
 
 
+def _to_et_date(ts: Any, timezone_name: str = "America/New_York") -> date:
+    """Convert date, datetime, or Timestamp to a calendar date in `timezone_name`."""
+    if isinstance(ts, date) and not isinstance(ts, datetime):
+        return ts
+    tz = pytz.timezone(timezone_name)
+    ts_pd = pd.Timestamp(ts)
+    if ts_pd.tzinfo is None:
+        return ts_pd.tz_localize(tz).date()
+    return ts_pd.tz_convert(tz).date()
+
+
+def _easter_sunday(year: int) -> date:
+    """Return Gregorian Easter Sunday for `year` (Anonymous Gregorian Computus)."""
+    a = year % 19
+    b = year // 100
+    c = year % 100
+    d = b // 4
+    e = b % 4
+    f = (b + 8) // 25
+    g = (b - f + 1) // 3
+    h = (19 * a + b - d - g + 15) % 30
+    i = c // 4
+    k = c % 4
+    l = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * l) // 451
+    month = (h + l - 7 * m + 114) // 31
+    day = ((h + l - 7 * m + 114) % 31) + 1
+    return date(year, month, day)
+
+
+def _nth_weekday_of_month(year: int, month: int, weekday: int, n: int) -> date:
+    """Return the n-th (1-indexed) occurrence of `weekday` (Mon=0..Sun=6) in `year`/`month`."""
+    first = date(year, month, 1)
+    offset = (weekday - first.weekday()) % 7
+    return first + timedelta(days=offset + (n - 1) * 7)
+
+
+def _last_weekday_of_month(year: int, month: int, weekday: int) -> date:
+    """Return the last occurrence of `weekday` (Mon=0..Sun=6) in `year`/`month`."""
+    next_month = date(year + 1, 1, 1) if month == 12 else date(year, month + 1, 1)
+    last_day = next_month - timedelta(days=1)
+    offset = (last_day.weekday() - weekday) % 7
+    return last_day - timedelta(days=offset)
+
+
+def _observed_fixed_holiday(year: int, month: int, day: int) -> date:
+    """Apply standard NYSE/CME observed rule (Sat -> Fri, Sun -> Mon)."""
+    d = date(year, month, day)
+    if d.weekday() == 5:
+        return d - timedelta(days=1)
+    if d.weekday() == 6:
+        return d + timedelta(days=1)
+    return d
+
+
+def get_us_equity_holiday_name(
+    ts: Any,
+    timezone_name: str = "America/New_York",
+) -> Optional[str]:
+    """Return the US NYSE/CME equity-index full holiday name for `ts`, or None."""
+    d = _to_et_date(ts, timezone_name=timezone_name)
+    y = d.year
+    holidays: Dict[date, str] = {
+        _observed_fixed_holiday(y, 1, 1): "New Year's Day",
+        _observed_fixed_holiday(y + 1, 1, 1): "New Year's Day (Observed)",
+        _nth_weekday_of_month(y, 1, 0, 3): "Martin Luther King Jr. Day",
+        _nth_weekday_of_month(y, 2, 0, 3): "Presidents' Day",
+        _easter_sunday(y) - timedelta(days=2): "Good Friday",
+        _last_weekday_of_month(y, 5, 0): "Memorial Day",
+        _observed_fixed_holiday(y, 7, 4): "Independence Day",
+        _nth_weekday_of_month(y, 9, 0, 1): "Labor Day",
+        _nth_weekday_of_month(y, 11, 3, 4): "Thanksgiving Day",
+        _observed_fixed_holiday(y, 12, 25): "Christmas Day",
+    }
+    if y >= 2022:
+        holidays[_observed_fixed_holiday(y, 6, 19)] = "Juneteenth National Independence Day"
+    return holidays.get(d)
+
+
+def get_us_equity_early_close_name(
+    ts: Any,
+    timezone_name: str = "America/New_York",
+) -> Optional[str]:
+    """Return the 13:00 ET US equity half-day early-close name for `ts`, or None."""
+    d = _to_et_date(ts, timezone_name=timezone_name)
+    if d.weekday() >= 5:
+        return None
+    if get_us_equity_holiday_name(d, timezone_name=timezone_name) is not None:
+        return None
+    y = d.year
+    if d == date(y, 7, 3):
+        return "Day Before Independence Day"
+    thanksgiving = _nth_weekday_of_month(y, 11, 3, 4)
+    if d == thanksgiving + timedelta(days=1):
+        return "Day After Thanksgiving (Black Friday)"
+    if d == date(y, 12, 24):
+        return "Christmas Eve"
+    return None
+
+
 @dataclass(frozen=True)
 class EconomicEvent:
     """Normalized representation of a single ForexFactory calendar event."""

@@ -12,10 +12,11 @@ from __future__ import annotations
 import io
 import json
 import logging
+import re
 import threading
 import urllib.request
 import uuid
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, List, Optional
 
@@ -729,17 +730,45 @@ class IBKRNQBotRunner:
             if not details:
                 raise RuntimeError(f"No contract details returned by IBKR for {c_cfg.symbol} on {c_cfg.exchange}")
 
-            today_str = datetime.now().strftime("%Y%m%d")
-            valid_contracts = [
+            now_dt = datetime.now()
+            today_str = now_dt.strftime("%Y%m%d")
+            roll_days = max(0, int(getattr(c_cfg, "roll_days_before_expiry", 6) or 0))
+            cutoff_str = (now_dt + timedelta(days=roll_days)).strftime("%Y%m%d")
+            unexpired = [
                 d.contract
                 for d in details
                 if d.contract.lastTradeDateOrContractMonth >= today_str
             ]
+            if roll_days > 0:
+                valid_contracts = [
+                    c for c in unexpired
+                    if c.lastTradeDateOrContractMonth > cutoff_str
+                ]
+            else:
+                valid_contracts = unexpired
+            if not valid_contracts:
+                # Fallback if IBKR only returned the expiring contract
+                valid_contracts = unexpired
             valid_contracts.sort(key=lambda c: c.lastTradeDateOrContractMonth)
             if not valid_contracts:
                 raise RuntimeError(f"No active non-expired contracts found for {c_cfg.symbol}")
 
             self.contract = valid_contracts[0]
+            if roll_days > 0:
+                skipped = sorted(
+                    [c for c in unexpired if c.lastTradeDateOrContractMonth < self.contract.lastTradeDateOrContractMonth],
+                    key=lambda c: c.lastTradeDateOrContractMonth,
+                )
+                if skipped:
+                    logger.info(
+                        "Proactive Quarterly Roll: skipped %s (expiry=%s <= cutoff=%s, roll_days=%d); selected %s (expiry=%s)",
+                        skipped[0].localSymbol,
+                        skipped[0].lastTradeDateOrContractMonth,
+                        cutoff_str,
+                        roll_days,
+                        self.contract.localSymbol,
+                        self.contract.lastTradeDateOrContractMonth,
+                    )
 
         logger.info(
             "Qualified Active Contract: %s (localSymbol=%s, expiry=%s, conId=%s)",
@@ -1110,10 +1139,23 @@ class IBKRNQBotRunner:
         )
         return True
 
+    def _bar_size_seconds(self) -> float:
+        """Return configured bar width in seconds (e.g. '2 mins' -> 120.0)."""
+        raw = str(getattr(self.cfg.strategy, "bar_size", "2 mins") or "2 mins").strip().lower()
+        m = re.search(r"(\d+(?:\.\d+)?)", raw)
+        val = float(m.group(1)) if m else 2.0
+        if "sec" in raw:
+            return max(1.0, val)
+        if "hour" in raw or "hr" in raw:
+            return max(60.0, val * 3600.0)
+        if "day" in raw:
+            return max(3600.0, val * 86400.0)
+        return max(10.0, val * 60.0)
+
     def _is_signal_bar_stale(self, processed_lag_sec: float) -> tuple[bool, str]:
-        """Block fresh signal submission when live feed lag stalls between max_signal_bar_lag_sec and 300s."""
+        """Block fresh signal submission when live feed lag exceeds max_signal_bar_lag_sec (no upper bypass)."""
         max_lag = float(getattr(self.cfg.risk, "max_signal_bar_lag_sec", 0.0) or 0.0)
-        if max_lag > 0.0 and max_lag < processed_lag_sec < 300.0:
+        if max_lag > 0.0 and processed_lag_sec > max_lag:
             return True, f"Stale signal bar lag ({processed_lag_sec:.1f}s > {max_lag:.0f}s)"
         return False, ""
 
@@ -1582,10 +1624,18 @@ class IBKRNQBotRunner:
                     if self._active_signal is None:
                         break
 
+            deferred_est_pnl: Optional[float] = None
             if self._active_signal is not None:
                 snapshot["closed_qty"] = self._current_trade_closed_qty
                 snapshot["realized_pnl"] = self._current_trade_realized_pnl
                 snapshot["commissions"] = self._current_trade_commissions
+                rem_qty = max(0, int(snapshot["expected_qty"]) - int(snapshot["closed_qty"]))
+                entry_p = float(snapshot["entry_price"])
+                direction = str(snapshot["direction"])
+                mult = float(getattr(self.contract, "multiplier", None) or self.cfg.contract.point_value)
+                pts = (close_p - entry_p) if direction == "LONG" else (entry_p - close_p)
+                est_comm = rem_qty * (2.50 if mult >= 10.0 else 1.24)
+                deferred_est_pnl = float(snapshot["realized_pnl"]) + (pts * mult * rem_qty) - est_comm
                 for co in close_orders:
                     oid = int(getattr(co, "orderId", 0) or 0)
                     if oid:
@@ -1600,6 +1650,28 @@ class IBKRNQBotRunner:
         if not v42_ok_after:
             logger.warning("PREEMPT_V42 cancelled v4.2 submission after flatten: %s", block_reason)
             return False
+
+        if has_pos and deferred_est_pnl is not None:
+            projected_rth_pnl = self.risk.state.rth_realized_pnl_usd + deferred_est_pnl
+            max_daily_loss = abs(self.cfg.risk.max_daily_loss_usd)
+            if projected_rth_pnl <= -max_daily_loss:
+                logger.warning(
+                    "PREEMPT_V42 blocked v4.2 submission after flatten: projected RTH PnL ($%.2f = realized $%.2f + est MR-B $%.2f) <= -$%.2f",
+                    projected_rth_pnl,
+                    self.risk.state.rth_realized_pnl_usd,
+                    deferred_est_pnl,
+                    max_daily_loss,
+                )
+                self._send_discord_alert(
+                    title=f"🛑 PREEMPT_V42 HALTED — {sym}",
+                    description=(
+                        f"Deferred MR-B exit estimated PnL `${deferred_est_pnl:+.2f}` would push RTH PnL to "
+                        f"`${projected_rth_pnl:+.2f}` (`<= -${max_daily_loss:.2f}` kill-switch).\n"
+                        f"**Action:** Skipped `v4.2` order submission while awaiting broker settlement."
+                    ),
+                    color=0xE74C3C,
+                )
+                return False
 
         qty = self.risk.calculate_contracts(v42_signal.stop_distance_points)
         self.journal.log(
@@ -1643,14 +1715,12 @@ class IBKRNQBotRunner:
                 return pd.DataFrame()
             df = bars[["timestamp", "open", "high", "low", "close", "volume"]].copy().reset_index(drop=True)
             if len(df) > 1:
-                import re
-                m_int = re.search(r"(\d+)", self.cfg.strategy.bar_size)
-                bar_mins = int(m_int.group(1)) if m_int else 2
+                bar_sec = self._bar_size_seconds()
                 now_utc = pd.Timestamp.now(tz="UTC")
                 last_ts = pd.Timestamp(df.iloc[-1]["timestamp"])
                 last_ts = last_ts.tz_localize("UTC") if last_ts.tzinfo is None else last_ts.tz_convert("UTC")
                 # If the last bar's window has not yet ended in real time, exclude it as still forming
-                if last_ts + pd.Timedelta(minutes=bar_mins) > now_utc:
+                if last_ts + pd.Timedelta(seconds=bar_sec) > now_utc:
                     df = df.iloc[:-1].copy()
             return df.reset_index(drop=True)
 
@@ -1685,9 +1755,10 @@ class IBKRNQBotRunner:
         # Journal the closed bar exactly as the live bot saw it (for feed-accuracy reconciliation)
         _lb = df.iloc[-1]
         _tv = self.tv_feed
+        bar_sec = self._bar_size_seconds()
         processed_lag_sec = (
             pd.Timestamp.now(tz="UTC")
-            - (pd.Timestamp(latest_closed_ts).tz_convert("UTC") + pd.Timedelta(minutes=2))
+            - (pd.Timestamp(latest_closed_ts).tz_convert("UTC") + pd.Timedelta(seconds=bar_sec))
         ).total_seconds()
         stale_bar, stale_reason = self._is_signal_bar_stale(processed_lag_sec)
         self.journal.log(
@@ -1717,10 +1788,11 @@ class IBKRNQBotRunner:
         # 1. Check mandatory Session / EOD Flatten & Send Daily Summary Report (15:55 ET)
         self.risk.check_and_reset_session(latest_closed_ts)
         if self.risk.should_flatten_eod(latest_closed_ts):
-            is_eod = self.risk._to_session_dt(latest_closed_ts).time() >= self.risk._flatten_time
+            eff_flatten = self.risk.effective_flatten_time(latest_closed_ts)
+            is_eod = self.risk._to_session_dt(latest_closed_ts).time() >= eff_flatten
             if self.has_open_position_or_orders():
                 self.flatten_all(
-                    reason="End of Day (15:55 ET) Auto-Flatten"
+                    reason=f"End of Day ({eff_flatten.strftime('%H:%M')} ET) Auto-Flatten"
                     if is_eod
                     else "Pre-Market Close (09:24 ET) Auto-Flatten"
                 )
@@ -1783,7 +1855,30 @@ class IBKRNQBotRunner:
                 active_strat,
             )
 
-            # 3a. Single-account Yield + Auto-Flatten (PREEMPT_V42) when MR-B is active and v4.2 fires
+            # 3a. MR-B Pre-FOMC 13:56 ET Auto-Flatten / Cancel MUST run before PREEMPT_V42
+            if active_strat == "MR-B" and self.risk.should_flatten_mr_b_fomc(latest_closed_ts):
+                if has_pos:
+                    sym_lbl = self.contract.localSymbol if self.contract else self.cfg.contract.symbol
+                    self.flatten_all(
+                        reason="MR-B Pre-FOMC (13:56 ET) Auto-Flatten",
+                        order_ref="MR-B:FOMC_FLAT",
+                    )
+                    self.journal.log("mr_b_fomc_flatten", bar_ts=latest_closed_ts, close_price=close_p)
+                    self._send_discord_alert(
+                        title=f"🏛️ PRE-FOMC AUTO-FLATTEN [MR-B] — {sym_lbl}",
+                        description=f"Flattened open MR-B position @ `{close_p:.2f}` ahead of 14:00 ET FOMC decision.",
+                        color=0xE67E22,
+                    )
+                    return
+                elif self._active_parent_order is not None:
+                    self._cancel_unfilled_entry_orders(
+                        reason="MR-B Pre-FOMC (13:56 ET) Entry Cancel",
+                        last_price=close_p,
+                        trigger="fomc_cancel",
+                    )
+                    return
+
+            # 3b. Single-account Yield + Auto-Flatten (PREEMPT_V42) when MR-B is active and v4.2 fires
             if self.cfg.strategy.enable_mr_b and self._active_signal is not None and active_strat == "MR-B":
                 v42_ok, _ = self.risk.can_open_trade(latest_closed_ts, self.bar_count)
                 v42_sig = self.strategy.evaluate_bar(enriched, idx=-1) if v42_ok else None
@@ -1844,21 +1939,6 @@ class IBKRNQBotRunner:
                             ot.order.orderId,
                             self.cfg.risk.cancel_unfilled_entry_bars,
                         )
-
-            # 3b. MR-B Pre-FOMC 13:56 ET Auto-Flatten
-            if has_pos and active_strat == "MR-B" and self.risk.should_flatten_mr_b_fomc(latest_closed_ts):
-                sym_lbl = self.contract.localSymbol if self.contract else self.cfg.contract.symbol
-                self.flatten_all(
-                    reason="MR-B Pre-FOMC (13:56 ET) Auto-Flatten",
-                    order_ref="MR-B:FOMC_FLAT",
-                )
-                self.journal.log("mr_b_fomc_flatten", bar_ts=latest_closed_ts, close_price=close_p)
-                self._send_discord_alert(
-                    title=f"🏛️ PRE-FOMC AUTO-FLATTEN [MR-B] — {sym_lbl}",
-                    description=f"Flattened open MR-B position @ `{close_p:.2f}` ahead of 14:00 ET FOMC decision.",
-                    color=0xE67E22,
-                )
-                return
 
             if has_pos and self._active_stop_order is not None and self._active_signal is not None:
                 closed_so_far = max(
@@ -1931,7 +2011,7 @@ class IBKRNQBotRunner:
 
             # Delay-aware check: only evaluate BE, Time-Decay, and Time-Exit on bars that
             # closed AT OR AFTER the real-time entry fill timestamp (handles 10-min delayed Paper bars).
-            bar_end_utc = pd.Timestamp(latest_closed_ts).tz_convert("UTC") + pd.Timedelta(minutes=2)
+            bar_end_utc = pd.Timestamp(latest_closed_ts).tz_convert("UTC") + pd.Timedelta(seconds=self._bar_size_seconds())
             is_post_fill_bar = (
                 self._trade_filled_ts_utc is None
                 or bar_end_utc >= self._trade_filled_ts_utc
@@ -2559,7 +2639,7 @@ class IBKRNQBotRunner:
             delay_bars = 0
             if self._last_processed_bar_time is not None:
                 lag_sec = (self._trade_closed_ts_utc - pd.Timestamp(self._last_processed_bar_time).tz_convert("UTC")).total_seconds()
-                delay_bars = max(0, int(round(lag_sec / 120.0)) - 1)
+                delay_bars = max(0, int(round(lag_sec / self._bar_size_seconds())) - 1)
 
             # Render clean dark-theme candlestick chart of the completed trade (with 15 bars prior)
             chart_bytes = self._generate_trade_chart(
@@ -2961,6 +3041,28 @@ class IBKRNQBotRunner:
             None,
         )
         if pos is None:
+            try:
+                all_open = list(self.ib.reqAllOpenOrders() or ())
+            except Exception:
+                all_open = []
+            terminal = ("Cancelled", "ApiCancelled", "Filled", "Inactive")
+            orphan_ids = []
+            for ot in all_open:
+                st_str = getattr(getattr(ot, "orderStatus", None), "status", "")
+                if getattr(getattr(ot, "contract", None), "conId", None) == self.contract.conId and st_str not in terminal:
+                    self.ib.cancelOrder(ot.order)
+                    oid = getattr(ot.order, "orderId", None)
+                    if oid is not None:
+                        orphan_ids.append(oid)
+            if orphan_ids:
+                logger.warning(
+                    "Startup recovery: cancelled %d orphaned working order(s) on %s while flat: %s",
+                    len(orphan_ids),
+                    self.contract.localSymbol,
+                    orphan_ids,
+                )
+                if getattr(self.journal, "enabled", False):
+                    self.journal.log("orphan_orders_cancelled", bar_ts=pd.Timestamp.now(tz="UTC"), order_ids=orphan_ids)
             return
 
         open_trades = [t for t in self.ib.reqAllOpenOrders() if t.contract.conId == self.contract.conId]
@@ -2986,25 +3088,83 @@ class IBKRNQBotRunner:
             if ref.startswith("MR-B"):
                 recovered_strat = "MR-B"
                 break
-        if recovered_strat == "v4.2" and getattr(self.journal, "enabled", False):
+
+        orig_sl: Optional[float] = None
+        orig_one_r: Optional[float] = None
+        recovered_filled_ts = pd.Timestamp.now(tz="UTC")
+        recovered_post_fill_bars = 0
+        journal_be_moved = False
+        journal_decay_moved = False
+        journal_tp1_filled = False
+
+        if getattr(self.journal, "enabled", False):
             try:
                 day_str = pd.Timestamp.now(tz=self.cfg.risk.timezone).strftime("%Y-%m-%d")
-                for ev in reversed(load_journal(day_str, base_dir=str(self.journal.base_dir))):
-                    if ev.get("event") in ("order_submitted", "entry_filled") and ev.get("strategy_id"):
-                        recovered_strat = str(ev["strategy_id"])
-                        break
+                all_evs = load_journal(day_str, base_dir=str(self.journal.base_dir))
+                last_close_idx = -1
+                for i_ev, ev in enumerate(all_evs):
+                    if ev.get("event") == "trade_closed":
+                        last_close_idx = i_ev
+                open_evs = all_evs[last_close_idx + 1 :] if last_close_idx >= 0 else all_evs
+
+                entry_ev = None
+                entry_idx = -1
+                for idx_ev in range(len(open_evs) - 1, -1, -1):
+                    ev = open_evs[idx_ev]
+                    if ev.get("event") in ("entry_filled", "order_submitted"):
+                        ev_dir = ev.get("direction")
+                        if ev_dir and ev_dir != direction:
+                            continue
+                        if ev.get("event") == "entry_filled" or entry_ev is None:
+                            entry_ev = ev
+                            entry_idx = idx_ev
+                            if ev.get("event") == "entry_filled":
+                                break
+
+                if entry_ev is not None:
+                    if recovered_strat == "v4.2" and entry_ev.get("strategy_id"):
+                        recovered_strat = str(entry_ev["strategy_id"])
+                    if entry_ev.get("stop_loss") is not None:
+                        cand_sl = float(entry_ev["stop_loss"])
+                        cand_entry = float(entry_ev.get("fill_price") or entry_ev.get("signal_price") or entry)
+                        if abs(cand_entry - cand_sl) > 0.0:
+                            orig_sl = cand_sl
+                            orig_one_r = round(abs(cand_entry - cand_sl), 2)
+                    ts_raw = entry_ev.get("filled_at_utc") or entry_ev.get("bar_ts") or entry_ev.get("logged_at")
+                    if ts_raw:
+                        parsed_ts = pd.Timestamp(ts_raw)
+                        recovered_filled_ts = (
+                            parsed_ts.tz_localize("UTC")
+                            if parsed_ts.tzinfo is None
+                            else parsed_ts.tz_convert("UTC")
+                        )
+                        elapsed_sec = max(0.0, (pd.Timestamp.now(tz="UTC") - recovered_filled_ts).total_seconds())
+                        recovered_post_fill_bars = int(elapsed_sec // self._bar_size_seconds())
+
+                scan_from = entry_idx + 1 if entry_idx >= 0 else 0
+                for ev in open_evs[scan_from:]:
+                    if ev.get("event") == "stop_moved":
+                        kind = str(ev.get("kind", "") or "")
+                        trig = str(ev.get("trigger", "") or "")
+                        if kind in ("breakeven", "pre_news_be"):
+                            journal_be_moved = True
+                        if kind in ("time_decay", "pre_news_tighten"):
+                            journal_decay_moved = True
+                        if trig == "tp1_fill":
+                            journal_tp1_filled = True
             except Exception:
                 pass
 
+        one_r_eff = orig_one_r if orig_one_r is not None and orig_one_r > 0.0 else abs(entry - stop)
         self._active_strategy_id = recovered_strat
         self._trade_entry_price = entry
         self._trade_direction = direction
-        self._trade_initial_sl = stop
+        self._trade_initial_sl = orig_sl if orig_sl is not None else stop
         self._trade_initial_tp1 = float(tp1_t.order.lmtPrice) if tp1_t is not None else None
         self._trade_initial_tp = tp if tp_t else None
-        self._trade_filled_bar = self.bar_count
-        self._post_fill_bars = 0
-        self._trade_filled_ts_utc = pd.Timestamp.now(tz="UTC")
+        self._trade_filled_bar = max(0, self.bar_count - recovered_post_fill_bars) if self.bar_count >= recovered_post_fill_bars else self.bar_count
+        self._post_fill_bars = recovered_post_fill_bars
+        self._trade_filled_ts_utc = recovered_filled_ts
         self._entry_fill_handled = True
         self._current_trade_filled_qty = abs(int(pos.position))
         self._current_trade_closed_qty = 0
@@ -3012,15 +3172,15 @@ class IBKRNQBotRunner:
         self._last_exit_exec_utc = None
         self._current_trade_realized_pnl = 0.0
         self._current_trade_commissions = 0.0
-        self._tp1_filled = (recovered_strat == "v4.2") and len(tp_trades_sorted) == 1 and self.cfg.risk.fixed_contracts >= 2
+        self._tp1_filled = journal_tp1_filled or ((recovered_strat == "v4.2") and len(tp_trades_sorted) == 1 and self.cfg.risk.fixed_contracts >= 2)
         self._active_signal = TradeSignal(
-            timestamp=pd.Timestamp.now(tz="UTC"),
+            timestamp=recovered_filled_ts,
             direction=direction,
             reason=f"Recovered {recovered_strat} after restart",
             entry_price=entry,
-            stop_loss=stop,
+            stop_loss=self._trade_initial_sl,
             take_profit=tp,
-            stop_distance_points=abs(entry - stop),
+            stop_distance_points=one_r_eff,
             atr=0.0,
             rsi=50.0,
             vwap=entry,
@@ -3041,15 +3201,16 @@ class IBKRNQBotRunner:
             self._active_tp_orders.append(tpt.order)
         self._active_tp1_order = tp1_t.order if tp1_t is not None else None
         self._active_tp_order = tp_t.order if tp_t is not None else None
-        self._entry_submitted_bar = self.bar_count
-        # If the stop is already at/through entry, Break-Even was already applied before the restart.
-        self._be_moved = (direction == "LONG" and stop >= entry) or (direction == "SHORT" and stop <= entry)
-        self._decay_moved = False
+        self._entry_submitted_bar = self._trade_filled_bar
+        # Combine journal flags with live stop location (handles cases without journal history)
+        self._be_moved = journal_be_moved or (direction == "LONG" and stop >= entry) or (direction == "SHORT" and stop <= entry)
+        self._decay_moved = journal_decay_moved
         self._stop_history = []
-        self._record_stop_level(stop, "breakeven" if self._be_moved else "initial", self._trade_filled_ts_utc)
+        stop_label = "breakeven" if self._be_moved else ("time_decay" if self._decay_moved else "initial")
+        self._record_stop_level(stop, stop_label, self._trade_filled_ts_utc)
         logger.warning(
-            "RECOVERED active %s %s position | entry=%.2f stop=%.2f tp=%.2f (BE already moved=%s)",
-            direction, self.contract.localSymbol, entry, stop, tp, self._be_moved,
+            "RECOVERED active %s %s position | entry=%.2f stop=%.2f (orig1R=%.2f) tp=%.2f (BE=%s, Decay=%s, hold_bars=%d)",
+            direction, self.contract.localSymbol, entry, stop, one_r_eff, tp, self._be_moved, self._decay_moved, self._post_fill_bars,
         )
 
     def send_daily_summary_report(self, df: pd.DataFrame, latest_ts: pd.Timestamp) -> None:

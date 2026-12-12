@@ -210,7 +210,7 @@ def compute_daily_ema_regime(
 
     ordered = daily_closes.sort_index().astype(float)
     prev_close = ordered.shift(1)
-    ema_d = ordered.ewm(span=ema_period, adjust=False).mean().shift(1)
+    ema_d = ordered.ewm(span=ema_period, min_periods=ema_period, adjust=False).mean().shift(1)
     bull_50 = (prev_close > ema_d).fillna(False).astype(bool)
     return pd.DataFrame(
         {

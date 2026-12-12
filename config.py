@@ -36,6 +36,7 @@ class ContractConfig:
     currency: str = "USD"
     contract_month: str = ""              # e.g., "202612" or leave empty "" to auto-resolve front month
     tick_size: float = 0.25               # Minimum price fluctuation for NQ/MNQ
+    roll_days_before_expiry: int = 6      # Roll to next quarterly front month starting Saturday before expiration week (CME roll convention)
 
     @property
     def point_value(self) -> float:
