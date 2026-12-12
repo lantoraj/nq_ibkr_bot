@@ -2357,3 +2357,191 @@ def test_resolve_front_month_contract_auto_rolls_before_expiry(monkeypatch) -> N
     monkeypatch.setattr(ibkr_execution, "datetime", SimpleNamespace(now=lambda: real_datetime(2026, 12, 18, 8, 0)))
     c3 = r0.resolve_front_month_contract()
     assert c3.localSymbol == "MNQZ6"
+
+
+def test_tier15_dynamic_sizing_returns_zero_when_budget_below_one_contract(tmp_path) -> None:
+    """Verify dynamic sizing returns 0 contracts (never max(1,...)) when stop risk > risk budget."""
+    import json
+    from types import SimpleNamespace
+    from ib_async import Future
+    from ibkr_execution import IBKRNQBotRunner
+    from strategy import TradeSignal
+    from trade_journal import TradeJournal
+
+    cfg = BotConfig()
+    cfg.contract.symbol = "NQ"
+    cfg.risk.risk_per_trade_usd = 100.0
+    rm = RiskManager(cfg.risk, cfg.contract)
+    # 40 pt * $20/pt = $800 > $100 budget -> 0 contracts!
+    assert rm.calculate_contracts(40.0) == 0
+    # 5 pt * $20/pt = $100 -> 1 contract
+    assert rm.calculate_contracts(5.0) == 1
+
+    # Runner must refuse to submit order and journal signal_blocked when qty == 0
+    runner = IBKRNQBotRunner(cfg, mode="paper")
+    j_dir = tmp_path / "j_zero_qty"
+    runner.journal = TradeJournal(base_dir=str(j_dir), timezone="America/New_York")
+    runner.contract = Future(conId=815824270, symbol="NQ", localSymbol="NQH7", multiplier="20", exchange="CME", currency="USD")
+    runner._send_discord_alert = lambda *a, **k: None
+    runner._is_signal_bar_stale = lambda lag: (False, "")
+    runner.risk.can_open_trade = lambda ts, idx=None: (True, "OK")
+    runner.risk.should_flatten_eod = lambda ts: False
+    runner.ib.positions = lambda: []
+    runner.ib.openTrades = lambda: []
+    placed = []
+    runner.ib.placeOrder = lambda c, o: placed.append(o) or SimpleNamespace(order=o)
+
+    sig = TradeSignal(
+        timestamp=pd.Timestamp("2026-12-08 11:00:00-05:00"),
+        direction="LONG", reason="Bullish Pullback", entry_price=26500.0,
+        stop_loss=26460.0, take_profit=26620.0, stop_distance_points=40.0,
+        atr=35.0, rsi=55.0, vwap=26480.0, ema_fast=26495.0, ema_slow=26485.0,
+    )
+    runner.strategy.prepare_dataframe = lambda d: d.assign(atr=35.0, vwap=26480.0, vwap_z=1.0, ema_fast=26495.0, ema_slow=26485.0, hurst=0.55, kalman_vel_atr=0.2)
+    runner.strategy.evaluate_bar = lambda d, idx=-1: sig
+    bars = pd.DataFrame({
+        "timestamp": [
+            pd.Timestamp("2026-12-08 15:56:00", tz="UTC"),
+            pd.Timestamp("2026-12-08 15:58:00", tz="UTC"),
+        ],
+        "open": [26495.0, 26498.0], "high": [26500.0, 26502.0],
+        "low": [26490.0, 26494.0], "close": [26498.0, 26500.0], "volume": [1000.0, 1200.0],
+    })
+    runner._on_bar_update(bars, has_new_bar=True)
+    assert placed == []
+    evs = [json.loads(line) for p in (j_dir / "events").glob("*.jsonl") for line in p.read_text(encoding="utf-8").splitlines() if line.strip()]
+    assert any(e.get("event") == "signal_blocked" and "Risk budget" in e.get("block_reason", "") for e in evs)
+
+
+def test_tier15_frozen_feed_clock_watchdog_flattens_eod(tmp_path) -> None:
+    """Verify wall-clock watchdog flattens open position past 15:55 ET even when feed returns frozen duplicate bars."""
+    from types import SimpleNamespace
+    from ib_async import Future
+    from ibkr_execution import IBKRNQBotRunner
+    from trade_journal import TradeJournal
+
+    cfg = BotConfig()
+    runner = IBKRNQBotRunner(cfg, mode="paper")
+    runner.journal = TradeJournal(base_dir=str(tmp_path / "j_wdog"), timezone="America/New_York")
+    runner.contract = Future(conId=840227399, symbol="MNQ", localSymbol="MNQH7", multiplier="2", exchange="CME", currency="USD")
+    runner._send_discord_alert = lambda *a, **k: None
+    runner._last_processed_bar_time = pd.Timestamp("2026-12-08 20:52:00", tz="UTC")  # 15:52 ET
+
+    # Simulate open position and frozen identical 15:52 ET bar arriving when wall clock hits 15:56 ET
+    runner.ib.positions = lambda: [SimpleNamespace(contract=runner.contract, position=2.0, avgCost=26500.0 * 2.0)]
+    runner.ib.openTrades = lambda: []
+    placed = []
+    runner.ib.client = SimpleNamespace(getReqId=lambda: 7777, isConnected=lambda: False)
+    runner.ib.placeOrder = lambda c, o: placed.append(o) or SimpleNamespace(order=o)
+    runner._now_utc = lambda: pd.Timestamp("2026-12-08 20:56:00", tz="UTC")  # 15:56 ET
+
+    frozen_df = pd.DataFrame({
+        "timestamp": [
+            pd.Timestamp("2026-12-08 20:50:00", tz="UTC"),
+            pd.Timestamp("2026-12-08 20:52:00", tz="UTC"),
+        ],
+        "open": [26500.0, 26502.0], "high": [26505.0, 26508.0],
+        "low": [26498.0, 26500.0], "close": [26502.0, 26505.0], "volume": [1000.0, 1000.0],
+    })
+    runner._on_bar_update(frozen_df, has_new_bar=True)
+    assert len(placed) == 1
+    assert placed[0].orderType == "MKT" and placed[0].action == "SELL" and placed[0].totalQuantity == 2
+
+
+def test_tier15_corrupted_journal_fails_closed_on_risk_restore(tmp_path, monkeypatch) -> None:
+    """Corrupted/unreadable risk journal on startup must fail closed (halt new entries)."""
+    import ibkr_execution
+    from ibkr_execution import IBKRNQBotRunner
+    from trade_journal import TradeJournal
+
+    cfg = BotConfig()
+    runner = IBKRNQBotRunner(cfg, mode="paper")
+    runner.journal = TradeJournal(base_dir=str(tmp_path / "j_bad"), timezone="America/New_York")
+    runner._send_discord_alert = lambda *a, **k: None
+
+    def _boom(*a, **k):
+        raise OSError("corrupt jsonl disk error")
+
+    monkeypatch.setattr(ibkr_execution, "load_journal", _boom)
+    runner._restore_daily_risk_state()
+    assert runner.risk.state.halted is True
+    assert runner.risk.state.account_halted is True
+    assert "Daily risk restoration failed" in runner.risk.state.halt_reason
+
+
+def test_tier15_backtest_gap_through_stop_and_annualized_daily_sharpe() -> None:
+    """Verify stop gaps fill at open (not stop price) and metrics report annualized daily Sharpe + trade_t_stat."""
+    from backtest import Backtester
+    from strategy import TradeSignal
+
+    cfg = BotConfig()
+    cfg.risk.fixed_contracts = 1
+    cfg.risk.enable_partial_tp = False
+    cfg.risk.max_daily_loss_usd = 5000.0
+
+    # Day 1 bar 0: LONG @ 25000, SL = 24980; Day 1 bar 1 gaps DOWN at open = 24960 (-20 pts through stop!)
+    # Day 2 has 0 trades -> daily Sharpe includes the zero-trade day.
+    ts = [
+        pd.Timestamp("2026-10-20 10:20:00-04:00").tz_convert("UTC"),
+        pd.Timestamp("2026-10-20 10:22:00-04:00").tz_convert("UTC"),
+        pd.Timestamp("2026-10-21 10:20:00-04:00").tz_convert("UTC"),
+    ]
+    df = pd.DataFrame({
+        "timestamp": ts,
+        "open": [25000.0, 24960.0, 25010.0],
+        "high": [25002.0, 24970.0, 25015.0],
+        "low": [24995.0, 24955.0, 25005.0],
+        "close": [25000.0, 24965.0, 25012.0],
+        "volume": [1000.0, 1200.0, 800.0],
+    })
+    bt = Backtester(cfg, commission_per_side_usd=0.62, slippage_ticks=1, use_limit_execution=False)
+    bt.strategy.prepare_dataframe = lambda d: d
+    bt.strategy.evaluate_bar = lambda d, idx=-1: (
+        TradeSignal(
+            timestamp=d.iloc[idx]["timestamp"], direction="LONG", reason="Gap Test",
+            entry_price=25000.0, stop_loss=24980.0, take_profit=25060.0,
+            stop_distance_points=20.0, atr=25.0, rsi=55.0, vwap=24995.0, ema_fast=24998.0, ema_slow=24992.0,
+        )
+        if idx == 0 else None
+    )
+    res = bt.run(df)
+    assert len(res["trades"]) == 1
+    tr = res["trades"][0]
+    # Must fill at 24960.0 - 0.25 = 24959.75 (NOT 24980.0 - 0.25 = 24979.75!)
+    assert tr.exit_price == 24959.75
+    assert "trade_t_stat" in res["metrics"]
+    assert "calmar_ratio" in res["metrics"]
+    assert res["metrics"]["sharpe_ratio"] < 0.0  # losing day + zero day => negative daily Sharpe
+
+
+def test_tier15_journal_stamps_git_commit_and_daily_roll_check(tmp_path, monkeypatch) -> None:
+    """Verify non-bar journal events carry git_commit and _maybe_roll_contract rolls flat bots past cutoff."""
+    import json
+    from datetime import datetime as real_datetime
+    from types import SimpleNamespace
+    from ib_async import Future
+    import ibkr_execution
+    from ibkr_execution import IBKRNQBotRunner
+    from trade_journal import TradeJournal
+
+    j_dir = tmp_path / "j_sha"
+    j = TradeJournal(base_dir=str(j_dir), timezone="America/New_York")
+    ts_now = pd.Timestamp("2026-12-12 10:00:00-05:00")
+    j.log("bar", bar_ts=ts_now, close=26500.0)
+    j.log("signal", bar_ts=ts_now, direction="LONG", entry_price=26500.0)
+    lines = [json.loads(l) for p in (j_dir / "events").glob("*.jsonl") for l in p.read_text(encoding="utf-8").splitlines() if l.strip()]
+    assert "git_commit" not in lines[0]
+    assert lines[1]["git_commit"] == j.git_commit and len(j.git_commit) >= 4
+
+    cfg = BotConfig()
+    runner = IBKRNQBotRunner(cfg, mode="paper")
+    z6 = Future(conId=815824267, symbol="MNQ", localSymbol="MNQZ6", lastTradeDateOrContractMonth="20261218", exchange="CME", currency="USD")
+    h7 = Future(conId=840227399, symbol="MNQ", localSymbol="MNQH7", lastTradeDateOrContractMonth="20270319", exchange="CME", currency="USD")
+    runner.contract = z6
+    runner.ib.positions = lambda: []
+    runner.ib.openTrades = lambda: []
+    runner.ib.reqContractDetails = lambda probe: [SimpleNamespace(contract=z6), SimpleNamespace(contract=h7)]
+    monkeypatch.setattr(ibkr_execution, "datetime", SimpleNamespace(now=lambda: real_datetime(2026, 12, 12, 8, 0)))
+    rolled = runner._maybe_roll_contract(now_dt=real_datetime(2026, 12, 12, 8, 0))
+    assert rolled is True
+    assert runner.contract.localSymbol == "MNQH7"

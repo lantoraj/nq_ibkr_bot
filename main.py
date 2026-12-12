@@ -158,6 +158,11 @@ def parse_args() -> argparse.Namespace:
         default=45.0,
         help="Hard Stop Loss cap in points for MR-B trades (default: 45.0; 0 = uncapped)",
     )
+    parser.add_argument(
+        "--instant-fill-backtest",
+        action="store_true",
+        help="Use simplified instant-fill execution in backtest instead of production P1 StopLimit execution",
+    )
     return parser.parse_args()
 
 
@@ -203,7 +208,12 @@ def main() -> int:
             df = generate_synthetic_nq_data(num_days=5)
 
         comm = 0.62 if cfg.contract.symbol == "MNQ" else 2.10
-        bt = Backtester(cfg, commission_per_side_usd=comm, slippage_ticks=1)
+        bt = Backtester(
+            cfg,
+            commission_per_side_usd=comm,
+            slippage_ticks=1,
+            use_limit_execution=not args.instant_fill_backtest,
+        )
         result = bt.run(df)
         metrics = result["metrics"]
         trades_df: pd.DataFrame = result["trades_df"]

@@ -185,6 +185,102 @@ class IBKRNQBotRunner:
         self._daily_ema50: Optional[float] = None
         self._deferred_closed_trades: dict[Any, dict] = {}
         self._order_strategy_map: dict[int, str] = {}
+        self._last_roll_check_date: Optional[date] = None
+
+    def _now_utc(self) -> pd.Timestamp:
+        """Return current UTC timestamp (isolated helper for deterministic clock-watchdog tests)."""
+        return pd.Timestamp.now(tz="UTC")
+
+    def _check_clock_watchdog(self, now_utc: Optional[pd.Timestamp] = None) -> bool:
+        """
+        Independent wall-clock risk watchdog for EOD (15:55 / 12:55 ET) and MR-B pre-FOMC (13:56 ET).
+        Runs even when bar feeds freeze or return identical stale bars.
+        """
+        if self.contract is None or not self.has_open_position_or_orders():
+            return False
+
+        ts_now = now_utc if now_utc is not None else self._now_utc()
+        ts_now = ts_now.tz_localize("UTC") if ts_now.tzinfo is None else ts_now.tz_convert("UTC")
+        sym = self.contract.localSymbol if self.contract else self.cfg.contract.symbol
+
+        if self.risk.should_flatten_eod(ts_now):
+            eff_flatten = self.risk.effective_flatten_time(ts_now)
+            is_eod = self.risk._to_session_dt(ts_now).time() >= eff_flatten
+            reason = (
+                f"Clock Watchdog End of Day ({eff_flatten.strftime('%H:%M')} ET) Auto-Flatten"
+                if is_eod
+                else "Clock Watchdog Pre-Market Close (09:24 ET) Auto-Flatten"
+            )
+            self.flatten_all(reason=reason)
+            self.journal.log("clock_watchdog_flatten", bar_ts=ts_now, reason=reason)
+            self._send_discord_alert(
+                title=f"⏰ CLOCK WATCHDOG AUTO-FLATTEN — {sym}",
+                description=f"Wall clock triggered `{reason}` cleanly (independent of bar updates).",
+                color=0xE67E22,
+            )
+            return True
+
+        active_strat = (
+            getattr(self._active_signal, "strategy_id", self._active_strategy_id)
+            if self._active_signal is not None
+            else self._active_strategy_id
+        )
+        if active_strat == "MR-B" and self.risk.should_flatten_mr_b_fomc(ts_now):
+            has_pos = any(
+                pos.contract.conId == self.contract.conId and pos.position != 0
+                for pos in self.ib.positions()
+            )
+            if has_pos:
+                self.flatten_all(
+                    reason="Clock Watchdog MR-B Pre-FOMC (13:56 ET) Auto-Flatten",
+                    order_ref="MR-B:FOMC_FLAT",
+                )
+                self.journal.log("mr_b_fomc_flatten", bar_ts=ts_now, source="clock_watchdog")
+                self._send_discord_alert(
+                    title=f"🏛️ CLOCK WATCHDOG PRE-FOMC FLATTEN [MR-B] — {sym}",
+                    description="Wall clock flattened open MR-B position ahead of 14:00 ET FOMC decision.",
+                    color=0xE67E22,
+                )
+                return True
+            if self._active_parent_order is not None:
+                fallback_px = float(self._active_signal.entry_price) if self._active_signal is not None else 0.0
+                self._cancel_unfilled_entry_orders(
+                    reason="Clock Watchdog MR-B Pre-FOMC (13:56 ET) Entry Cancel",
+                    last_price=fallback_px,
+                    trigger="fomc_cancel",
+                )
+                return True
+
+        return False
+
+    def _maybe_roll_contract(self, now_dt: Optional[datetime] = None) -> bool:
+        """Re-check quarterly rollover once per ET session while flat during uninterrupted streaming."""
+        if self.contract is None or self.cfg.contract.contract_month:
+            return False
+        roll_days = max(0, int(getattr(self.cfg.contract, "roll_days_before_expiry", 6) or 0))
+        if roll_days <= 0:
+            return False
+        ts_now = pd.Timestamp(now_dt) if now_dt is not None else self._now_utc()
+        today_et = self.risk._to_session_dt(ts_now).date()
+        if self._last_roll_check_date == today_et:
+            return False
+        if self.has_open_position_or_orders():
+            return False
+        self._last_roll_check_date = today_et
+        cutoff_str = (self.risk._to_session_dt(ts_now).to_pydatetime() + timedelta(days=roll_days)).strftime("%Y%m%d")
+        exp_str = str(getattr(self.contract, "lastTradeDateOrContractMonth", "") or "")
+        if exp_str and exp_str <= cutoff_str:
+            old_sym = self.contract.localSymbol
+            new_contract = self.resolve_front_month_contract()
+            if new_contract.localSymbol != old_sym:
+                logger.warning(
+                    "Mid-session flat rollover check switched contract: %s -> %s (expiry=%s)",
+                    old_sym,
+                    new_contract.localSymbol,
+                    new_contract.lastTradeDateOrContractMonth,
+                )
+                return True
+        return False
 
     def _sync_discord_webhook_profile(self) -> None:
         """Upload custom bot_icon.png and v4.1 name to the Discord webhook profile on startup."""
@@ -1674,6 +1770,23 @@ class IBKRNQBotRunner:
                 return False
 
         qty = self.risk.calculate_contracts(v42_signal.stop_distance_points)
+        if qty <= 0:
+            block_msg = (
+                f"Risk budget (${self.cfg.risk.risk_per_trade_usd:.2f}) insufficient for 1 contract "
+                f"(stop={v42_signal.stop_distance_points:.2f} pts)"
+            )
+            logger.warning("PREEMPT_V42 skipped v4.2 %s order: %s", v42_signal.direction, block_msg)
+            self.journal.log(
+                "signal_blocked",
+                bar_ts=latest_closed_ts,
+                strategy_id="v4.2",
+                direction=v42_signal.direction,
+                reason=v42_signal.reason,
+                entry_price=v42_signal.entry_price,
+                atr=v42_signal.atr,
+                block_reason=block_msg,
+            )
+            return False
         self.journal.log(
             "preempt_v42",
             bar_ts=latest_closed_ts,
@@ -1739,8 +1852,10 @@ class IBKRNQBotRunner:
         if not has_new_bar:
             return
 
-        # Run real-time sub-bar P1 guards on every poll before early-return on identical closed bars
+        # Run real-time sub-bar P1 guards and wall-clock watchdog even if bar feeds freeze
         cancelled_pending_now = self._check_pending_entry_guards(bars)
+        if self._check_clock_watchdog():
+            return
 
         df = self._bars_to_dataframe(bars)
         if df.empty:
@@ -2282,6 +2397,23 @@ class IBKRNQBotRunner:
                 )
                 return
             qty = self.risk.calculate_contracts(signal.stop_distance_points)
+            if qty <= 0:
+                block_msg = (
+                    f"Risk budget (${self.cfg.risk.risk_per_trade_usd:.2f}) insufficient for 1 contract "
+                    f"(stop={signal.stop_distance_points:.2f} pts)"
+                )
+                logger.warning("Blocked [v4.2] %s signal @ %.2f: %s", signal.direction, signal.entry_price, block_msg)
+                self.journal.log(
+                    "signal_blocked",
+                    bar_ts=latest_closed_ts,
+                    strategy_id="v4.2",
+                    direction=signal.direction,
+                    reason=signal.reason,
+                    entry_price=signal.entry_price,
+                    atr=signal.atr,
+                    block_reason=block_msg,
+                )
+                return
             self.journal.log(
                 "signal",
                 bar_ts=latest_closed_ts,
@@ -3027,7 +3159,21 @@ class IBKRNQBotRunner:
                 st.account_halted,
             )
         except Exception as exc:
-            logger.warning("Failed to restore DailyRiskState from journal: %s", exc)
+            reason = f"Daily risk restoration failed ({type(exc).__name__}: {exc}); failing closed"
+            logger.error("%s", reason)
+            self.risk.state.halted = True
+            self.risk.state.halt_reason = reason
+            self.risk.state.account_halted = True
+            self.risk.state.account_halt_reason = reason
+            sym = self.contract.localSymbol if self.contract else self.cfg.contract.symbol
+            self._send_discord_alert(
+                title=f"🛑 RISK RECOVERY FAILED (FAIL-CLOSED) — {sym}",
+                description=(
+                    f"Could not reconstruct today's DailyRiskState from JSONL journal: `{exc}`.\n"
+                    f"**Action:** Trading halted for the session to protect daily loss limits."
+                ),
+                color=0xE74C3C,
+            )
 
     def _recover_active_trade(self) -> None:
         """
@@ -3462,6 +3608,8 @@ class IBKRNQBotRunner:
             while self.ib.isConnected():
                 self.ib.sleep(poll_interval)
                 try:
+                    self._check_clock_watchdog()
+                    self._maybe_roll_contract()
                     self.calendar.refresh_if_needed()
                     self._maybe_send_daily_calendar_briefing()
                     fresh_bars = self._fetch_latest_bars()

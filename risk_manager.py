@@ -322,16 +322,19 @@ class RiskManager:
     def calculate_contracts(self, stop_distance_points: float) -> int:
         """
         Determine contract quantity based on fixed_contracts or dynamic dollar risk per trade.
+        Returns 0 when `risk_per_trade_usd > 0` cannot afford even 1 contract within the risk budget.
         """
         if self.r_cfg.risk_per_trade_usd <= 0 or stop_distance_points <= 0:
             return min(self.r_cfg.fixed_contracts, self.r_cfg.max_contracts)
 
         dollar_risk_per_contract = stop_distance_points * self.c_cfg.point_value
         if dollar_risk_per_contract <= 0:
-            return 1
+            return 0
 
         raw_qty = int(self.r_cfg.risk_per_trade_usd // dollar_risk_per_contract)
-        return max(1, min(raw_qty, self.r_cfg.max_contracts))
+        if raw_qty < 1:
+            return 0
+        return min(raw_qty, self.r_cfg.max_contracts)
 
     def record_trade_closed(
         self,

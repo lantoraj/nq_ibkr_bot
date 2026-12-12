@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import subprocess
 import threading
 from pathlib import Path
 from typing import Any, Optional
@@ -43,6 +44,23 @@ def _to_jsonable(value: Any) -> Any:
     return value
 
 
+def _resolve_git_commit() -> str:
+    """Resolve current short git commit hash from env or local repo, falling back to 'unknown'."""
+    env_sha = (os.getenv("GIT_COMMIT") or "").strip()
+    if env_sha:
+        return env_sha[:12]
+    try:
+        sha = subprocess.check_output(
+            ["git", "rev-parse", "--short", "HEAD"],
+            cwd=str(Path(__file__).resolve().parent),
+            stderr=subprocess.DEVNULL,
+            timeout=1.5,
+        ).decode("utf-8", errors="ignore").strip()
+        return sha or "unknown"
+    except Exception:
+        return "unknown"
+
+
 class TradeJournal:
     """Thread-safe, append-only JSONL event journal partitioned by ET trading date."""
 
@@ -50,6 +68,7 @@ class TradeJournal:
         self.base_dir = Path(base_dir)
         self.timezone = timezone
         self.enabled = enabled
+        self.git_commit = _resolve_git_commit()
         self._lock = threading.Lock()
         if self.enabled:
             try:
@@ -69,6 +88,8 @@ class TradeJournal:
         try:
             now_utc = pd.Timestamp.now(tz="UTC")
             record: dict[str, Any] = {"event": event, "logged_at": now_utc.isoformat()}
+            if event != "bar" and "git_commit" not in fields:
+                record["git_commit"] = self.git_commit
             ref_ts = now_utc
             if bar_ts is not None:
                 b = pd.Timestamp(bar_ts)

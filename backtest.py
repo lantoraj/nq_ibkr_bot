@@ -198,6 +198,11 @@ class Backtester:
                 active_take_profit = sig.take_profit
             else:
                 active_contracts = self.risk.calculate_contracts(sig.stop_distance_points)
+                if active_contracts <= 0:
+                    active_signal = None
+                    active_contracts = 0
+                    rem_contracts = 0
+                    return
                 rem_contracts = active_contracts
 
                 sig_et = pd.Timestamp(sig.timestamp)
@@ -270,6 +275,8 @@ class Backtester:
 
         def _submit_signal(sig: TradeSignal, bar_idx: int) -> None:
             nonlocal pending_signal, pending_sig_idx, pending_best_fav, pending_lmt, pending_stp
+            if getattr(sig, "strategy_id", "v4.2") != "MR-B" and self.risk.calculate_contracts(sig.stop_distance_points) <= 0:
+                return
             if self.use_limit_execution:
                 slip_lmt = self.cfg.risk.entry_limit_slippage_ticks * tick
                 collar = float(getattr(self.cfg.risk, "entry_collar_points", 0.0) or 0.0)
@@ -415,7 +422,7 @@ class Backtester:
                         exit_price = close_p - self.slippage_points
                         exit_reason = "FOMC_FLAT"
                     elif low_p <= active_stop_loss:
-                        exit_price = active_stop_loss - self.slippage_points
+                        exit_price = min(open_p, active_stop_loss) - self.slippage_points
                         exit_reason = "Break-Even Stop" if be_moved else "Stop Loss"
                     elif high_p >= active_take_profit:
                         exit_price = active_take_profit
@@ -458,7 +465,7 @@ class Backtester:
 
                 if active_signal.direction == "LONG":
                     if low_p <= active_stop_loss:
-                        exit_price = active_stop_loss - self.slippage_points
+                        exit_price = min(open_p, active_stop_loss) - self.slippage_points
                         exit_reason = (
                             "Break-Even Stop"
                             if be_moved
@@ -508,7 +515,7 @@ class Backtester:
                                 decay_moved = True
                 else:  # SHORT
                     if high_p >= active_stop_loss:
-                        exit_price = active_stop_loss + self.slippage_points
+                        exit_price = max(open_p, active_stop_loss) + self.slippage_points
                         exit_reason = (
                             "Break-Even Stop"
                             if be_moved
@@ -575,7 +582,14 @@ class Backtester:
                     if mr_signal is not None:
                         _submit_signal(mr_signal, i)
 
-        metrics = self._compute_metrics(trades)
+        tz = self.risk.tz
+        trading_dates = sorted(
+            {
+                (pd.Timestamp(t).tz_localize(tz) if pd.Timestamp(t).tzinfo is None else pd.Timestamp(t).tz_convert(tz)).date()
+                for t in enriched["timestamp"]
+            }
+        ) if not enriched.empty else []
+        metrics = self._compute_metrics(trades, trading_dates=trading_dates, tz=tz)
         return {
             "trades": trades,
             "metrics": metrics,
@@ -583,7 +597,11 @@ class Backtester:
         }
 
     @staticmethod
-    def _compute_metrics(trades: List[SimulatedTrade]) -> Dict[str, object]:
+    def _compute_metrics(
+        trades: List[SimulatedTrade],
+        trading_dates: Optional[List] = None,
+        tz=None,
+    ) -> Dict[str, object]:
         by_strategy: Dict[str, Dict[str, object]] = {}
         for sid in ("v4.2", "MR-B"):
             sub = [t for t in trades if getattr(t, "strategy_id", "v4.2") == sid]
@@ -607,6 +625,8 @@ class Backtester:
                 "max_drawdown_usd": 0.0,
                 "avg_trade_usd": 0.0,
                 "sharpe_ratio": 0.0,
+                "calmar_ratio": 0.0,
+                "trade_t_stat": 0.0,
                 "by_strategy": by_strategy,
             }
 
@@ -624,7 +644,26 @@ class Backtester:
         max_dd = float(np.max(drawdowns)) if len(drawdowns) > 0 else 0.0
 
         std_pnl = float(np.std(pnls, ddof=1)) if len(pnls) > 1 else 0.0
-        sharpe = (float(np.mean(pnls)) / std_pnl * np.sqrt(len(pnls))) if std_pnl > 0 else 0.0
+        trade_t_stat = (float(np.mean(pnls)) / std_pnl * np.sqrt(len(pnls))) if std_pnl > 0 else 0.0
+
+        daily_pnl_map: Dict[object, float] = {d: 0.0 for d in (trading_dates or [])}
+        for t in trades:
+            ts_exit = pd.Timestamp(t.exit_time)
+            if tz is not None:
+                ts_exit = ts_exit.tz_localize(tz) if ts_exit.tzinfo is None else ts_exit.tz_convert(tz)
+            d_key = ts_exit.date()
+            daily_pnl_map[d_key] = daily_pnl_map.get(d_key, 0.0) + float(t.net_pnl_usd)
+
+        daily_vals = np.array([daily_pnl_map[d] for d in sorted(daily_pnl_map.keys())], dtype=float)
+        if len(daily_vals) > 1:
+            std_daily = float(np.std(daily_vals, ddof=1))
+            daily_sharpe = (float(np.mean(daily_vals)) / std_daily * np.sqrt(252.0)) if std_daily > 0 else 0.0
+        else:
+            daily_sharpe = 0.0
+
+        n_days = max(1, len(daily_vals))
+        ann_return = float(pnls.sum()) * (252.0 / n_days)
+        calmar_ratio = (ann_return / max_dd) if max_dd > 0 else 0.0
 
         return {
             "total_trades": len(trades),
@@ -633,6 +672,8 @@ class Backtester:
             "profit_factor": round(profit_factor, 2),
             "max_drawdown_usd": round(max_dd, 2),
             "avg_trade_usd": round(float(np.mean(pnls)), 2),
-            "sharpe_ratio": round(sharpe, 2),
+            "sharpe_ratio": round(daily_sharpe, 2),
+            "calmar_ratio": round(calmar_ratio, 2),
+            "trade_t_stat": round(trade_t_stat, 2),
             "by_strategy": by_strategy,
         }
