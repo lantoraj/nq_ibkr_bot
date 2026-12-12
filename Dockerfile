@@ -4,6 +4,8 @@ WORKDIR /app
 
 # Ensure Python logs stream immediately without buffering in Docker
 ENV PYTHONUNBUFFERED=1
+ARG GIT_COMMIT=unknown
+ENV GIT_COMMIT=${GIT_COMMIT}
 
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt

@@ -21,7 +21,10 @@ services:
       - "127.0.0.1:5900:5900"
 
   nq-bot:
-    build: .
+    build:
+      context: .
+      args:
+        GIT_COMMIT: ${GIT_COMMIT:-unknown}
     container_name: nq-ibkr-bot
     restart: unless-stopped
     network_mode: "service:ib-gateway"
@@ -29,6 +32,7 @@ services:
       - ib-gateway
     environment:
       DISCORD_WEBHOOK_URL: ${DISCORD_WEBHOOK_URL:-}
+      GIT_COMMIT: ${GIT_COMMIT:-unknown}
     volumes:
       - ./journal/combo_e_mnq:/app/journal
       - ./report:/app/report
@@ -49,7 +53,10 @@ services:
       --client-id 101
 
   nq-bot-combo-d:
-    build: .
+    build:
+      context: .
+      args:
+        GIT_COMMIT: ${GIT_COMMIT:-unknown}
     container_name: nq-ibkr-bot-combo-d
     restart: unless-stopped
     network_mode: "service:ib-gateway"
@@ -57,6 +64,7 @@ services:
       - ib-gateway
     environment:
       DISCORD_WEBHOOK_URL: ${DISCORD_WEBHOOK_URL:-}
+      GIT_COMMIT: ${GIT_COMMIT:-unknown}
     volumes:
       - ./journal/combo_d_nq:/app/journal
     command: >
