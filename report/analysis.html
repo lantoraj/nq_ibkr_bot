@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NQ/MNQ Quant Bot — Complete Algorithmic Analysis (Oct 28 – Dec 12, 2026)</title>
+<title>NQ/MNQ Quant Bot — Complete Algorithmic Analysis (Oct 28 – Dec 13, 2026)</title>
 <style>
 :root {
   --bg: #070b14;
@@ -213,45 +213,45 @@ footer { margin-top: 42px; padding-top: 16px; border-top: 1px solid var(--border
 <div class="hero" id="summary">
   <div style="flex:1;min-width:290px">
     <h1>NQ / MNQ Quant Bot — Complete End-to-End Analysis</h1>
-    <p>From initial <code>v4.0</code> prototype (Oct 28, 2026) through hardened production <code>v4.2 + MR-B · 9e0f7c7</code>, Tier-1 Safety Fixes (Dec 8), Tier-1.5 Safety &amp; Backtest Parity (Dec 12 · <code>01a6be5</code>), and proactive Q1 <code>MNQH7</code> / <code>NQH7</code> futures roll. Evaluated across 250,914 RTH 5Y bars, 747,493 2Y 1m CME bars (including full 1m intrabar replay), 7 timeframes (1m–10m), Candidate B1 threshold plateau (0.16%–0.24%), 5,000-trial block bootstrap, and 139 IBKR Paper records.</p>
+    <p>From initial <code>v4.0</code> prototype (Oct 28, 2026) through hardened <code>v4.2 + MR-B · 9e0f7c7</code>, Tier-1/1.5 Safety &amp; Backtest Parity (Dec 8–12 · <code>01a6be5</code>), Q1 <code>MNQH7</code>/<code>NQH7</code> roll, and the <b>Dec 13 <code>f7baa27</code> 3-Sleeve Combo E upgrade</b> integrating causal <code>3B-NA</code> (30m NoiseArea + IS-frozen HAR-RV · <code>HOLD 3B</code>) and institutional <code>validation_gate.py</code> (CPCV/PBO, DSR, Hansen SPA, MCPT). Evaluated across 250,914 RTH 5Y bars, 747,493 2Y 1m CME bars, 7 timeframes (1m–10m), Candidate B1 plateau (0.16%–0.24%), and 139 IBKR Paper records.</p>
     <div class="badges">
-      <span class="badge g">IBKR Paper (DUA502317): MNQH7 &amp; NQH7 (Exp 2027-03-19)</span>
-      <span class="badge b">55+ Git Commits · 35/35 Pytest Passing</span>
-      <span class="badge p">Tier-1.5 Hardened · Clock Watchdog · Zero-Qty Guard · Fail-Closed Restore</span>
-      <span class="badge a">Strategy Baseline Frozen Until Dec 18–19 Gate</span>
+      <span class="badge g">IBKR Paper (DUA502317): MNQH7 (3-Sleeve) &amp; NQH7</span>
+      <span class="badge b">Commit f7baa27 · 40/40 Pytest Passing</span>
+      <span class="badge p">3B-NA Live (24d Warmed · HAR-RV 1.37%) + HOLD 3B</span>
+      <span class="badge a">v4.2/MR-B &amp; Combo D Frozen for Dec 18–19 B1 Gate</span>
     </div>
   </div>
   <div class="rating-box">
-    <div class="rating-score">8.2 / 10</div>
-    <div class="rating-sub">Up from 7.3 (Dec 8) &amp; 8.0 (Tier-1)<br>Post-Tier-1.5 &amp; H7 Roll (Codex P0s Closed)</div>
+    <div class="rating-score">8.6 / 10</div>
+    <div class="rating-sub">Up from 7.3 (Dec 8) &amp; 8.2 (Tier-1.5)<br>3B-NA Fixes 2022–23 IS Regime + Validation Gate Live</div>
   </div>
 </div>
 
 <div class="kpis">
   <div class="kpi">
-    <div class="lbl">Backtest 2Y CME · Combo E</div>
-    <div class="val pos">+$23,747.70</div>
-    <div class="sub">935 tr · PF 1.38 · 1m Replay +$21,450 (PF 1.32)</div>
+    <div class="lbl">Backtest 2Y CME · Combo E (3-Sleeve)</div>
+    <div class="val pos">+$28,448.36</div>
+    <div class="sub">1,118 tr · PF 1.27 · 2-Slv +$23.5k (1m +$21.5k)</div>
   </div>
   <div class="kpi">
-    <div class="lbl">Backtest 2Y CME · Combo D</div>
-    <div class="val pos">+$110,880.00</div>
-    <div class="sub">900 tr · PF 1.37 · 1m Replay +$88,405 (PF 1.27)</div>
+    <div class="lbl">Backtest 2Y CME · Combo D (1 NQ)</div>
+    <div class="val pos">+$118,381.60</div>
+    <div class="sub">952 tr · PF 1.37 · 1m Replay +$88,405 (PF 1.27)</div>
   </div>
   <div class="kpi">
-    <div class="lbl">Backtest 5Y Hybrid · E / D</div>
-    <div class="val pos">+$30.4k / +$121.9k</div>
-    <div class="sub">PF 1.28 / 1.25 · Daily Sh 1.59 / 1.31</div>
+    <div class="lbl">Backtest 5Y Hybrid · E (3-Slv) / D</div>
+    <div class="val pos">+$46.8k / +$122.4k</div>
+    <div class="sub">E 6/6 Pos Yrs (IS +$17.7k) · Sh 1.39 / 1.31</div>
+  </div>
+  <div class="kpi">
+    <div class="lbl">Institutional Gate (validation_gate.py)</div>
+    <div class="val pos">DSR 0.9984</div>
+    <div class="sub">MCPT p=0.0005 · SPA p=0.003 · 97.8% CPCV Pos</div>
   </div>
   <div class="kpi">
     <div class="lbl">IBKR Paper Strict (Nov 24–Dec 11)</div>
     <div class="val pos">+$4,123.88</div>
     <div class="sub">E +$183.38 (PF 1.06) · D +$3,940.50 (PF 1.25)</div>
-  </div>
-  <div class="kpi">
-    <div class="lbl">Paper Execution Slippage (&gt;=Nov 23)</div>
-    <div class="val" style="color:var(--cyan)">-1.20 / -0.96 pt</div>
-    <div class="sub">Favorable fill avg · Median 1.10s / 2.07s</div>
   </div>
   <div class="kpi">
     <div class="lbl">Retrospective B1 Replay (Nov 23–Dec 11)</div>
@@ -263,18 +263,18 @@ footer { margin-top: 42px; padding-top: 16px; border-top: 1px solid var(--border
 <div class="tablewrap">
 <table>
   <thead>
-    <tr><th>Bot Instance</th><th>Engine &amp; Sizing</th><th>Paper Contract</th><th>2Y CME Backtest (2m / 1m Replay)</th><th>5Y Hybrid (2m)</th><th>IBKR Paper >=Nov 23</th><th>IBKR Paper >=Nov 24 (Strict)</th><th>Retrospective B1 Replay (>=Nov 23)</th></tr>
+    <tr><th>Bot Instance</th><th>Engine &amp; Sizing</th><th>Paper Contract</th><th>2Y CME Backtest (2m / 1m)</th><th>5Y Hybrid (2m)</th><th>IBKR Paper >=Nov 23</th><th>IBKR Paper >=Nov 24 (Strict)</th><th>Retrospective B1 / Gate</th></tr>
   </thead>
   <tbody>
     <tr>
       <td><b>Combo E</b> (<code>nq-bot</code>)</td>
-      <td><code>v4.2</code> (TP1 +2R / +5R) + <code>MR-B</code> (2+2 MNQ, $1k limit)</td>
+      <td><code>v4.2</code> + <code>MR-B</code> + <b><code>3B-NA</code></b> (2 MNQ, <code>HOLD 3B</code>, $1k limit)</td>
       <td><code>MNQH7</code> (20270319)</td>
-      <td>2m <span class="pos">+$23,748</span> · 1m <span class="pos">+$21,450</span> (PF 1.32)</td>
-      <td>1,658 tr · PF 1.28 · <span class="pos">+$30,446.66</span></td>
-      <td>38 tr · PF 0.96 · <span class="neg">-$144.00</span></td>
-      <td>36 tr · PF 1.06 · <span class="pos">+$183.38</span></td>
-      <td>32 tr · <b>PF 1.18</b> · <span class="pos">+$461.64</span> (DD $982)</td>
+      <td>3-Slv <span class="pos">+$28,448</span> (PF 1.27) · 2-Slv +$23,489</td>
+      <td>2,194 tr · <b>6/6 yrs+</b> · <span class="pos">+$46,773.88</span></td>
+      <td>38 tr · PF 0.96 · <span class="neg">-$144.00</span> (2-Slv)</td>
+      <td>36 tr · PF 1.06 · <span class="pos">+$183.38</span> (2-Slv)</td>
+      <td>DSR 0.998 · MCPT p=0.0005 · +B1 0.16% <span class="pos">+$53.2k</span></td>
     </tr>
     <tr>
       <td><b>Combo D</b> (<code>nq-bot-combo-d</code>)</td>
@@ -357,7 +357,7 @@ footer { margin-top: 42px; padding-top: 16px; border-top: 1px solid var(--border
 </section>
 
 <section id="evolution">
-  <h2>3. Chronological Evolution (`Oct 28 – Dec 12, 2026`)</h2>
+  <h2>3. Chronological Evolution (`Oct 28 – Dec 13, 2026`)</h2>
   <p class="sec-sub">Every major change was motivated either by multi-year walk-forward ablation or a real live execution / independent audit finding.</p>
   <div class="tablewrap">
   <table>
@@ -370,15 +370,16 @@ footer { margin-top: 42px; padding-top: 16px; border-top: 1px solid var(--border
       <tr><td><b>5. MR-B Dual Engine</b></td><td>Nov 22 (<code>c12064b</code>, <code>9d53111</code>)</td><td>Added Combo E <b>MR-B</b> (<code>ATR% 0.050–0.150%</code>, causal <code>EMA50_d</code>, <code>SL≤45</code>, VWAP TP), 0-overlap <code>PREEMPT_V42</code>, 13:56 FOMC flatten, $1k limit.</td><td>Added <code>+$7.3k–$7.5k</code> over 5Y and lifted 2Y Combo E to <code>+$23,748 (PF 1.38)</code> with zero extra Max DD.</td></tr>
       <tr><td><b>6. Hardened 9e0f7c7</b></td><td>Nov 24 (<code>9e0f7c7</code>, <code>1b4c354</code>)</td><td>Tightened entry collar <code>6.0 → 3.5 pts</code>, added <code>20s</code> stale-bar guard, immediate exit sibling cancellation &amp; state reset.</td><td>Stopped falling-knife fills &gt;3.5 pts; immediately flipped live Paper results positive across Nov 24–Dec 4.</td></tr>
       <tr><td><b>7. Tier-1 Safety + H7 Roll</b></td><td>Dec 8 – Dec 12 (<code>4582c49</code>, <code>b12a5f4</code>)</td><td>Fail-closed CFD fallback; no 300s stale bypass; FOMC&gt;PREEMPT ordering &amp; deferred kill-switch check; JSONL 1R/timer recovery; US holidays/half-days; warmup/EMA50 guards; proactive 6-day <code>Z6→H7</code> roll.</td><td>Eliminated every Critical/High code defect from the Dec 8 4-agent <code>/swarm</code> audit and rolled cleanly to <code>MNQH7</code>/<code>NQH7</code> ahead of Dec 18 expiry.</td></tr>
-      <tr><td><b>8. Tier-1.5 Safety, Parity &amp; 1m Replay</b></td><td>Dec 12 (<code>01a6be5</code>+)</td><td>Independent clock EOD/FOMC watchdog, zero-contract sizing guard (<code>0</code> vs <code>max(1,...)</code>), fail-closed risk restore, daily flat roll check, <code>GIT_COMMIT</code> Docker stamping, gap-through-stop backtest fills, annualized daily Sharpe (incl. zero-trade days), CLI stop-limit default (<b>35/35 pytest</b>).</td><td>Closed remaining Codex/Astra 6.3 P0/P1 findings and verified edge survival under exact <code>1m</code> intrabar sequencing across 747,493 bars &amp; B1 <code>0.16%–0.24%</code> plateau.</td></tr>
+      <tr><td><b>8. Tier-1.5 Safety, Parity &amp; 1m Replay</b></td><td>Dec 12 (<code>01a6be5</code>, <code>fb50c26</code>)</td><td>Independent clock EOD/FOMC watchdog, zero-contract sizing guard, fail-closed risk restore, daily flat roll check, <code>GIT_COMMIT</code> tagging, gap-through-stop fills, daily Sharpe, CLI StopLimit default (<b>35/35 pytest</b>).</td><td>Closed remaining Codex/Astra 6.3 P0/P1 findings and verified edge survival under exact <code>1m</code> intrabar sequencing across 747,493 bars &amp; B1 <code>0.16%–0.24%</code> plateau.</td></tr>
+      <tr><td><b>9. 3-Sleeve Combo E (3B-NA) + Validation Gate</b></td><td>Dec 13 (<code>f7baa27</code>)</td><td>Ported ES <code>3B-NA</code> (30m clock + 20d Noise Band <code>1.25×</code> + RTH VWAP + IS-frozen HAR-RV stop) into Combo E (<code>Fixed 2 MNQ · HOLD 3B</code> · 24d CME warmup) + pure-NumPy <code>validation_gate.py</code> (CPCV/PBO, DSR, SPA, MCPT · <b>40/40 pytest</b>).</td><td>Directly solved 2022–2023 IS regime drag (IS lifts <code>+$5.8k → +$17.7k</code>; 2022 <code>+$82 → +$6,350</code>; <code>6/6</code> positive yrs) with low correlation (<code>+0.190</code> vs <code>E0</code>).</td></tr>
     </tbody>
   </table>
   </div>
 </section>
 
 <section id="rules">
-  <h2>4. Current Production Rules &amp; Parameters (<code>9e0f7c7</code> + Tier-1 / Tier-1.5)</h2>
-  <div class="grid3">
+  <h2>4. Current Production Rules &amp; Parameters (<code>9e0f7c7</code> + Tier-1.5 + <code>3B-NA · f7baa27</code>)</h2>
+  <div class="grid2">
     <div class="card">
       <h3 style="margin-top:0;color:var(--cyan)">v4.2 RTH Trend Engine</h3>
       <ul class="tight">
@@ -400,14 +401,23 @@ footer { margin-top: 42px; padding-top: 16px; border-top: 1px solid var(--border
       </ul>
     </div>
     <div class="card">
-      <h3 style="margin-top:0;color:var(--green)">Execution, Calendar &amp; Tier-1 / 1.5</h3>
+      <h3 style="margin-top:0;color:var(--amber)">3B-NA 3rd Sleeve (Combo E · HOLD 3B)</h3>
       <ul class="tight">
-        <li><b>Order Type:</b> <code>StopLimitOrder</code> (<code>±2.00 pt</code> LMT, <code>3.5 pt</code> collar) + auto fill SL/TP re-anchoring.</li>
+        <li><b>Clock &amp; Warmup:</b> Evaluates strictly on 30-min checkpoints (<code>09:58–15:28 ET</code>, <code>12:28 ET</code> on half-days). Warmed over <b>24 completed CME RTH sessions</b> (<code>35 D ContFuture</code>).</li>
+        <li><b>Noise Band &amp; VWAP:</b> <code>ub/lb = max/min(day_open, prev_rth_close) × (1 ± 1.25 × mean_20d(|c/open - 1|))</code>; enters <code>LONG</code> if <code>c &gt; max(ub, VWAP)</code>, <code>SHORT</code> if <code>c &lt; min(lb, VWAP)</code>.</li>
+        <li><b>HAR-RV Stop &amp; Bracket:</b> IS-frozen HAR-RV (<code>b0=-0.014, b1=0.419, b2=0.338, b3=0.166</code>) sets <code>SL = max(15, 1.25×HAR_pts)</code>. Submits 2-order <code>MarketOrder + StopOrder</code> (no TP <code>LimitOrder</code>).</li>
+        <li><b>30m Exit &amp; HOLD 3B:</b> Exits at subsequent 30m close below <code>max(VWAP, ub)</code> / above <code>min(VWAP, lb)</code> or 15:55 EOD. <code>v4.2 &gt; MR-B &gt; 3B-NA</code> when flat; <code>v4.2</code> <b>never preempts</b> open <code>3B-NA</code>; <code>2/day</code> cap + shared <code>$1,000</code> kill-switch.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0;color:var(--green)">Execution, Calendar, Tier-1.5 &amp; Validation</h3>
+      <ul class="tight">
+        <li><b>Order Type:</b> <code>StopLimitOrder</code> (<code>±2.00 pt</code> LMT, <code>3.5 pt</code> collar) + auto fill SL/TP re-anchoring (<code>3B-NA</code> Market+Stop SL re-anchor).</li>
         <li><b>Cancel Guards:</b> Flat cancel on <code>1 bar</code> / <code>60s</code> / <code>+15 pt</code> runaway (no market chasing).</li>
         <li><b>Feed Safety:</b> Strict <code>&gt; 20s</code> stale-bar block; unadjusted CFD fallback raises <code>RuntimeError</code> → IBKR fallback.</li>
-        <li><b>Holidays &amp; Roll:</b> Full US equity holidays flat; <code>13:00 ET</code> half-days cap entries <code>12:30 ET</code> &amp; flatten <code>12:55 ET</code>; auto-roll <code>6</code> days pre-expiry.</li>
-        <li><b>Tier-1.5 Watchdog &amp; Recovery:</b> Independent clock-driven EOD &amp; pre-FOMC flatten (runs even if bars freeze), fail-closed risk journal restore, zero-contract budget guard, daily flat contract rollover check, and <code>GIT_COMMIT</code> journal tagging.</li>
-        <li><b>Circuit Breakers:</b> Max <code>4</code> v4.2 trades/d, <code>2</code> consec losses halt, <code>$1,000</code> (E) / <code>$2,500</code> (D) daily limits.</li>
+        <li><b>Holidays &amp; Roll:</b> Full US equity holidays flat; <code>13:00 ET</code> half-days cap entries <code>12:30 ET</code> (<code>12:28</code> for 3B-NA) &amp; flatten <code>12:55 ET</code>; auto-roll <code>6</code> days pre-expiry.</li>
+        <li><b>Tier-1.5 Watchdog &amp; Gate:</b> Independent clock EOD/FOMC flatten, fail-closed risk recovery, zero-qty budget guard, <code>GIT_COMMIT</code> journal stamping, and mandatory <code>validation_gate.py</code> (<code>CPCV/PBO, DSR, SPA, MCPT</code> · <b>40/40 pytest</b>).</li>
+        <li><b>Circuit Breakers:</b> Max <code>4</code> v4.2 + <code>3</code> MR-B + <code>2</code> 3B-NA trades/d; <code>2</code> v4.2 consec losses halt; <code>$1,000</code> (E) / <code>$2,500</code> (D) shared daily loss caps.</li>
       </ul>
     </div>
   </div>
@@ -422,7 +432,8 @@ footer { margin-top: 42px; padding-top: 16px; border-top: 1px solid var(--border
       <div class="chart-head">
         <h3>5-Year Annual Net P&amp;L (2021 – 2026)</h3>
         <div class="seg" id="y5Seg">
-          <button type="button" class="on" data-c="E">Combo E (2 MNQ)</button>
+          <button type="button" data-c="E">Combo E 2-Slv</button>
+          <button type="button" class="on" data-c="E3">Combo E 3-Slv (3B-NA ★)</button>
           <button type="button" data-c="D">Combo D (1 NQ)</button>
         </div>
       </div>
@@ -526,8 +537,59 @@ footer { margin-top: 42px; padding-top: 16px; border-top: 1px solid var(--border
     </div>
   </div>
 
+  <div class="grid2" style="margin-top:16px">
+    <div class="card">
+      <div class="chart-head">
+        <h3>3-Sleeve Combo E (v4.2 + MR-B + 3B-NA · HOLD 3B ★ Live f7baa27)</h3>
+        <div class="seg" id="na3Seg">
+          <button type="button" class="on" data-m="split">5Y IS vs OOS &amp; 2Y</button>
+          <button type="button" data-m="yrs">5Y Yearly: 2-Slv vs 3-Slv</button>
+        </div>
+      </div>
+      <div class="chart-box" style="height:230px"><canvas id="na3Chart"></canvas></div>
+      <div class="tablewrap" style="margin-top:12px">
+        <table>
+          <thead><tr><th>Combo E Variant (2 MNQ · $1k Limit)</th><th>5Y Trades · WR · PF</th><th>5Y Net · DD · Sh · Mart</th><th>3Y IS (&lt; Nov 24) / 2022</th><th>2Y OOS / 2Y CME</th></tr></thead>
+          <tbody>
+            <tr><td>2-Sleeve Baseline (<code>E0</code>)</td><td>1,639 · 51.0% · 1.285</td><td>+$30,450 · $4,287 · 1.59 · 4.48</td><td>+$5,813 / <span class="mut">+$82</span></td><td>+$24,637 / +$23,489</td></tr>
+            <tr><td><code>3B-NA</code> Standalone (2 MNQ)</td><td>849 · 41.5% · 1.354</td><td class="pos">+$37,610 · $4,210 · 1.15 · 5.45</td><td class="pos">+$16,056 / +$6,412</td><td>+$21,555 / +$20,541</td></tr>
+            <tr><td><b>3-Sleeve <code>HOLD 3B</code> (★ Live)</b></td><td><b>2,194 · 47.5% · 1.245</b></td><td class="pos"><b>+$46,774 · $4,775 · 1.39 · 6.08</b></td><td class="pos"><b>+$17,657 / +$6,350</b></td><td class="pos"><b>+$29,117 / +$28,448</b></td></tr>
+            <tr><td>3-Sleeve <code>PREEMPT 3B</code></td><td>2,462 · 49.4% · 1.207</td><td>+$41,421 · $5,482 · 1.37 · 5.16</td><td>+$17,969 / +$6,375</td><td>+$23,453 / +$22,152</td></tr>
+            <tr><td>3-Sleeve <code>HOLD 3B</code> + B1 <code>0.16%</code></td><td>1,978 · 47.8% · 1.308</td><td class="pos">+$53,224 · $4,757 · 1.62 · 8.06</td><td class="pos">+$21,059 / +$7,613</td><td class="pos">+$32,165 / +$31,659</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="chart-head">
+        <h3>Institutional Anti-Overfitting Gate (<code>validation_gate.py</code>)</h3>
+        <span class="tag ok">DSR + SPA + MCPT Passed</span>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Strategy / Variant</th><th>DSR (N trials)</th><th>MCPT p</th><th>CPCV OOS Sh (% Pos)</th><th>corr vs E0</th><th>Martin / Ulcer</th></tr></thead>
+          <tbody>
+            <tr><td><b>E0 2-Sleeve Baseline</b></td><td>0.9996 (N=5)</td><td>0.0005</td><td>1.51 (97.8%)</td><td>+1.000</td><td>4.48 / $1,323</td></tr>
+            <tr><td><b>3B-NA Standalone (2 MNQ)</b></td><td>0.9937 (N=5)</td><td>0.0025</td><td class="pos">1.16 (100.0%)</td><td class="pos">+0.190</td><td>5.45 / $1,343</td></tr>
+            <tr><td><b>Combo E 3-Sleeve <code>HOLD 3B</code> ★</b></td><td class="pos"><b>0.9984 (N=5)</b></td><td class="pos"><b>0.0005</b></td><td class="pos"><b>1.34 (97.8%)</b></td><td>+0.551</td><td class="pos"><b>6.08 / $1,496</b></td></tr>
+            <tr><td>Combo E 3-Sleeve <code>HOLD 3B</code> + B1</td><td class="pos">0.9998 (N=5)</td><td>0.0005</td><td class="pos">1.60 (100.0%)</td><td>+0.494</td><td class="pos">8.06 / $1,286</td></tr>
+            <tr><td>Combo D Baseline (1 NQ)</td><td>0.9976 (N=2)</td><td>0.0030</td><td>1.13 (84.4%)</td><td>+0.857</td><td>2.04 / $11,683</td></tr>
+            <tr><td>Combo D + B1 <code>0.16%</code> (1 NQ)</td><td class="pos">1.0000 (N=2)</td><td>0.0005</td><td class="pos">1.54 (88.9%)</td><td>+0.700</td><td class="pos">6.22 / $4,714</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note ok-box" style="margin-top:14px">
+        <b>Why <code>HOLD 3B</code> Won &amp; Fixed the 2022–2023 IS Weakness:</b><br>
+        <ul class="tight">
+          <li><b>0-Overlap Sleeve Attribution (5Y):</b> <code>v4.2</code> 1,215 tr (<code>+$20,757</code> · PF 1.256), <code>MR-B</code> 200 tr (<code>+$5,411</code> · PF 1.516), <code>3B-NA</code> 779 tr (<code>+$20,606</code> · PF 1.207). Preempting an open <code>3B-NA</code> cut its 5Y PnL from <code>+$20,606 → +$12,482</code> and dropped 2Y Net <code>+$28,448 → +$22,152</code>.</li>
+          <li><b>Gate Diagnostics:</b> Group E Hansen SPA <code>t=3.904, p=0.003</code> (PBO <code>0.3111</code> across the 5 correlated Combo E variants, median logit <code>+0.847</code>); Group D PBO <code>0.1556</code> (SPA <code>p=0.001</code>).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
   <div class="note warn-box">
-    <b>Honest Regime &amp; Overfit Finding (Red-Team Audit):</b> On the <code>2021–2024</code> 3Y IS split alone, <code>v4.2</code> Trend had zero alpha above random entries on Combo D (<code>+$19</code> vs MC <code>+$5,722</code>, <code>Z = -0.24</code>) because fixed <code>min_atr = 22.0</code> choked <b>94.3% of 2023 bars</b> when NQ traded at <code>14.7k</code> (vs <code>56.3%</code> pass rate at <code>28.8k</code> in 2026). Meanwhile <code>MR-B</code> carried IS (<code>+$4,720</code>), and normalizing the stop cap to <code>%-of-price (0.17% / 0.20%)</code> lifts 5Y Combo D IS from <code>+$19 → +$12,833</code> and trims Max DD from <code>$24.2k → $17.0k</code>. *The 3 filters hurting both IS &amp; OOS are <code>use_pdh_pdl_guard</code>, <code>require_trend_ema_alignment</code>, and <code>max_opposing_wick_ratio</code>.
+    <b>Updated Regime Note (Post-<code>3B-NA</code> Deployment):</b> Prior to <code>3B-NA</code>, <code>v4.2</code> Trend had zero standalone alpha on the <code>2021–2024</code> IS split on Combo D (<code>+$19</code>) because fixed <code>min_atr=22</code> filtered <b>94.3% of 2023 bars</b> at NQ <code>14.7k</code>. Integrating <b>scale-invariant <code>3B-NA</code></b> (pct noise bands + IS-frozen HAR-RV) directly resolved Combo E's IS/regime dependency — lifting IS from <code>+$5,813 → +$17,657</code> and making <b>all 6 years (2021–2026) positive</b> (<code>2022: +$6,350</code>, <code>2023: +$1,110</code>). *Prune 3 lag filters: <code>use_pdh_pdl_guard</code>, <code>require_trend_ema_alignment</code>, <code>max_opposing_wick_ratio</code>.
   </div>
 </section>
 
@@ -627,7 +689,7 @@ footer { margin-top: 42px; padding-top: 16px; border-top: 1px solid var(--border
 
 <section id="roadmap">
   <h2>7. Remaining Risks &amp; Dec 18–19 Decision Gate</h2>
-  <p class="sec-sub">Strategy parameters remain frozen at <code>9e0f7c7</code> through next Friday's H7 week (Dec 14–18). Decide next step on Dec 19:</p>
+  <p class="sec-sub"><code>3B-NA</code> (HOLD 3B) and <code>validation_gate.py</code> are now live on Combo E (<code>MNQH7 · f7baa27</code>); <code>v4.2</code>/<code>MR-B</code> and Combo D remain frozen for Friday's Dec 18–19 gate:</p>
   <div class="grid3">
     <div class="card" style="border-color:rgba(34,197,94,.45)">
       <h3 style="margin-top:0;color:var(--green)">Option A · Deploy Candidate B1 ★</h3>
@@ -657,7 +719,7 @@ footer { margin-top: 42px; padding-top: 16px; border-top: 1px solid var(--border
 </section>
 
 <footer>
-  Generated 2026-12-12 from <code>algo_complete_analysis_20261212.md</code>, <code>v42_report_data.json</code> (139 Paper records through Dec 11), <code>eval_timeframes_5y.json</code>, and <code>b1_plateau_and_1m_replay.json</code> · Tier-1.5 (<code>01a6be5</code>) · Offline standalone HTML report.
+  Generated 2026-12-13 from <code>algo_complete_analysis_20261212.md</code>, <code>v42_report_data.json</code> (139 Paper records through Dec 11), <code>eval_timeframes_5y.json</code>, <code>b1_plateau_and_1m_replay.json</code>, and <code>combo_e_3sleeve_analysis.json</code> · Live Commit <code>f7baa27</code> (<code>40/40 pytest</code> · 3-Sleeve Combo E + <code>validation_gate.py</code>).
 </footer>
 </main>
 
@@ -683,12 +745,43 @@ footer { margin-top: 42px; padding-top: 16px; border-top: 1px solid var(--border
 //# sourceMappingURL=chart.umd.js.map
 </script>
 <script>
-const P = {"live_days":[{"date":"2026-11-09","e_n":3,"e_w":1,"e_pnl":-101.66,"e_cum":-101.66,"d_n":3,"d_w":1,"d_pnl":-1453.5,"d_cum":-1453.5},{"date":"2026-11-11","e_n":3,"e_w":2,"e_pnl":427.34,"e_cum":325.68,"d_n":4,"d_w":2,"d_pnl":3842.0,"d_cum":2388.5},{"date":"2026-11-12","e_n":2,"e_w":0,"e_pnl":-163.94,"e_cum":161.74,"d_n":3,"d_w":0,"d_pnl":-2018.5,"d_cum":370.0},{"date":"2026-11-13","e_n":4,"e_w":1,"e_pnl":-128.38,"e_cum":33.36,"d_n":6,"d_w":3,"d_pnl":-1782.0,"d_cum":-1412.0},{"date":"2026-11-16","e_n":3,"e_w":0,"e_pnl":-441.82,"e_cum":-408.46,"d_n":3,"d_w":0,"d_pnl":-2158.5,"d_cum":-3570.5},{"date":"2026-11-17","e_n":3,"e_w":1,"e_pnl":234.68,"e_cum":-173.78,"d_n":1,"d_w":1,"d_pnl":2385.5,"d_cum":-1185.0},{"date":"2026-11-18","e_n":5,"e_w":2,"e_pnl":-126.98,"e_cum":-300.76,"d_n":7,"d_w":4,"d_pnl":43.5,"d_cum":-1141.5},{"date":"2026-11-19","e_n":2,"e_w":0,"e_pnl":-323.38,"e_cum":-624.14,"d_n":2,"d_w":0,"d_pnl":-849.0,"d_cum":-1990.5},{"date":"2026-11-20","e_n":2,"e_w":0,"e_pnl":-343.88,"e_cum":-968.02,"d_n":2,"d_w":0,"d_pnl":-1694.0,"d_cum":-3684.5},{"date":"2026-11-23","e_n":2,"e_w":0,"e_pnl":-327.38,"e_cum":-1295.4,"d_n":2,"d_w":0,"d_pnl":-1619.0,"d_cum":-5303.5},{"date":"2026-11-24","e_n":3,"e_w":2,"e_pnl":5.18,"e_cum":-1290.22,"d_n":3,"d_w":2,"d_pnl":1636.5,"d_cum":-3667.0},{"date":"2026-11-25","e_n":4,"e_w":2,"e_pnl":456.74,"e_cum":-833.48,"d_n":4,"d_w":2,"d_pnl":1052.0,"d_cum":-2615.0},{"date":"2026-11-26","e_n":2,"e_w":1,"e_pnl":-126.88,"e_cum":-960.36,"d_n":2,"d_w":1,"d_pnl":-604.0,"d_cum":-3219.0},{"date":"2026-11-27","e_n":2,"e_w":1,"e_pnl":508.62,"e_cum":-451.74,"d_n":4,"d_w":2,"d_pnl":567.0,"d_cum":-2652.0},{"date":"2026-11-30","e_n":3,"e_w":3,"e_pnl":325.18,"e_cum":-126.56,"d_n":3,"d_w":3,"d_pnl":2476.5,"d_cum":-175.5},{"date":"2026-12-01","e_n":2,"e_w":0,"e_pnl":-278.88,"e_cum":-405.44,"d_n":2,"d_w":0,"d_pnl":-1189.0,"d_cum":-1364.5},{"date":"2026-12-02","e_n":2,"e_w":1,"e_pnl":-43.88,"e_cum":-449.32,"d_n":2,"d_w":1,"d_pnl":931.0,"d_cum":-433.5},{"date":"2026-12-03","e_n":3,"e_w":1,"e_pnl":320.68,"e_cum":-128.64,"d_n":3,"d_w":3,"d_pnl":2491.5,"d_cum":2058.0},{"date":"2026-12-04","e_n":2,"e_w":0,"e_pnl":-395.88,"e_cum":-524.52,"d_n":2,"d_w":0,"d_pnl":-1969.0,"d_cum":89.0},{"date":"2026-12-07","e_n":2,"e_w":0,"e_pnl":-165.88,"e_cum":-690.4,"d_n":3,"d_w":1,"d_pnl":-1148.5,"d_cum":-1059.5},{"date":"2026-12-08","e_n":3,"e_w":1,"e_pnl":-235.82,"e_cum":-926.22,"d_n":3,"d_w":1,"d_pnl":-1098.5,"d_cum":-2158.0},{"date":"2026-12-09","e_n":2,"e_w":0,"e_pnl":-323.88,"e_cum":-1250.1,"d_n":2,"d_w":0,"d_pnl":-979.0,"d_cum":-3137.0},{"date":"2026-12-10","e_n":4,"e_w":3,"e_pnl":165.46,"e_cum":-1084.64,"d_n":4,"d_w":3,"d_pnl":1462.0,"d_cum":-1675.0},{"date":"2026-12-11","e_n":2,"e_w":1,"e_pnl":-27.38,"e_cum":-1112.02,"d_n":4,"d_w":1,"d_pnl":312.0,"d_cum":-1363.0}],"live_weeks":[{"label":"W1 (Nov 9-13)","e_pnl":33.36,"d_pnl":-1412.0},{"label":"W2 (Nov 16-20)","e_pnl":-1001.38,"d_pnl":-2272.5},{"label":"W3 (Nov 23-27)","e_pnl":516.28,"d_pnl":1032.5},{"label":"W4 (Nov 30-Dec 4)","e_pnl":-72.78,"d_pnl":2741.0},{"label":"W5 (Dec 7-11)","e_pnl":-587.5,"d_pnl":-1452.0}],"y5_yearly":{"years":["2021","2022","2023","2024","2025","2026"],"E":[1919.52,81.82,571.64,4693.26,11847.64,11332.78],"D":[10132.2,-6308.0,-8740.6,8905.2,53588.4,64354.2]},"tf":{"labels":["1m (2Y)","2m (2Y \u2605)","3m (2Y)","5m (2Y)","2m (5Y \u2605)","4m (5Y)","6m (5Y)","10m (5Y)"],"sh_E":[-0.09,1.98,0.97,0.39,1.59,1.26,0.44,0.35],"sh_D":[-0.05,1.98,1.04,0.01,1.31,1.14,0.05,0.35],"net_E":[-1014.44,22590.02,9295.14,2933.18,30446.66,18127.14,5059.94,2892.84],"net_D":[-3080.8,114202.4,53714.0,323.6,121931.4,81253.6,2626.0,14127.4]},"b1":{"labels":["Post-9e0f7c7 Paper","Retrospective B1 Replay"],"E_net":[-144.0,461.64],"D_net":[2321.5,6183.5],"E_pf":[0.96,1.18],"D_pf":[1.14,1.47]},"b1_plateau":{"labels":["Baseline","0.16%","0.18%","0.20%","0.22%","0.24%"],"D":{"net":[122444.8,150718.8,130626.6,142389.2,133842.6,128646.2],"sh":[1.31,1.73,1.53,1.6,1.48,1.39]},"E":{"net":[30449.78,33901.58,28225.9,30242.78,29889.22,30106.5],"sh":[1.59,1.95,1.67,1.71,1.64,1.61]}}};
+const P = {"live_days":[{"date":"2026-11-09","e_n":3,"e_w":1,"e_pnl":-101.66,"e_cum":-101.66,"d_n":3,"d_w":1,"d_pnl":-1453.5,"d_cum":-1453.5},{"date":"2026-11-11","e_n":3,"e_w":2,"e_pnl":427.34,"e_cum":325.68,"d_n":4,"d_w":2,"d_pnl":3842.0,"d_cum":2388.5},{"date":"2026-11-12","e_n":2,"e_w":0,"e_pnl":-163.94,"e_cum":161.74,"d_n":3,"d_w":0,"d_pnl":-2018.5,"d_cum":370.0},{"date":"2026-11-13","e_n":4,"e_w":1,"e_pnl":-128.38,"e_cum":33.36,"d_n":6,"d_w":3,"d_pnl":-1782.0,"d_cum":-1412.0},{"date":"2026-11-16","e_n":3,"e_w":0,"e_pnl":-441.82,"e_cum":-408.46,"d_n":3,"d_w":0,"d_pnl":-2158.5,"d_cum":-3570.5},{"date":"2026-11-17","e_n":3,"e_w":1,"e_pnl":234.68,"e_cum":-173.78,"d_n":1,"d_w":1,"d_pnl":2385.5,"d_cum":-1185.0},{"date":"2026-11-18","e_n":5,"e_w":2,"e_pnl":-126.98,"e_cum":-300.76,"d_n":7,"d_w":4,"d_pnl":43.5,"d_cum":-1141.5},{"date":"2026-11-19","e_n":2,"e_w":0,"e_pnl":-323.38,"e_cum":-624.14,"d_n":2,"d_w":0,"d_pnl":-849.0,"d_cum":-1990.5},{"date":"2026-11-20","e_n":2,"e_w":0,"e_pnl":-343.88,"e_cum":-968.02,"d_n":2,"d_w":0,"d_pnl":-1694.0,"d_cum":-3684.5},{"date":"2026-11-23","e_n":2,"e_w":0,"e_pnl":-327.38,"e_cum":-1295.4,"d_n":2,"d_w":0,"d_pnl":-1619.0,"d_cum":-5303.5},{"date":"2026-11-24","e_n":3,"e_w":2,"e_pnl":5.18,"e_cum":-1290.22,"d_n":3,"d_w":2,"d_pnl":1636.5,"d_cum":-3667.0},{"date":"2026-11-25","e_n":4,"e_w":2,"e_pnl":456.74,"e_cum":-833.48,"d_n":4,"d_w":2,"d_pnl":1052.0,"d_cum":-2615.0},{"date":"2026-11-26","e_n":2,"e_w":1,"e_pnl":-126.88,"e_cum":-960.36,"d_n":2,"d_w":1,"d_pnl":-604.0,"d_cum":-3219.0},{"date":"2026-11-27","e_n":2,"e_w":1,"e_pnl":508.62,"e_cum":-451.74,"d_n":4,"d_w":2,"d_pnl":567.0,"d_cum":-2652.0},{"date":"2026-11-30","e_n":3,"e_w":3,"e_pnl":325.18,"e_cum":-126.56,"d_n":3,"d_w":3,"d_pnl":2476.5,"d_cum":-175.5},{"date":"2026-12-01","e_n":2,"e_w":0,"e_pnl":-278.88,"e_cum":-405.44,"d_n":2,"d_w":0,"d_pnl":-1189.0,"d_cum":-1364.5},{"date":"2026-12-02","e_n":2,"e_w":1,"e_pnl":-43.88,"e_cum":-449.32,"d_n":2,"d_w":1,"d_pnl":931.0,"d_cum":-433.5},{"date":"2026-12-03","e_n":3,"e_w":1,"e_pnl":320.68,"e_cum":-128.64,"d_n":3,"d_w":3,"d_pnl":2491.5,"d_cum":2058.0},{"date":"2026-12-04","e_n":2,"e_w":0,"e_pnl":-395.88,"e_cum":-524.52,"d_n":2,"d_w":0,"d_pnl":-1969.0,"d_cum":89.0},{"date":"2026-12-07","e_n":2,"e_w":0,"e_pnl":-165.88,"e_cum":-690.4,"d_n":3,"d_w":1,"d_pnl":-1148.5,"d_cum":-1059.5},{"date":"2026-12-08","e_n":3,"e_w":1,"e_pnl":-235.82,"e_cum":-926.22,"d_n":3,"d_w":1,"d_pnl":-1098.5,"d_cum":-2158.0},{"date":"2026-12-09","e_n":2,"e_w":0,"e_pnl":-323.88,"e_cum":-1250.1,"d_n":2,"d_w":0,"d_pnl":-979.0,"d_cum":-3137.0},{"date":"2026-12-10","e_n":4,"e_w":3,"e_pnl":165.46,"e_cum":-1084.64,"d_n":4,"d_w":3,"d_pnl":1462.0,"d_cum":-1675.0},{"date":"2026-12-11","e_n":2,"e_w":1,"e_pnl":-27.38,"e_cum":-1112.02,"d_n":4,"d_w":1,"d_pnl":312.0,"d_cum":-1363.0}],"live_weeks":[{"label":"W1 (Nov 9-13)","e_pnl":33.36,"d_pnl":-1412.0},{"label":"W2 (Nov 16-20)","e_pnl":-1001.38,"d_pnl":-2272.5},{"label":"W3 (Nov 23-27)","e_pnl":516.28,"d_pnl":1032.5},{"label":"W4 (Nov 30-Dec 4)","e_pnl":-72.78,"d_pnl":2741.0},{"label":"W5 (Dec 7-11)","e_pnl":-587.5,"d_pnl":-1452.0}],"y5_yearly":{"years":["2021","2022","2023","2024","2025","2026"],"E":[1966.2,81.82,571.64,4693.26,11804.08,11332.78],"E3":[2889.74,6350.04,1109.58,8593.56,11324.78,16506.18],"D":[10132.2,-6308.0,-8740.6,8905.2,54101.8,64354.2]},"na3":{"split_labels":["3Y IS (<Nov 24)","2Y OOS (>=Nov 24)","2Y CME (2m)"],"split_E0":[5812.6,24637.18,23488.84],"split_E3":[17656.68,29117.2,28448.36],"split_PRE":[17968.74,23452.5,22152.12],"split_B1":[21058.58,32165.48,31658.6]},"tf":{"labels":["1m (2Y)","2m (2Y \u2605)","3m (2Y)","5m (2Y)","2m (5Y \u2605)","4m (5Y)","6m (5Y)","10m (5Y)"],"sh_E":[-0.09,1.98,0.97,0.39,1.59,1.26,0.44,0.35],"sh_D":[-0.05,1.98,1.04,0.01,1.31,1.14,0.05,0.35],"net_E":[-1014.44,22590.02,9295.14,2933.18,30446.66,18127.14,5059.94,2892.84],"net_D":[-3080.8,114202.4,53714.0,323.6,121931.4,81253.6,2626.0,14127.4]},"b1":{"labels":["Post-9e0f7c7 Paper","Retrospective B1 Replay"],"E_net":[-144.0,461.64],"D_net":[2321.5,6183.5],"E_pf":[0.96,1.18],"D_pf":[1.14,1.47]},"b1_plateau":{"labels":["Baseline","0.16%","0.18%","0.20%","0.22%","0.24%"],"D":{"net":[122444.8,150718.8,130626.6,142389.2,133842.6,128646.2],"sh":[1.31,1.73,1.53,1.6,1.48,1.39]},"E":{"net":[30449.78,33901.58,28225.9,30242.78,29889.22,30106.5],"sh":[1.59,1.95,1.67,1.71,1.64,1.61]}}};
 Chart.defaults.color = '#94a3b8';
 Chart.defaults.borderColor = 'rgba(35,49,79,0.7)';
 Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
 
-let y5Chart, tfChart, b1PlatChart, liveEqChart, liveWkChart;
+let y5Chart, tfChart, b1PlatChart, na3Chart, liveEqChart, liveWkChart;
+
+function drawNa3(mode) {
+  if (na3Chart) na3Chart.destroy();
+  if (mode === 'split') {
+    na3Chart = new Chart(document.getElementById('na3Chart'), {
+      type: 'bar',
+      data: {
+        labels: P.na3.split_labels,
+        datasets: [
+          { label: '2-Sleeve Baseline', data: P.na3.split_E0, backgroundColor: 'rgba(148,163,184,0.55)', borderRadius: 5 },
+          { label: '3-Sleeve PREEMPT 3B', data: P.na3.split_PRE, backgroundColor: 'rgba(167,139,250,0.68)', borderRadius: 5 },
+          { label: '3-Sleeve HOLD 3B (Live ★)', data: P.na3.split_E3, backgroundColor: 'rgba(34,197,94,0.82)', borderRadius: 5 },
+          { label: '3-Sleeve HOLD 3B + B1 0.16%', data: P.na3.split_B1, backgroundColor: 'rgba(56,189,248,0.80)', borderRadius: 5 }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, scales: { y: { ticks: { callback: v => '$' + v.toLocaleString() } } } }
+    });
+  } else {
+    na3Chart = new Chart(document.getElementById('na3Chart'), {
+      type: 'bar',
+      data: {
+        labels: P.y5_yearly.years,
+        datasets: [
+          { label: 'Combo E 2-Sleeve', data: P.y5_yearly.E, backgroundColor: 'rgba(148,163,184,0.58)', borderRadius: 5 },
+          { label: 'Combo E 3-Sleeve HOLD 3B ★', data: P.y5_yearly.E3, backgroundColor: 'rgba(34,197,94,0.82)', borderRadius: 5 }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, scales: { y: { ticks: { callback: v => '$' + v.toLocaleString() } } } }
+    });
+  }
+}
 
 function drawB1Plat(c) {
   const row = P.b1_plateau[c];
@@ -737,7 +830,7 @@ function drawY5(c) {
     data: {
       labels: P.y5_yearly.years,
       datasets: [{
-        label: c === 'E' ? 'Combo E Net PnL ($)' : 'Combo D Net PnL ($)',
+        label: c === 'E3' ? 'Combo E 3-Sleeve HOLD 3B ($)' : (c === 'E' ? 'Combo E 2-Sleeve Net PnL ($)' : 'Combo D Net PnL ($)'),
         data: vals,
         backgroundColor: vals.map(v => v >= 0 ? 'rgba(34,197,94,0.75)' : 'rgba(239,68,68,0.75)'),
         borderRadius: 6
@@ -847,10 +940,11 @@ function bindSeg(id, attr, fn) {
   }));
 }
 
-drawY5('E'); drawTF('E'); drawB1Plat('D'); drawLiveEq('E'); drawLiveWk('wk');
+drawY5('E3'); drawTF('E'); drawB1Plat('D'); drawNa3('split'); drawLiveEq('E'); drawLiveWk('wk');
 bindSeg('y5Seg', 'data-c', drawY5);
 bindSeg('tfSeg', 'data-c', drawTF);
 bindSeg('b1PlatSeg', 'data-c', drawB1Plat);
+bindSeg('na3Seg', 'data-m', drawNa3);
 bindSeg('liveEqSeg', 'data-c', drawLiveEq);
 bindSeg('liveWkSeg', 'data-m', drawLiveWk);
 </script>
