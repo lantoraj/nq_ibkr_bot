@@ -83,10 +83,18 @@ services:
       --client-id 102
 
   report-web:
-    image: nginx:alpine
+    image: caddy:2-alpine
     container_name: nq-strategy-report
     restart: always
     ports:
       - "80:80"
+      - "443:443"
     volumes:
-      - ./report:/usr/share/nginx/html:ro
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./report:/srv:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

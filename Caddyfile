@@ -1,0 +1,9 @@
+mynqbot.duckdns.org {
+    root * /srv
+    encode zstd gzip
+    file_server
+}
+
+http://178.128.197.187 {
+    redir https://mynqbot.duckdns.org{uri} temporary
+}
