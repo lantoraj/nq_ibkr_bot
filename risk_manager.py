@@ -51,6 +51,10 @@ class DailyRiskState:
     mr_b_losses: int = 0
     mr_b_last_exit_bar_index: int = -999
     mr_b_realized_pnl_usd: float = 0.0
+    noise_area_trades_taken: int = 0
+    noise_area_wins: int = 0
+    noise_area_losses: int = 0
+    noise_area_realized_pnl_usd: float = 0.0
 
 
 class RiskManager:
@@ -78,6 +82,8 @@ class RiskManager:
         self._mr_b_fomc_b_end = self._parse_hhmm(getattr(self.r_cfg, "mr_b_fomc_blackout_end", "14:45"))
         self._mr_b_fomc_f_start = self._parse_hhmm(getattr(self.r_cfg, "mr_b_fomc_flatten_start", "13:56"))
         self._mr_b_fomc_f_end = self._parse_hhmm(getattr(self.r_cfg, "mr_b_fomc_flatten_end", "14:00"))
+        self._na_end_time = self._parse_hhmm(getattr(self.r_cfg, "noise_area_end_time", "15:28"))
+        self._na_early_end_time = self._parse_hhmm(getattr(self.r_cfg, "noise_area_early_close_end_time", "12:28"))
 
     @staticmethod
     def _parse_hhmm(hhmm: str) -> time:
@@ -319,6 +325,51 @@ class RiskManager:
         base = mr_c if mr_c > 0 else self.r_cfg.fixed_contracts
         return max(1, min(base, self.r_cfg.max_contracts))
 
+    def can_open_noise_area_trade(self, ts: pd.Timestamp) -> Tuple[bool, str]:
+        """Check isolated 3B-NA guardrails (shares RTH daily loss kill-switch, independent counters)."""
+        self.check_and_reset_session(ts)
+
+        is_hol, hol_name = self.is_market_holiday(ts)
+        if is_hol:
+            return False, f"3B-NA blocked on holiday ({hol_name})"
+
+        dt = self._to_session_dt(ts)
+        t = dt.time()
+
+        is_early, _ = self.is_early_close_day(ts)
+        end_t = self._na_early_end_time if is_early else self._na_end_time
+        if t < time(9, 30) or t > end_t:
+            return False, f"Outside 3B-NA window ({t.strftime('%H:%M')} vs <= {end_t.strftime('%H:%M')} ET)"
+
+        if self.should_flatten_eod(ts):
+            return False, "Inside EOD flatten period"
+
+        if self.state.account_halted:
+            return False, f"Account halted: {self.state.account_halt_reason}"
+
+        if self.state.rth_realized_pnl_usd <= -abs(self.r_cfg.max_daily_loss_usd):
+            reason = (
+                f"Max RTH daily loss reached (${self.state.rth_realized_pnl_usd:.2f} "
+                f"<= -${self.r_cfg.max_daily_loss_usd:.2f})"
+            )
+            self.state.account_halted = True
+            self.state.account_halt_reason = reason
+            self.state.halted = True
+            self.state.halt_reason = reason
+            return False, reason
+
+        max_na_trades = int(getattr(self.r_cfg, "noise_area_max_daily_trades", 2) or 2)
+        if self.state.noise_area_trades_taken >= max_na_trades:
+            return False, f"3B-NA max daily trades reached ({self.state.noise_area_trades_taken}/{max_na_trades})"
+
+        return True, "OK"
+
+    def calculate_noise_area_contracts(self) -> int:
+        """Determine fixed contract quantity for 3B-NA trades."""
+        na_c = int(getattr(self.r_cfg, "noise_area_contracts", 0) or 0)
+        base = na_c if na_c > 0 else self.r_cfg.fixed_contracts
+        return max(1, min(base, self.r_cfg.max_contracts))
+
     def calculate_contracts(self, stop_distance_points: float) -> int:
         """
         Determine contract quantity based on fixed_contracts or dynamic dollar risk per trade.
@@ -342,7 +393,7 @@ class RiskManager:
         exit_bar_index: int = 0,
         strategy_id: str = "v4.2",
     ) -> None:
-        """Update session risk state after a position is closed (isolating MR-B counters from v4.2)."""
+        """Update session risk state after a position is closed (isolating MR-B & 3B-NA counters from v4.2)."""
         if strategy_id == "MR-B":
             self.state.mr_b_trades_taken += 1
             self.state.mr_b_realized_pnl_usd += net_pnl_usd
@@ -353,6 +404,24 @@ class RiskManager:
                 self.state.mr_b_losses += 1
             else:
                 self.state.mr_b_wins += 1
+
+            if self.state.rth_realized_pnl_usd <= -abs(self.r_cfg.max_daily_loss_usd):
+                reason = f"Max RTH daily loss breached (${self.state.rth_realized_pnl_usd:.2f})"
+                self.state.account_halted = True
+                self.state.account_halt_reason = reason
+                self.state.halted = True
+                self.state.halt_reason = reason
+            return
+
+        if strategy_id == "3B-NA":
+            self.state.noise_area_trades_taken += 1
+            self.state.noise_area_realized_pnl_usd += net_pnl_usd
+            self.state.rth_realized_pnl_usd += net_pnl_usd
+            self.state.realized_pnl_usd += net_pnl_usd
+            if net_pnl_usd < 0:
+                self.state.noise_area_losses += 1
+            else:
+                self.state.noise_area_wins += 1
 
             if self.state.rth_realized_pnl_usd <= -abs(self.r_cfg.max_daily_loss_usd):
                 reason = f"Max RTH daily loss breached (${self.state.rth_realized_pnl_usd:.2f})"

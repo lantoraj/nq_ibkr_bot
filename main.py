@@ -159,6 +159,23 @@ def parse_args() -> argparse.Namespace:
         help="Hard Stop Loss cap in points for MR-B trades (default: 45.0; 0 = uncapped)",
     )
     parser.add_argument(
+        "--enable-noise-area",
+        action="store_true",
+        help="Enable 3B-NA Causal 30m Noise Area + RTH VWAP sleeve alongside v4.2 + MR-B (HOLD 3B policy)",
+    )
+    parser.add_argument(
+        "--noise-area-contracts",
+        type=int,
+        default=0,
+        help="Contract quantity for 3B-NA trades (0 = inherit --contracts)",
+    )
+    parser.add_argument(
+        "--noise-area-band-mult",
+        type=float,
+        default=1.25,
+        help="3B-NA Noise Band multiplier (default: 1.25)",
+    )
+    parser.add_argument(
         "--instant-fill-backtest",
         action="store_true",
         help="Use simplified instant-fill execution in backtest instead of production P1 StopLimit execution",
@@ -184,6 +201,9 @@ def main() -> int:
     cfg.strategy.enable_mr_b = bool(args.enable_mr_b)
     cfg.risk.mr_b_contracts = int(args.mr_b_contracts)
     cfg.strategy.mr_b_max_sl_points = float(args.mr_b_max_sl_pts)
+    cfg.strategy.enable_noise_area = bool(args.enable_noise_area)
+    cfg.risk.noise_area_contracts = int(args.noise_area_contracts)
+    cfg.strategy.noise_area_band_mult = float(args.noise_area_band_mult)
     cfg.ibkr.host = args.host
     cfg.ibkr.client_id = args.client_id
     if args.discord_webhook:
@@ -241,7 +261,7 @@ def main() -> int:
             cols = [
                 "entry_time",
                 "exit_time",
-                *(["strategy_id"] if "strategy_id" in trades_df.columns and cfg.strategy.enable_mr_b else []),
+                *(["strategy_id"] if "strategy_id" in trades_df.columns and (cfg.strategy.enable_mr_b or cfg.strategy.enable_noise_area) else []),
                 "direction",
                 "contracts",
                 "entry_price",

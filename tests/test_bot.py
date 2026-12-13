@@ -2545,3 +2545,305 @@ def test_tier15_journal_stamps_git_commit_and_daily_roll_check(tmp_path, monkeyp
     rolled = runner._maybe_roll_contract(now_dt=real_datetime(2026, 12, 12, 8, 0))
     assert rolled is True
     assert runner.contract.localSymbol == "MNQH7"
+
+
+def test_validation_gate_metrics_and_pass_fail() -> None:
+    """Verify Ulcer/Martin, PSR/DSR, CPCV/PBO, Hansen SPA, MCPT and deploy gate."""
+    import numpy as np
+    from validation_gate import (
+        compute_psr_dsr,
+        compute_ulcer_and_martin,
+        evaluate_deployment_gate,
+        run_cpcv_pbo,
+        run_hansen_spa,
+        run_mcpt_sign_perm,
+    )
+
+    rng = np.random.default_rng(123)
+    good_daily = rng.normal(85.0, 210.0, size=252)
+    flat_daily = rng.normal(-2.0, 210.0, size=252)
+    trials = np.column_stack([good_daily, rng.normal(5.0, 210.0, size=252), flat_daily])
+
+    um = compute_ulcer_and_martin(good_daily)
+    assert um["sh_daily"] > 1.0 and um["martin_ratio"] > 0.0
+
+    psr_dsr = compute_psr_dsr(good_daily, n_trials=3, sr_std_trials=1.5)
+    assert psr_dsr["psr"] > 0.99 and psr_dsr["dsr"] > 0.95
+
+    cpcv = run_cpcv_pbo(trials, n_blocks=10, k_test=2, embargo_days=2)
+    assert cpcv["applicable"] is True and cpcv["n_splits"] == 45 and cpcv["pbo"] < 0.25
+
+    spa = run_hansen_spa(trials, n_boot=300, seed=42)
+    assert spa["p_spa_consistent"] < 0.05
+
+    mcpt = run_mcpt_sign_perm(good_daily, n_perm=400, seed=42)
+    assert mcpt["p_mcpt"] < 0.05
+
+    pass_gate = evaluate_deployment_gate(good_daily, n_trials=3, trial_daily_matrix=trials, n_perm=400, n_boot=300)
+    assert pass_gate["passed"] is True and pass_gate["failed_reasons"] == []
+
+    fail_gate = evaluate_deployment_gate(flat_daily, n_trials=5, n_perm=400, n_boot=300)
+    assert fail_gate["passed"] is False and len(fail_gate["failed_reasons"]) >= 1
+
+
+def test_noise_area_engine_causal_bands_and_exit() -> None:
+    """Verify 3B-NA causal 20-day history warmup, band bounds, breakout entry & 30m exit."""
+    from noise_area import NoiseAreaEngine
+
+    cfg = BotConfig()
+    cfg.strategy.enable_noise_area = True
+    cfg.strategy.noise_area_min_history_days = 5
+    engine = NoiseAreaEngine(cfg.strategy, cfg.contract, timezone="America/New_York")
+
+    # Build 6 prior closed sessions with mild oscillation (~0.10% move by 09:58) + 1 live session
+    prior_days = pd.bdate_range("2026-11-16", periods=7)
+    for d_idx, bd in enumerate(prior_days[:-1]):
+        d_str = bd.strftime("%Y-%m-%d")
+        for hm, px in [("09:30", 25000.0), ("09:58", 25025.0), ("10:28", 25030.0), ("15:58", 25010.0 + d_idx)]:
+            ts = pd.Timestamp(f"{d_str} {hm}:00-05:00")
+            info = engine.process_bar(ts, px, px + 3.0, px - 3.0, px, 1000.0)
+            # Before day 5 completes, bands must remain strictly None (no lookahead)
+            if d_idx < 5:
+                assert engine.get_bands("09:58") is None
+            assert info["is_rth"] is True
+
+    # Day 7 opens @ 25020; by 09:58 closes strongly above VWAP and upper noise band (~25055)
+    d7 = prior_days[-1].strftime("%Y-%m-%d")
+    engine.process_bar(pd.Timestamp(f"{d7} 09:30:00-05:00"), 25020.0, 25025.0, 25015.0, 25020.0, 1200.0)
+    assert engine.sessions_warmed == 6
+
+    ts_0958 = pd.Timestamp(f"{d7} 09:58:00-05:00")
+    engine.process_bar(ts_0958, 25025.0, 25140.0, 25020.0, 25135.0, 2500.0)
+    bands = engine.get_bands("09:58")
+    assert bands is not None
+    ub, lb, vwap = bands
+    assert ub > 25020.0 and lb < 25015.0 and vwap > 25020.0
+
+    sig = engine.evaluate_entry(ts_0958, 25135.0, tick_size=0.25)
+    assert sig is not None
+    assert sig.strategy_id == "3B-NA"
+    assert sig.direction == "LONG"
+    assert sig.take_profit == 0.0
+    assert sig.stop_distance_points >= cfg.strategy.noise_area_sl_min_pts
+
+    # Next 30m checkpoint (10:28) collapses below VWAP & UB -> 30m exit triggers
+    ts_1028 = pd.Timestamp(f"{d7} 10:28:00-05:00")
+    engine.process_bar(ts_1028, 25010.0, 25015.0, 24980.0, 24985.0, 2000.0)
+    assert engine.evaluate_exit(ts_1028, 24985.0, "LONG") is True
+    assert engine.evaluate_exit(pd.Timestamp(f"{d7} 10:30:00-05:00"), 24985.0, "LONG") is False
+
+
+def test_risk_manager_noise_area_isolation_and_shared_kill_switch() -> None:
+    """Verify 3B-NA enforces 2/day cap, 12:28 early-close, v4.2 counter isolation & shared $1k kill-switch."""
+    from risk_manager import RiskManager
+
+    cfg = BotConfig()
+    cfg.contract.symbol = "MNQ"
+    cfg.risk.fixed_contracts = 2
+    cfg.risk.max_daily_loss_usd = 1000.0
+    cfg.risk.noise_area_max_daily_trades = 2
+    cfg.strategy.enable_noise_area = True
+
+    rm = RiskManager(cfg.risk, cfg.contract)
+    ts_rth = pd.Timestamp("2026-12-14 09:58:00-05:00")
+    assert rm.calculate_noise_area_contracts() == 2
+    ok, _ = rm.can_open_noise_area_trade(ts_rth)
+    assert ok is True
+
+    # Two 3B-NA wins must NOT increment v4.2 rth_trades_taken or consecutive_losses
+    rm.record_trade_closed(150.0, exit_bar_index=10, strategy_id="3B-NA")
+    rm.record_trade_closed(-120.0, exit_bar_index=25, strategy_id="3B-NA")
+    assert rm.state.noise_area_trades_taken == 2
+    assert rm.state.rth_trades_taken == 0
+    assert rm.state.consecutive_losses == 0
+
+    ok_3rd, reason_3rd = rm.can_open_noise_area_trade(pd.Timestamp("2026-12-14 13:58:00-05:00"))
+    assert ok_3rd is False and "max daily trades" in reason_3rd.lower()
+
+    # Early-close day (Nov 27, 2026 Day After Thanksgiving): blocks after 12:28 ET
+    ok_ec_ok, _ = rm.can_open_noise_area_trade(pd.Timestamp("2026-11-27 12:28:00-05:00"))
+    assert ok_ec_ok is True
+    ok_ec_late, _ = rm.can_open_noise_area_trade(pd.Timestamp("2026-11-27 12:30:00-05:00"))
+    assert ok_ec_late is False
+
+    # Holiday blocks 3B-NA
+    ok_hol, _ = rm.can_open_noise_area_trade(pd.Timestamp("2026-12-25 10:28:00-05:00"))
+    assert ok_hol is False
+
+    # Shared RTH daily loss kill-switch halts all sleeves when breached
+    rm.check_and_reset_session(pd.Timestamp("2026-12-15 09:58:00-05:00"))
+    rm.record_trade_closed(-1050.0, exit_bar_index=5, strategy_id="3B-NA")
+    assert rm.state.account_halted is True
+    assert rm.can_open_noise_area_trade(pd.Timestamp("2026-12-15 10:28:00-05:00"))[0] is False
+    assert rm.can_open_trade(pd.Timestamp("2026-12-15 10:30:00-05:00"), current_bar_index=6)[0] is False
+
+
+def test_backtester_3sleeve_hold_3b_policy() -> None:
+    """Verify Backtester runs 3B-NA with 15:28->15:30 fill and HOLD 3B (v4.2 never preempts 3B-NA)."""
+    from backtest import Backtester
+    from strategy import TradeSignal
+
+    cfg = BotConfig()
+    cfg.contract.symbol = "MNQ"
+    cfg.risk.fixed_contracts = 2
+    cfg.risk.max_daily_loss_usd = 5000.0
+    cfg.strategy.enable_noise_area = True
+    cfg.strategy.noise_area_min_history_days = 5
+
+    # Build 6 warmup days + 1 target day with bars at key 2m slots
+    days = pd.bdate_range("2026-11-16", periods=7)
+    rows = []
+    for bd in days[:-1]:
+        d_str = bd.strftime("%Y-%m-%d")
+        for hm, px in [("09:30", 25000.0), ("09:58", 25020.0), ("15:28", 25025.0), ("15:30", 25025.0), ("15:58", 25010.0)]:
+            rows.append({
+                "timestamp": pd.Timestamp(f"{d_str} {hm}:00-05:00").tz_convert("UTC"),
+                "open": px, "high": px + 3.0, "low": px - 3.0, "close": px, "volume": 1000.0,
+            })
+
+    d7 = days[-1].strftime("%Y-%m-%d")
+    # Day 7: 09:30 baseline, 15:28 breakout entry -> fills @ 15:30 open, then 15:32 v4.2 fires (must NOT preempt), EOD @ 15:56
+    day7_bars = [
+        ("09:30", 25015.0, 25018.0, 25012.0, 25015.0),
+        ("15:28", 25020.0, 25140.0, 25018.0, 25135.0),
+        ("15:30", 25136.0, 25142.0, 25130.0, 25140.0),
+        ("15:32", 25140.0, 25148.0, 25136.0, 25145.0),
+        ("15:56", 25150.0, 25155.0, 25145.0, 25152.0),
+    ]
+    for hm, o, h, l, c in day7_bars:
+        rows.append({
+            "timestamp": pd.Timestamp(f"{d7} {hm}:00-05:00").tz_convert("UTC"),
+            "open": o, "high": h, "low": l, "close": c, "volume": 2000.0,
+        })
+    df = pd.DataFrame(rows)
+
+    bt = Backtester(cfg, commission_per_side_usd=0.62, slippage_ticks=1, use_limit_execution=True)
+    bt.strategy.prepare_dataframe = lambda d: d
+
+    # Fire a conflicting v4.2 signal strictly on the 15:32 bar while 3B-NA is open
+    def _v42_only_1532(d, idx=-1):
+        ts_et = pd.Timestamp(d.iloc[idx]["timestamp"]).tz_convert("America/New_York")
+        if ts_et.strftime("%Y-%m-%d %H:%M") == f"{d7} 15:32":
+            return TradeSignal(
+                timestamp=ts_et, direction="SHORT", reason="Conflicting v4.2",
+                entry_price=25145.0, stop_loss=25175.0, take_profit=25085.0,
+                stop_distance_points=30.0, atr=30.0, rsi=50.0, vwap=25100.0, ema_fast=25140.0, ema_slow=25130.0,
+            )
+        return None
+
+    bt.strategy.evaluate_bar = _v42_only_1532
+    res = bt.run(df)
+    na_trades = [t for t in res["trades"] if t.strategy_id == "3B-NA"]
+    v42_trades = [t for t in res["trades"] if t.strategy_id == "v4.2"]
+    assert len(na_trades) == 1
+    assert na_trades[0].exit_reason == "EOD Flatten"
+    assert len(v42_trades) == 0  # HOLD 3B kept 3B-NA open without preemption
+    assert res["metrics"]["by_strategy"]["3B-NA"]["trades"] == 1
+
+
+def test_ibkr_runner_3b_na_two_order_bracket_exit_and_recovery(tmp_path) -> None:
+    """Verify 3B-NA submits 2-order Market+Stop bracket, re-anchors SL only, exits at 30m, and recovers without TP."""
+    from types import SimpleNamespace
+    from ib_async import Future
+    from ibkr_execution import IBKRNQBotRunner
+    from strategy import TradeSignal
+    from trade_journal import TradeJournal
+
+    cfg = BotConfig()
+    cfg.contract.symbol = "MNQ"
+    cfg.risk.fixed_contracts = 2
+    cfg.strategy.enable_noise_area = True
+    cfg.strategy.enable_mr_b = False
+    cfg.strategy.noise_area_min_history_days = 5
+
+    runner = IBKRNQBotRunner(cfg, mode="paper")
+    runner.journal = TradeJournal(base_dir=str(tmp_path / "j_na"), timezone="America/New_York")
+    runner._send_discord_alert = lambda *a, **k: None
+    runner.contract = Future(conId=840227399, symbol="MNQ", localSymbol="MNQH7", exchange="CME", currency="USD")
+    runner.contract.multiplier = "2"
+
+    next_id = [400]
+    placed_orders = []
+    cancelled_orders = []
+    runner.ib.client.getReqId = lambda: (next_id.__setitem__(0, next_id[0] + 1) or next_id[0])
+    runner.ib.isConnected = lambda: False
+
+    def _place_order(contract, order):
+        placed_orders.append(order)
+        return SimpleNamespace(order=order, contract=contract, orderStatus=SimpleNamespace(status="PreSubmitted"))
+
+    runner.ib.placeOrder = _place_order
+    runner.ib.cancelOrder = lambda order: cancelled_orders.append(order)
+    runner.ib.trades = lambda: []
+    runner.ib.openTrades = lambda: [
+        SimpleNamespace(contract=runner.contract, order=o, orderStatus=SimpleNamespace(status="Submitted"))
+        for o in placed_orders if o not in cancelled_orders
+    ]
+
+    ts_sig = pd.Timestamp("2026-12-14 09:58:00-05:00")
+    na_sig = TradeSignal(
+        timestamp=ts_sig, direction="LONG", reason="3B NoiseBand + VWAP 30m",
+        entry_price=25100.0, stop_loss=25070.0, take_profit=0.0, stop_distance_points=30.0,
+        atr=24.0, rsi=50.0, vwap=25040.0, ema_fast=25055.0, ema_slow=24945.0, strategy_id="3B-NA",
+    )
+    runner.place_bracket_order(na_sig, quantity=2)
+    assert len(placed_orders) == 2
+    assert placed_orders[0].orderType == "MKT"
+    assert placed_orders[1].orderType == "STP"
+    assert runner._active_tp_order is None
+    assert runner._trade_initial_tp is None
+
+    # Entry fills 1.5 pts above signal -> SL re-anchors without any TP order error
+    fill_ts = pd.Timestamp("2026-12-14 09:59:55-05:00").tz_convert("UTC")
+    entry_trade = SimpleNamespace(order=placed_orders[0])
+    entry_fill = SimpleNamespace(
+        contract=runner.contract,
+        execution=SimpleNamespace(
+            orderId=placed_orders[0].orderId, side="BOT", shares=2, price=25101.5, time=fill_ts, orderRef="3B-NA:401"
+        ),
+    )
+    runner.ib.positions = lambda: [SimpleNamespace(contract=runner.contract, position=2, avgCost=25101.5 * 2)]
+    runner._on_exec_details(entry_trade, entry_fill)
+    assert runner._trade_initial_sl == 25071.5
+    assert runner._active_stop_order.auxPrice == 25071.5
+
+    # Recover active trade after simulated restart with NO TP LimitOrder on IBKR
+    live_sl_order = runner._active_stop_order
+    runner._active_signal = None
+    runner._active_stop_order = None
+    runner._active_stop_orders = []
+    runner.ib.reqAllOpenOrders = lambda: [
+        SimpleNamespace(contract=runner.contract, order=live_sl_order, orderStatus=SimpleNamespace(status="Submitted"))
+    ]
+    runner._recover_active_trade()
+    assert runner._active_strategy_id == "3B-NA"
+    assert runner._active_tp_order is None
+    assert runner._active_stop_order is not None and runner._active_stop_order.auxPrice == 25071.5
+
+    # Warm NoiseAreaEngine and feed 10:28 exit bar -> must flatten cleanly on 30m exit
+    days = pd.bdate_range("2026-12-03", periods=7)
+    hist_rows = []
+    for bd in days[:-1]:
+        d_s = bd.strftime("%Y-%m-%d")
+        for hm, px in [("09:30", 25000.0), ("09:58", 25020.0), ("10:28", 25025.0), ("15:58", 25010.0)]:
+            hist_rows.append({
+                "timestamp": pd.Timestamp(f"{d_s} {hm}:00-05:00").tz_convert("UTC"),
+                "open": px, "high": px + 2.0, "low": px - 2.0, "close": px, "volume": 1000.0,
+            })
+    runner.noise_area.warmup_from_dataframe(pd.DataFrame(hist_rows), finalize_last_session=True)
+    runner._noise_area_warmed_date = pd.Timestamp("2026-12-14").date()
+    runner.noise_area.process_bar(pd.Timestamp("2026-12-14 09:30:00-05:00"), 25015.0, 25020.0, 25010.0, 25015.0, 1200.0)
+
+    flattened_reasons = []
+    runner.flatten_all = lambda reason="", order_ref="": flattened_reasons.append((reason, order_ref))
+    runner._post_fill_bars = 1
+    runner._trade_filled_ts_utc = pd.Timestamp("2026-12-14 10:00:00-05:00").tz_convert("UTC")
+    bar_df = pd.DataFrame([
+        {"timestamp": pd.Timestamp("2026-12-14 10:26:00-05:00").tz_convert("UTC"), "open": 25010.0, "high": 25015.0, "low": 25005.0, "close": 25012.0, "volume": 1000.0},
+        {"timestamp": pd.Timestamp("2026-12-14 10:28:00-05:00").tz_convert("UTC"), "open": 25005.0, "high": 25008.0, "low": 24970.0, "close": 24975.0, "volume": 1500.0},
+        {"timestamp": pd.Timestamp("2026-12-14 10:30:00-05:00").tz_convert("UTC"), "open": 24975.0, "high": 24980.0, "low": 24970.0, "close": 24978.0, "volume": 500.0},
+    ])
+    runner.strategy.prepare_dataframe = lambda d: d.assign(vwap=25010.0, ema_fast=25000.0, ema_slow=25015.0, vwap_z=-1.0, hurst=0.5, kalman_vel_atr=0.0)
+    runner._on_bar_update(bar_df, has_new_bar=True)
+    assert any(ref == "3B-NA:30M_EXIT" for _, ref in flattened_reasons)
+

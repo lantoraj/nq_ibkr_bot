@@ -8,7 +8,7 @@ ENV PYTHONUNBUFFERED=1
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY config.py indicators.py strategy.py risk_manager.py economic_calendar.py tv_data_feed.py trade_journal.py reconcile.py ibkr_execution.py backtest.py optimize.py main.py ./
+COPY config.py indicators.py strategy.py noise_area.py validation_gate.py risk_manager.py economic_calendar.py tv_data_feed.py trade_journal.py reconcile.py ibkr_execution.py backtest.py optimize.py main.py ./
 COPY assets/ ./assets/
 
 ARG GIT_COMMIT=unknown

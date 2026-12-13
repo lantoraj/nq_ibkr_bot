@@ -16,6 +16,7 @@ import pandas as pd
 
 from config import BotConfig
 from indicators import round_to_tick
+from noise_area import NoiseAreaEngine
 from risk_manager import RiskManager
 from strategy import NQIntradayStrategy, TradeSignal
 
@@ -117,6 +118,7 @@ class Backtester:
     ) -> None:
         self.cfg = config
         self.strategy = NQIntradayStrategy(config.strategy, config.risk, config.contract)
+        self.noise_area = NoiseAreaEngine(config.strategy, config.contract, timezone=config.risk.timezone)
         self.risk = RiskManager(config.risk, config.contract)
         self.commission_per_side = commission_per_side_usd
         self.slippage_points = slippage_ticks * config.contract.tick_size
@@ -142,6 +144,7 @@ class Backtester:
                 )
 
         enriched = self.strategy.prepare_dataframe(work_df)
+        self.noise_area.reset_state()
         trades: List[SimulatedTrade] = []
 
         active_signal: Optional[TradeSignal] = None
@@ -166,6 +169,8 @@ class Backtester:
         pending_lmt: float = 0.0
         pending_stp: float = 0.0
         pending_best_fav: float = 0.0
+        pending_na_signal: Optional[TradeSignal] = None
+        pending_na_exit_reason: Optional[str] = None
         prev_session_date = None
 
         point_val = self.cfg.contract.point_value
@@ -196,6 +201,24 @@ class Backtester:
                 )
                 # MR-B always targets the fixed signal Session VWAP (never RR-scaled on fill)
                 active_take_profit = sig.take_profit
+            elif strat_id == "3B-NA":
+                active_contracts = self.risk.calculate_noise_area_contracts()
+                rem_contracts = active_contracts
+                active_is_pm = False
+                use_partial_tp = False
+                active_tp1_r = 0.0
+                active_tp1_price = 0.0
+                active_stop_loss = (
+                    (
+                        round_to_tick(fill_price - one_r_pts, tick)
+                        if sig.direction == "LONG"
+                        else round_to_tick(fill_price + one_r_pts, tick)
+                    )
+                    if reanchor_sl_tp
+                    else sig.stop_loss
+                )
+                # 3B-NA uses no take-profit LimitOrder; exits via SL, 30m clock, or EOD flatten
+                active_take_profit = 0.0
             else:
                 active_contracts = self.risk.calculate_contracts(sig.stop_distance_points)
                 if active_contracts <= 0:
@@ -342,12 +365,51 @@ class Backtester:
             high_p = float(bar["high"])
             low_p = float(bar["low"])
             close_p = float(bar["close"])
+            vol_p = float(bar.get("volume", 1.0))
 
             self.risk.check_and_reset_session(ts)
             bar_date = self.risk.state.session_date
             if bar_date != prev_session_date:
                 prev_session_date = bar_date
                 pending_signal = None
+                pending_na_signal = None
+                pending_na_exit_reason = None
+
+            # Update causal RTH + multi-session state for 3B-NA before signal/exit checks
+            self.noise_area.process_bar(ts, open_p, high_p, low_p, close_p, vol_p)
+
+            # 0a. Execute pending 3B-NA Market exits/entries scheduled at prior 30m close
+            if (
+                pending_na_exit_reason is not None
+                and active_signal is not None
+                and getattr(active_signal, "strategy_id", "v4.2") == "3B-NA"
+            ):
+                ex_reason_na = pending_na_exit_reason
+                pending_na_exit_reason = None
+                na_exit_px = (
+                    (open_p - self.slippage_points)
+                    if active_signal.direction == "LONG"
+                    else (open_p + self.slippage_points)
+                )
+                _close_active_trade(na_exit_px, ex_reason_na, ts, i)
+
+            if pending_na_signal is not None:
+                na_sig_open = pending_na_signal
+                pending_na_signal = None
+                if (
+                    active_signal is None
+                    and pending_signal is None
+                    and not self.risk.should_flatten_eod(ts)
+                ):
+                    na_ok_open, _ = self.risk.can_open_noise_area_trade(na_sig_open.timestamp)
+                    if na_ok_open:
+                        na_fill_px = round_to_tick(
+                            (open_p + self.slippage_points)
+                            if na_sig_open.direction == "LONG"
+                            else (open_p - self.slippage_points),
+                            tick,
+                        )
+                        _activate_position(na_sig_open, na_fill_px, bar_idx=i, reanchor_sl_tp=True)
 
             # 0. Evaluate resting StopLimit entry order if one is pending fill
             if self.use_limit_execution and pending_signal is not None and active_signal is None:
@@ -416,6 +478,33 @@ class Backtester:
                 one_r = active_signal.stop_distance_points
                 bars_held = i - active_entry_idx
                 active_strat_id = getattr(active_signal, "strategy_id", "v4.2")
+
+                if active_strat_id == "3B-NA":
+                    if active_signal.direction == "LONG":
+                        if low_p <= active_stop_loss:
+                            exit_price = min(open_p, active_stop_loss) - self.slippage_points
+                            exit_reason = "Stop Loss"
+                        elif self.risk.should_flatten_eod(ts):
+                            exit_price = close_p - self.slippage_points
+                            exit_reason = "EOD Flatten"
+                    else:
+                        if high_p >= active_stop_loss:
+                            exit_price = max(open_p, active_stop_loss) + self.slippage_points
+                            exit_reason = "Stop Loss"
+                        elif self.risk.should_flatten_eod(ts):
+                            exit_price = close_p + self.slippage_points
+                            exit_reason = "EOD Flatten"
+
+                    if exit_price is not None:
+                        _close_active_trade(exit_price, exit_reason, ts, i)
+                        continue
+
+                    # HOLD 3B policy: v4.2 NEVER preempts an open 3B-NA trade.
+                    if i > active_entry_idx and self.noise_area.evaluate_exit(
+                        ts, close_p, active_signal.direction
+                    ):
+                        pending_na_exit_reason = "Signal_30m_Exit"
+                    continue
 
                 if active_strat_id == "MR-B":
                     if self.risk.should_flatten_mr_b_fomc(ts):
@@ -581,6 +670,14 @@ class Backtester:
                     mr_signal = self.strategy.evaluate_mr_b_bar(enriched, idx=i)
                     if mr_signal is not None:
                         _submit_signal(mr_signal, i)
+                        continue
+
+            if self.cfg.strategy.enable_noise_area:
+                na_ok, _ = self.risk.can_open_noise_area_trade(ts)
+                if na_ok:
+                    na_signal = self.noise_area.evaluate_entry(ts, close_p, tick_size=tick)
+                    if na_signal is not None:
+                        pending_na_signal = na_signal
 
         tz = self.risk.tz
         trading_dates = sorted(
@@ -603,7 +700,7 @@ class Backtester:
         tz=None,
     ) -> Dict[str, object]:
         by_strategy: Dict[str, Dict[str, object]] = {}
-        for sid in ("v4.2", "MR-B"):
+        for sid in ("v4.2", "MR-B", "3B-NA"):
             sub = [t for t in trades if getattr(t, "strategy_id", "v4.2") == sid]
             sub_wins = sum(1 for t in sub if t.net_pnl_usd > 0)
             sub_losses = len(sub) - sub_wins

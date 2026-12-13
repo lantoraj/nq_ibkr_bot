@@ -40,6 +40,7 @@ from ib_async.util import UNSET_DOUBLE
 
 from config import BotConfig
 from economic_calendar import EconomicCalendar
+from noise_area import NoiseAreaEngine
 from risk_manager import RiskManager
 from strategy import NQIntradayStrategy, TradeSignal
 from trade_journal import TradeJournal, load_journal
@@ -100,6 +101,7 @@ class IBKRNQBotRunner:
         self.mode = mode.lower()
         self.ib = IB()
         self.strategy = NQIntradayStrategy(config.strategy, config.risk, config.contract)
+        self.noise_area = NoiseAreaEngine(config.strategy, config.contract, timezone=config.risk.timezone)
         journal_root = Path("/app/journal") if Path("/app/journal").exists() else Path("journal")
         report_json = "/app/report/ff_calendar.json" if Path("/app/report").is_dir() else None
         self.calendar = EconomicCalendar(
@@ -186,6 +188,9 @@ class IBKRNQBotRunner:
         self._deferred_closed_trades: dict[Any, dict] = {}
         self._order_strategy_map: dict[int, str] = {}
         self._last_roll_check_date: Optional[date] = None
+        self._noise_area_warmed_date: Optional[date] = None
+        self._noise_area_last_attempt_utc: Optional[pd.Timestamp] = None
+        self._noise_area_warmed_bars: int = 0
 
     def _now_utc(self) -> pd.Timestamp:
         """Return current UTC timestamp (isolated helper for deterministic clock-watchdog tests)."""
@@ -1159,6 +1164,171 @@ class IBKRNQBotRunner:
         )
         return True
 
+    def _bars_to_dataframe(self, bars_obj: Any) -> pd.DataFrame:
+        """Normalize IBKR BarDataList or DataFrame into UTC timestamp + OHLCV columns."""
+        if bars_obj is None:
+            return pd.DataFrame()
+        if isinstance(bars_obj, pd.DataFrame):
+            w = bars_obj.copy()
+        else:
+            w = util.df(bars_obj)
+        if w is None or w.empty:
+            return pd.DataFrame()
+        if "timestamp" not in w.columns and "date" in w.columns:
+            w = w.rename(columns={"date": "timestamp"})
+        w["timestamp"] = pd.to_datetime(w["timestamp"])
+        if w["timestamp"].dt.tz is None:
+            w["timestamp"] = w["timestamp"].dt.tz_localize(self.cfg.risk.timezone).dt.tz_convert("UTC")
+        else:
+            w["timestamp"] = w["timestamp"].dt.tz_convert("UTC")
+        return w[["timestamp", "open", "high", "low", "close", "volume"]].sort_values("timestamp").reset_index(drop=True)
+
+    def _sync_noise_area_bars(self, df: pd.DataFrame) -> None:
+        """Advance NoiseAreaEngine monotonically across any new closed bars in `df`."""
+        if not self.cfg.strategy.enable_noise_area or df is None or df.empty:
+            return
+        last_ts = self.noise_area.last_bar_ts
+        ts_ser = pd.to_datetime(df["timestamp"])
+        if ts_ser.dt.tz is None:
+            ts_et_ser = ts_ser.dt.tz_localize(self.noise_area.tz)
+        else:
+            ts_et_ser = ts_ser.dt.tz_convert(self.noise_area.tz)
+        for idx_r, ts_val in enumerate(ts_et_ser):
+            if last_ts is not None and ts_val <= last_ts:
+                continue
+            row = df.iloc[idx_r]
+            self.noise_area.process_bar(
+                ts=ts_val,
+                open_p=float(row["open"]),
+                high_p=float(row["high"]),
+                low_p=float(row["low"]),
+                close_p=float(row["close"]),
+                volume=float(row.get("volume", 1.0)),
+            )
+
+    def _refresh_noise_area_history(
+        self,
+        ref_ts: Optional[pd.Timestamp] = None,
+        fallback_df: Optional[pd.DataFrame] = None,
+    ) -> bool:
+        """
+        Warm up causal 3B-NA multi-session state (rv_history, noise_history[hhmm], HAR-RV)
+        from 35 calendar days of 2-minute RTH bars strictly before today's ET date, then
+        catch up today's intraday RTH bars if any have already closed.
+        """
+        if not self.cfg.strategy.enable_noise_area:
+            return False
+
+        ts_now = ref_ts if ref_ts is not None else pd.Timestamp.now(tz="UTC")
+        today_et = self.risk._to_session_dt(ts_now).date()
+        if self._noise_area_warmed_date == today_et and self.noise_area.sessions_warmed >= 5:
+            return True
+
+        now_utc = pd.Timestamp.now(tz="UTC")
+        if (
+            self._noise_area_last_attempt_utc is not None
+            and (now_utc - self._noise_area_last_attempt_utc).total_seconds() < 120.0
+        ):
+            return False
+        self._noise_area_last_attempt_utc = now_utc
+
+        raw_df = pd.DataFrame()
+        try:
+            is_conn = bool(self.ib.isConnected())
+        except Exception:
+            is_conn = False
+
+        if is_conn:
+            for use_cont in (True, False):
+                try:
+                    target_c = None
+                    if use_cont:
+                        cont = ContFuture(
+                            symbol=self.cfg.contract.symbol,
+                            exchange=self.cfg.contract.exchange,
+                            currency=self.cfg.contract.currency,
+                        )
+                        qual = self.ib.qualifyContracts(cont)
+                        target_c = qual[0] if qual else None
+                    else:
+                        target_c = self.contract
+                    if target_c is None:
+                        continue
+                    hist_bars = self.ib.reqHistoricalData(
+                        target_c,
+                        endDateTime="",
+                        durationStr="35 D",
+                        barSizeSetting="2 mins",
+                        whatToShow="TRADES",
+                        useRTH=True,
+                        formatDate=1,
+                        keepUpToDate=False,
+                        timeout=45,
+                    )
+                    cand_df = self._bars_to_dataframe(hist_bars)
+                    if not cand_df.empty:
+                        raw_df = cand_df
+                        break
+                except Exception as exc:
+                    logger.warning(
+                        "3B-NA IBKR %s history warmup attempt failed: %s",
+                        "ContFuture" if use_cont else "FrontMonth",
+                        exc,
+                    )
+
+        if raw_df.empty and self.tv_feed is not None and self.contract is not None:
+            try:
+                tv_hist = self.tv_feed.fetch_bars(
+                    local_symbol=self.contract.localSymbol,
+                    base_symbol=self.cfg.contract.symbol,
+                    bar_size="2 mins",
+                    n_bars=8000,
+                )
+                raw_df = self._bars_to_dataframe(tv_hist)
+            except Exception as exc:
+                logger.warning("3B-NA TradingView history warmup fallback failed: %s", exc)
+
+        if raw_df.empty and fallback_df is not None and not fallback_df.empty:
+            raw_df = self._bars_to_dataframe(fallback_df)
+
+        if raw_df.empty:
+            logger.warning("3B-NA warmup found no historical 2-min bars.")
+            return False
+
+        et_dates = raw_df["timestamp"].dt.tz_convert(self.noise_area.tz).dt.date
+        hist_prior = raw_df[et_dates < today_et].copy()
+        hist_today = raw_df[et_dates == today_et].copy()
+
+        if not hist_prior.empty:
+            self._noise_area_warmed_bars = self.noise_area.warmup_from_dataframe(
+                hist_prior,
+                finalize_last_session=True,
+            )
+            if not hist_today.empty:
+                self._sync_noise_area_bars(hist_today)
+        else:
+            # Preserve ongoing live session if only today's/mixed bars were available
+            self._noise_area_warmed_bars = self.noise_area.warmup_from_dataframe(
+                raw_df,
+                finalize_last_session=False,
+            )
+
+        if fallback_df is not None and not fallback_df.empty:
+            self._sync_noise_area_bars(self._bars_to_dataframe(fallback_df))
+
+        if self.noise_area.sessions_warmed > 0:
+            self._noise_area_warmed_date = today_et
+
+        logger.info(
+            "3B-NA Causal Warmup [%s] | %d bars -> %d completed sessions | prevClose=%.2f | HAR-RV=%.3f%%",
+            today_et,
+            self._noise_area_warmed_bars,
+            self.noise_area.sessions_warmed,
+            self.noise_area.prev_rth_close if np.isfinite(self.noise_area.prev_rth_close) else 0.0,
+            self.noise_area.today_har_rv,
+        )
+        return self.noise_area.sessions_warmed >= self.noise_area.min_history_days
+
     def _cancel_unfilled_entry_orders(
         self,
         reason: str,
@@ -1407,9 +1577,12 @@ class IBKRNQBotRunner:
         )
         strat_id = getattr(signal, "strategy_id", "v4.2")
         is_mr_b = strat_id == "MR-B"
-        is_pm = (not is_mr_b) and (sig_et.strftime("%H:%M") < "09:30")
-        # MR-B always submits a single unified bracket targeting fixed Session VWAP (no TP1/TP2 split)
-        use_scale_out = (not is_mr_b) and quantity >= 2 and getattr(self.cfg.risk, "enable_partial_tp", True)
+        is_na = strat_id == "3B-NA"
+        if is_na:
+            use_market_entry = True
+        is_pm = (not is_mr_b) and (not is_na) and (sig_et.strftime("%H:%M") < "09:30")
+        # MR-B & 3B-NA always submit a single unified bracket (no TP1/TP2 split)
+        use_scale_out = (not is_mr_b) and (not is_na) and quantity >= 2 and getattr(self.cfg.risk, "enable_partial_tp", True)
 
         def _build_bracket(qty: int, tp_price: float) -> tuple[Order, LimitOrder, StopOrder]:
             parent_id = self.ib.client.getReqId()
@@ -1492,7 +1665,35 @@ class IBKRNQBotRunner:
         tp1_order: Optional[Order] = None
         tp1_price: Optional[float] = None
 
-        if use_scale_out:
+        if is_na:
+            parent_id = self.ib.client.getReqId()
+            order_ref = f"{strat_id}:{parent_id}"
+            p_na = MarketOrder(
+                action=action,
+                totalQuantity=quantity,
+                orderId=parent_id,
+                transmit=False,
+                outsideRth=not self.cfg.risk.rth_only,
+                tif="DAY",
+                orderRef=order_ref,
+            )
+            sl_na = StopOrder(
+                action=reverse_action,
+                totalQuantity=quantity,
+                stopPrice=signal.stop_loss,
+                parentId=parent_id,
+                transmit=True,
+                outsideRth=not self.cfg.risk.rth_only,
+                tif="DAY",
+                orderRef=order_ref,
+            )
+            sl_na.orderId = self.ib.client.getReqId()
+            orders_to_place: tuple[Order, ...] = (p_na, sl_na)
+            parent_orders = [p_na]
+            tp_orders = []
+            stop_orders = [sl_na]
+            tp2_r = 0.0
+        elif use_scale_out:
             leg1_qty = quantity // 2
             leg2_qty = quantity - leg1_qty
             tp1_r = (
@@ -1560,7 +1761,7 @@ class IBKRNQBotRunner:
         self._active_stop_orders = stop_orders
         self._active_parent_order = parent_orders[0]
         self._active_tp1_order = tp1_order
-        self._active_tp_order = tp_orders[-1]
+        self._active_tp_order = tp_orders[-1] if tp_orders else None
         self._active_stop_order = stop_orders[-1]
         self._entry_submitted_bar = self.bar_count
         self._trade_filled_bar = -1
@@ -1581,7 +1782,7 @@ class IBKRNQBotRunner:
         self._trade_direction = signal.direction
         self._trade_initial_sl = signal.stop_loss
         self._trade_initial_tp1 = tp1_price
-        self._trade_initial_tp = signal.take_profit
+        self._trade_initial_tp = None if is_na else signal.take_profit
         self._stop_history = []
         self._signal_bar_ts = pd.Timestamp(signal.timestamp)
         self._signal_price_orig = float(signal.entry_price)
@@ -1611,13 +1812,15 @@ class IBKRNQBotRunner:
             self.contract.localSymbol,
             signal.entry_price,
             signal.stop_loss,
-            f"TP1={tp1_price:.2f} / TP2={signal.take_profit:.2f}" if tp1_price is not None else f"{signal.take_profit:.2f}",
+            "None (30m Clock Exit)" if is_na else (f"TP1={tp1_price:.2f} / TP2={signal.take_profit:.2f}" if tp1_price is not None else f"{signal.take_profit:.2f}"),
             signal.reason,
         )
-        strat_badge = f"[{strat_id}] " if is_mr_b else ""
+        strat_badge = f"[{strat_id}] " if (is_mr_b or is_na) else ""
         icon = "🟢 LONG ORDER SUBMITTED" if signal.direction == "LONG" else "🔴 SHORT ORDER SUBMITTED"
-        color = 0x1ABC9C if is_mr_b else (0x2ECC71 if signal.direction == "LONG" else 0xE74C3C)
-        if tp1_price is not None:
+        color = 0x9B59B6 if is_na else (0x1ABC9C if is_mr_b else (0x2ECC71 if signal.direction == "LONG" else 0xE74C3C))
+        if is_na:
+            tp_desc = "**Take Profit:** `None (30m NoiseBand/VWAP Close or 15:55 ET Flatten)`"
+        elif tp1_price is not None:
             tp_desc = (
                 f"**TP1 (`+{tp1_r:.2g}R`, `1 ct`):** `{tp1_price:.2f}`\n"
                 f"**TP2 Runner (`+{tp2_r:.2g}R`, `1 ct`):** `{signal.take_profit:.2f}`"
@@ -1629,6 +1832,14 @@ class IBKRNQBotRunner:
         slip_pts_msg = self.cfg.risk.entry_limit_slippage_ticks * tick_size
         cancel_sec_msg = float(getattr(self.cfg.risk, "cancel_unfilled_entry_seconds", 0.0) or 0.0)
         runaway_msg = float(getattr(self.cfg.risk, "runaway_cancel_points", 0.0) or 0.0)
+        order_footer = (
+            "_Market Entry + HAR-RV StopOrder working — a separate ✅ FILLED alert follows momentarily._"
+            if is_na
+            else (
+                f"_Stop-Limit collar (`±{slip_pts_msg:.2f} pt` LMT) working — a separate ✅ FILLED alert follows if executed, "
+                f"or ⚪ CANCELLED after `{self.cfg.risk.cancel_unfilled_entry_bars}b / {cancel_sec_msg:.0f}s` or `+{runaway_msg:.0f}pt` runaway._"
+            )
+        )
         self._send_discord_alert(
             title=f"{icon} {strat_badge}— {action} {quantity} {self.contract.localSymbol} @ {signal.entry_price:.2f}",
             description=(
@@ -1637,8 +1848,7 @@ class IBKRNQBotRunner:
                 f"**Stop Loss (`-1R`):** `{signal.stop_loss:.2f}`\n"
                 f"{tp_desc}\n"
                 f"**Signal Setup:** {signal.reason}\n"
-                f"_Stop-Limit collar (`±{slip_pts_msg:.2f} pt` LMT) working — a separate ✅ FILLED alert follows if executed, "
-                f"or ⚪ CANCELLED after `{self.cfg.risk.cancel_unfilled_entry_bars}b / {cancel_sec_msg:.0f}s` or `+{runaway_msg:.0f}pt` runaway._"
+                f"{order_footer}"
             ),
             color=color,
         )
@@ -1932,6 +2142,13 @@ class IBKRNQBotRunner:
             if is_conn:
                 self._refresh_daily_regime(latest_closed_ts)
 
+        # 1c. Refresh & sync causal 3B-NA multi-session history once per ET day + step latest bars
+        if self.cfg.strategy.enable_noise_area:
+            if self._noise_area_warmed_date != self.risk.state.session_date:
+                self._refresh_noise_area_history(latest_closed_ts, fallback_df=df)
+            else:
+                self._sync_noise_area_bars(df)
+
         # 2. Compute indicators on latest closed bar
         enriched = self.strategy.prepare_dataframe(df)
         last = enriched.iloc[-1]
@@ -2189,10 +2406,44 @@ class IBKRNQBotRunner:
             elif (
                 has_pos
                 and is_post_fill_bar
+                and self._active_signal is not None
+                and active_strat == "3B-NA"
+            ):
+                # HOLD 3B policy: never move SL to BE/Time-Decay and never preempt by v4.2; exit only on 30m clock or SL/EOD
+                if self._post_fill_bars >= 1 and self.cfg.strategy.enable_noise_area:
+                    if self.noise_area.evaluate_exit(latest_closed_ts, close_p, self._active_signal.direction):
+                        sym_lbl = self.contract.localSymbol if self.contract else self.cfg.contract.symbol
+                        self.flatten_all(
+                            reason=f"3B-NA 30m Signal Exit ({et_ts_str})",
+                            order_ref="3B-NA:30M_EXIT",
+                        )
+                        self.journal.log(
+                            "noise_area_30m_exit",
+                            bar_ts=latest_closed_ts,
+                            strategy_id="3B-NA",
+                            direction=self._active_signal.direction,
+                            close_price=close_p,
+                            vwap=round(self.noise_area.last_vwap, 2) if np.isfinite(self.noise_area.last_vwap) else None,
+                            ub=round(self.noise_area.last_ub, 2) if np.isfinite(self.noise_area.last_ub) else None,
+                            lb=round(self.noise_area.last_lb, 2) if np.isfinite(self.noise_area.last_lb) else None,
+                        )
+                        self._send_discord_alert(
+                            title=f"📉 3B-NA 30m SIGNAL EXIT ({et_ts_str}) — {sym_lbl} {self._active_signal.direction}",
+                            description=(
+                                f"Flattened `3B-NA` `{self._active_signal.direction}` @ `{close_p:.2f}` on 30-min NoiseBand/VWAP checkpoint exit."
+                            ),
+                            color=0x9B59B6,
+                        )
+                        return
+
+            elif (
+                has_pos
+                and is_post_fill_bar
                 and self.cfg.risk.breakeven_at_1r
                 and not self._be_moved
                 and self._active_signal is not None
                 and self._active_stop_order is not None
+                and active_strat == "v4.2"
             ):
                 from indicators import round_to_tick
 
@@ -2291,6 +2542,7 @@ class IBKRNQBotRunner:
                 and not self._be_moved
                 and self._active_signal is not None
                 and self._active_stop_order is not None
+                and active_strat != "3B-NA"
                 and getattr(self.cfg.risk, "use_news_calendar_filter", True)
             ):
                 pre_news_mins = int(getattr(self.cfg.risk, "pre_news_tighten_stop_mins", 4))
@@ -2508,9 +2760,63 @@ class IBKRNQBotRunner:
                         logger.debug("Blocked MR-B journal evaluation failed: %s", exc)
                 mr_status = f" | MR-B: {mr_reason}"
 
+        na_status = ""
+        if self.cfg.strategy.enable_noise_area:
+            na_ok, na_reason = self.risk.can_open_noise_area_trade(latest_closed_ts)
+            if na_ok:
+                na_signal = self.noise_area.evaluate_entry(
+                    latest_closed_ts,
+                    close_p,
+                    tick_size=self.cfg.contract.tick_size,
+                )
+                if na_signal is not None:
+                    if stale_bar:
+                        logger.warning(
+                            "Blocked [3B-NA] %s signal @ %.2f due to %s",
+                            na_signal.direction,
+                            na_signal.entry_price,
+                            stale_reason,
+                        )
+                        self.journal.log(
+                            "signal_blocked",
+                            bar_ts=latest_closed_ts,
+                            strategy_id="3B-NA",
+                            direction=na_signal.direction,
+                            reason=na_signal.reason,
+                            entry_price=na_signal.entry_price,
+                            atr=na_signal.atr,
+                            block_reason=stale_reason,
+                            processed_lag_sec=round(processed_lag_sec, 2),
+                        )
+                        return
+                    na_qty = self.risk.calculate_noise_area_contracts()
+                    self.journal.log(
+                        "signal",
+                        bar_ts=latest_closed_ts,
+                        strategy_id="3B-NA",
+                        direction=na_signal.direction,
+                        reason=na_signal.reason,
+                        entry_price=na_signal.entry_price,
+                        stop_loss=na_signal.stop_loss,
+                        take_profit=na_signal.take_profit,
+                        stop_distance=na_signal.stop_distance_points,
+                        har_rv_pred=round(self.noise_area.today_har_rv, 4),
+                        ub=na_signal.ema_fast,
+                        lb=na_signal.ema_slow,
+                        vwap=na_signal.vwap,
+                        quantity=na_qty,
+                    )
+                    self.place_bracket_order(na_signal, quantity=na_qty, use_market_entry=True)
+                    return
+                na_status = (
+                    f" | 3B-NA: Ready ({self.noise_area.sessions_warmed}d, HAR={self.noise_area.today_har_rv:.2f}%)"
+                )
+            else:
+                na_status = f" | 3B-NA: {na_reason}"
+
         base_status = risk_reason if not allowed else "Scanning (No trigger)"
         logger.info(
-            "BAR CLOSE [%s] %s=%.2f | VWAP=%.2f (Z=%+.2f) | EMA9/21=%.2f/%.2f | Hurst=%.2f | KalVel=%+.2f | Status: %s%s",
+            "BAR CLOSE [%s] %s=%.2f | VWAP=%.2f (Z=%+.2f) | EMA9/21=%.2f/%.2f | Hurst=%.2f | KalVel=%+.2f | Status: %s%s%s",
             et_ts_str,
             self.contract.localSymbol if self.contract else "MNQ",
             close_p,
@@ -2522,6 +2828,7 @@ class IBKRNQBotRunner:
             kalman_vel,
             base_status,
             mr_status,
+            na_status,
         )
 
     def _finalize_deferred_commission(
@@ -2721,14 +3028,15 @@ class IBKRNQBotRunner:
                 strategy_id=closed_strat,
             )
             logger.info(
-                "Trade closed [%s] | Realized PnL: $%.2f | Session PnL: $%.2f | v4.2=%d | MR-B=%d",
+                "Trade closed [%s] | Realized PnL: $%.2f | Session PnL: $%.2f | v4.2=%d | MR-B=%d | 3B-NA=%d",
                 closed_strat,
                 net_pnl,
                 self.risk.state.realized_pnl_usd,
                 self.risk.state.trades_taken,
                 self.risk.state.mr_b_trades_taken,
+                self.risk.state.noise_area_trades_taken,
             )
-            strat_badge = f"[{closed_strat}] " if closed_strat == "MR-B" else ""
+            strat_badge = f"[{closed_strat}] " if closed_strat in ("MR-B", "3B-NA") else ""
             win_str = f"💰 {strat_badge}TRADE CLOSED (PROFIT)" if net_pnl > 0 else f"🛑 {strat_badge}TRADE CLOSED (LOSS)"
             color = 0x2ECC71 if net_pnl > 0 else 0xE74C3C
             self._trade_closed_ts_utc = (
@@ -2740,7 +3048,11 @@ class IBKRNQBotRunner:
             direction = self._trade_direction or (self._active_signal.direction if self._active_signal else "LONG")
             sl_p = self._trade_initial_sl or (self._active_signal.stop_loss if self._active_signal else None)
             tp1_p = self._trade_initial_tp1
-            tp_p = self._trade_initial_tp or (self._active_signal.take_profit if self._active_signal else None)
+            tp_p = (
+                None
+                if closed_strat == "3B-NA"
+                else (self._trade_initial_tp or (self._active_signal.take_profit if self._active_signal else None))
+            )
 
             gross_pts = (fill_price - entry_p) if direction == "LONG" else (entry_p - fill_price)
             self.journal.log(
@@ -2795,12 +3107,29 @@ class IBKRNQBotRunner:
                 if self._tp1_filled and tp1_p is not None
                 else f"**Exit Fill Price:** `{fill_price:.2f}`\n"
             )
-            trades_line = (
-                f"**Trades Today (`{closed_strat}`):** `{self.risk.state.mr_b_trades_taken}/{self.cfg.risk.mr_b_max_daily_trades}` "
-                f"(v4.2 RTH: `{self.risk.state.rth_trades_taken}/{self.cfg.risk.max_daily_trades}`)\n"
-                if self.cfg.strategy.enable_mr_b
-                else f"**Trades Today:** `{self.risk.state.trades_taken}/{self.cfg.risk.max_daily_trades}`\n"
-            )
+            if closed_strat == "3B-NA":
+                trades_line = (
+                    f"**Trades Today (`3B-NA`):** `{self.risk.state.noise_area_trades_taken}/{self.cfg.risk.noise_area_max_daily_trades}` "
+                    f"(v4.2 RTH: `{self.risk.state.rth_trades_taken}/{self.cfg.risk.max_daily_trades}`"
+                    + (f" | MR-B: `{self.risk.state.mr_b_trades_taken}/{self.cfg.risk.mr_b_max_daily_trades}`" if self.cfg.strategy.enable_mr_b else "")
+                    + ")\n"
+                )
+            elif closed_strat == "MR-B":
+                trades_line = (
+                    f"**Trades Today (`MR-B`):** `{self.risk.state.mr_b_trades_taken}/{self.cfg.risk.mr_b_max_daily_trades}` "
+                    f"(v4.2 RTH: `{self.risk.state.rth_trades_taken}/{self.cfg.risk.max_daily_trades}`"
+                    + (f" | 3B-NA: `{self.risk.state.noise_area_trades_taken}/{self.cfg.risk.noise_area_max_daily_trades}`" if self.cfg.strategy.enable_noise_area else "")
+                    + ")\n"
+                )
+            elif self.cfg.strategy.enable_mr_b or self.cfg.strategy.enable_noise_area:
+                trades_line = (
+                    f"**Trades Today (`v4.2`):** `{self.risk.state.rth_trades_taken}/{self.cfg.risk.max_daily_trades}`"
+                    + (f" | MR-B: `{self.risk.state.mr_b_trades_taken}/{self.cfg.risk.mr_b_max_daily_trades}`" if self.cfg.strategy.enable_mr_b else "")
+                    + (f" | 3B-NA: `{self.risk.state.noise_area_trades_taken}/{self.cfg.risk.noise_area_max_daily_trades}`" if self.cfg.strategy.enable_noise_area else "")
+                    + "\n"
+                )
+            else:
+                trades_line = f"**Trades Today:** `{self.risk.state.trades_taken}/{self.cfg.risk.max_daily_trades}`\n"
             self._send_discord_alert(
                 title=f"{win_str} — {sym} ({net_pnl:+.2f} USD)",
                 description=(
@@ -2981,6 +3310,22 @@ class IBKRNQBotRunner:
                     new_sl,
                     float(self._trade_initial_tp or sig.take_profit),
                 )
+            elif entry_strat_id == "3B-NA":
+                # 3B-NA uses no TP LimitOrder; only SL re-anchors around the actual market fill
+                new_sl = (
+                    round_to_tick(fill_p - one_r, tick_size)
+                    if self._trade_direction == "LONG"
+                    else round_to_tick(fill_p + one_r, tick_size)
+                )
+                sig.entry_price = fill_p
+                sig.stop_loss = new_sl
+                self._trade_initial_sl = new_sl
+                self._modify_active_stop_orders(new_sl)
+                logger.info(
+                    "Re-anchored [3B-NA] SL to actual fill %.2f -> SL=%.2f (30m exit preserved)",
+                    fill_p,
+                    new_sl,
+                )
             else:
                 sig_et = pd.Timestamp(sig.timestamp)
                 sig_et = (
@@ -3096,17 +3441,19 @@ class IBKRNQBotRunner:
             fill_delay_sec=round(fill_delay_s, 2) if fill_delay_s is not None else None,
             filled_at_utc=self._trade_filled_ts_utc,
         )
-        strat_badge = f"[{entry_strat_id}] " if entry_strat_id == "MR-B" else ""
+        strat_badge = f"[{entry_strat_id}] " if entry_strat_id in ("MR-B", "3B-NA") else ""
         desc = f"**Strategy:** `{entry_strat_id}` | **Fill Price:** `{e.price:.2f}` | **Qty:** `{disp_qty}`\n"
         if sig is not None:
-            if self._trade_initial_tp1 is not None:
+            if entry_strat_id == "3B-NA":
+                desc += f"**Stop Loss:** `{sig.stop_loss:.2f}` | **Exit:** 30m NoiseBand/VWAP or EOD"
+            elif self._trade_initial_tp1 is not None:
                 desc += f"**Stop Loss:** `{sig.stop_loss:.2f}` | **TP1:** `{self._trade_initial_tp1:.2f}` | **TP2 Runner:** `{sig.take_profit:.2f}`"
             else:
                 desc += f"**Stop Loss:** `{sig.stop_loss:.2f}` | **Take Profit:** `{sig.take_profit:.2f}`"
         self._send_discord_alert(
             title=f"✅ {strat_badge}ENTRY FILLED — {'BUY' if e.side == 'BOT' else 'SELL'} {disp_qty} {self.contract.localSymbol} @ {e.price:.2f}",
             description=desc,
-            color=0x1ABC9C if entry_strat_id == "MR-B" else (0x2ECC71 if e.side == "BOT" else 0xE74C3C),
+            color=0x9B59B6 if entry_strat_id == "3B-NA" else (0x1ABC9C if entry_strat_id == "MR-B" else (0x2ECC71 if e.side == "BOT" else 0xE74C3C)),
         )
 
     def _restore_daily_risk_state(self) -> None:
@@ -3144,7 +3491,7 @@ class IBKRNQBotRunner:
             self.risk.check_and_reset_session(now_et)
             st = self.risk.state
             logger.info(
-                "Restored DailyRiskState from %s journal: v4.2=%d (PM=%d, RTH=%d, ConsecL=%d) | MR-B=%d (L=%d, PnL=$%+.2f) | Session PnL=$%+.2f (RTH=$%+.2f) | Halted=%s (Acct=%s)",
+                "Restored DailyRiskState from %s journal: v4.2=%d (PM=%d, RTH=%d, ConsecL=%d) | MR-B=%d (L=%d, PnL=$%+.2f) | 3B-NA=%d (PnL=$%+.2f) | Session PnL=$%+.2f (RTH=$%+.2f) | Halted=%s (Acct=%s)",
                 day_str,
                 st.trades_taken,
                 st.premarket_trades_taken + st.premarket_vrev_trades_taken,
@@ -3153,6 +3500,8 @@ class IBKRNQBotRunner:
                 st.mr_b_trades_taken,
                 st.mr_b_losses,
                 st.mr_b_realized_pnl_usd,
+                st.noise_area_trades_taken,
+                st.noise_area_realized_pnl_usd,
                 st.realized_pnl_usd,
                 st.rth_realized_pnl_usd,
                 st.halted,
@@ -3233,6 +3582,9 @@ class IBKRNQBotRunner:
             ref = str(getattr(ord_cand, "orderRef", "") or "")
             if ref.startswith("MR-B"):
                 recovered_strat = "MR-B"
+                break
+            if ref.startswith("3B-NA"):
+                recovered_strat = "3B-NA"
                 break
 
         orig_sl: Optional[float] = None
@@ -3349,7 +3701,11 @@ class IBKRNQBotRunner:
         self._active_tp_order = tp_t.order if tp_t is not None else None
         self._entry_submitted_bar = self._trade_filled_bar
         # Combine journal flags with live stop location (handles cases without journal history)
-        self._be_moved = journal_be_moved or (direction == "LONG" and stop >= entry) or (direction == "SHORT" and stop <= entry)
+        self._be_moved = (
+            False
+            if recovered_strat == "3B-NA"
+            else (journal_be_moved or (direction == "LONG" and stop >= entry) or (direction == "SHORT" and stop <= entry))
+        )
         self._decay_moved = journal_decay_moved
         self._stop_history = []
         stop_label = "breakeven" if self._be_moved else ("time_decay" if self._decay_moved else "initial")
@@ -3380,9 +3736,9 @@ class IBKRNQBotRunner:
             day_high = float(enriched["high"].tail(100).max())
             day_low = float(enriched["low"].tail(100).min())
 
-        total_trades = st.trades_taken + st.mr_b_trades_taken
-        total_wins = st.wins + st.mr_b_wins
-        total_losses = st.losses + st.mr_b_losses
+        total_trades = st.trades_taken + st.mr_b_trades_taken + st.noise_area_trades_taken
+        total_wins = st.wins + st.mr_b_wins + st.noise_area_wins
+        total_losses = st.losses + st.mr_b_losses + st.noise_area_losses
         win_rate = (total_wins / total_trades * 100.0) if total_trades > 0 else 0.0
         pnl = st.realized_pnl_usd
 
@@ -3401,10 +3757,10 @@ class IBKRNQBotRunner:
             if (st.account_halted or st.halted)
             else "Completed Normally (15:55 ET EOD)"
         )
-        v42_rth_pnl = st.rth_realized_pnl_usd - st.mr_b_realized_pnl_usd
+        v42_rth_pnl = st.rth_realized_pnl_usd - st.mr_b_realized_pnl_usd - st.noise_area_realized_pnl_usd
 
         logger.info(
-            "EOD DAILY SUMMARY [%s] %s | Trades: %d (W:%d / L:%d, %.1f%%) | v4.2=%d | MR-B=%d | Net PnL: $%+.2f | Close: %.2f | VWAP: %.2f",
+            "EOD DAILY SUMMARY [%s] %s | Trades: %d (W:%d / L:%d, %.1f%%) | v4.2=%d | MR-B=%d | 3B-NA=%d | Net PnL: $%+.2f | Close: %.2f | VWAP: %.2f",
             session_date_str,
             sym,
             total_trades,
@@ -3413,20 +3769,28 @@ class IBKRNQBotRunner:
             win_rate,
             st.trades_taken,
             st.mr_b_trades_taken,
+            st.noise_area_trades_taken,
             pnl,
             close_p,
             vwap_p,
         )
 
-        breakdown_line = (
-            f"**Strategy Breakdown:** `v4.2: {st.rth_trades_taken}/{self.cfg.risk.max_daily_trades} (${v42_rth_pnl:+.2f})` | "
-            f"`MR-B: {st.mr_b_trades_taken}/{self.cfg.risk.mr_b_max_daily_trades} (L:{st.mr_b_losses}/{self.cfg.risk.mr_b_max_daily_losses}, ${st.mr_b_realized_pnl_usd:+.2f})`\n"
-            if self.cfg.strategy.enable_mr_b
-            else ""
-        )
+        if self.cfg.strategy.enable_mr_b or self.cfg.strategy.enable_noise_area:
+            parts = [f"`v4.2: {st.rth_trades_taken}/{self.cfg.risk.max_daily_trades} (${v42_rth_pnl:+.2f})`"]
+            if self.cfg.strategy.enable_mr_b:
+                parts.append(
+                    f"`MR-B: {st.mr_b_trades_taken}/{self.cfg.risk.mr_b_max_daily_trades} (L:{st.mr_b_losses}/{self.cfg.risk.mr_b_max_daily_losses}, ${st.mr_b_realized_pnl_usd:+.2f})`"
+                )
+            if self.cfg.strategy.enable_noise_area:
+                parts.append(
+                    f"`3B-NA: {st.noise_area_trades_taken}/{self.cfg.risk.noise_area_max_daily_trades} (${st.noise_area_realized_pnl_usd:+.2f})`"
+                )
+            breakdown_line = "**Strategy Breakdown:** " + " | ".join(parts) + "\n"
+        else:
+            breakdown_line = ""
         trades_cap_disp = (
             f"`{total_trades}` (Wins: `{total_wins}` | Losses: `{total_losses}` | WR: `{win_rate:.1f}%`)"
-            if self.cfg.strategy.enable_mr_b
+            if (self.cfg.strategy.enable_mr_b or self.cfg.strategy.enable_noise_area)
             else f"`{st.trades_taken}/{self.cfg.risk.max_daily_trades}` (Wins: `{total_wins}` | Losses: `{total_losses}` | WR: `{win_rate:.1f}%`)"
         )
         self._send_discord_alert(
@@ -3509,6 +3873,8 @@ class IBKRNQBotRunner:
             self.ib.errorEvent += self._on_ib_error
             if self.cfg.strategy.enable_mr_b:
                 self._refresh_daily_regime(pd.Timestamp.now(tz="UTC"))
+            if self.cfg.strategy.enable_noise_area:
+                self._refresh_noise_area_history(pd.Timestamp.now(tz="UTC"))
 
             feed_label = (
                 f"TradingView Real-Time Hybrid ({self.contract.localSymbol} + {self.cfg.ibkr.tradingview_realtime_proxy})"
@@ -3578,6 +3944,14 @@ class IBKRNQBotRunner:
                     f"SL cap {self.cfg.strategy.mr_b_max_sl_points:.0f}b | +{self.cfg.risk.mr_b_breakeven_r:.1f}R→+{self.cfg.risk.mr_b_breakeven_offset_points:.1f}b BE | "
                     f"{self.cfg.risk.mr_b_max_hold_bars}b TIME | FOMC 13:56 | Yield+PREEMPT_V42 | {regime_str})`"
                 )
+            na_line = ""
+            if self.cfg.strategy.enable_noise_area:
+                na_qty_cfg = self.risk.calculate_noise_area_contracts()
+                na_line = (
+                    f"\n**3B-NA 3rd Sleeve:** `ON ({na_qty_cfg} ct | band={self.cfg.strategy.noise_area_band_mult:.2f} | "
+                    f"SL=max({self.cfg.strategy.noise_area_sl_min_pts:.0f}, {self.cfg.strategy.noise_area_sl_har_mult:.2f}*HAR) | "
+                    f"warmed={self.noise_area.sessions_warmed}d | HAR-RV={self.noise_area.today_har_rv:.2f}% | HOLD 3B)`"
+                )
             self._send_discord_alert(
                 title=f"🤖 {bot_name} Online — {self.contract.localSymbol} ({self.mode.upper()})",
                 description=(
@@ -3593,6 +3967,7 @@ class IBKRNQBotRunner:
                     f"**Today's USD High-Impact News:** `{news_summary}`\n"
                     f"**News Blackout Guard:** `T1 (-{self.cfg.risk.news_mega_pre_blackout_mins}m/+{self.cfg.risk.news_mega_post_blackout_mins}m) | T2 (-{self.cfg.risk.news_pre_blackout_mins}m/+{self.cfg.risk.news_post_blackout_mins}m) | Tighten {self.cfg.risk.pre_news_tighten_stop_mins}m prior`"
                     f"{mr_b_line}"
+                    f"{na_line}"
                 ),
                 color=0x3498DB,
             )

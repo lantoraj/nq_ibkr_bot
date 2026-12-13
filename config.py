@@ -114,6 +114,19 @@ class StrategyConfig:
     mr_b_max_sl_points: float = 45.0       # Hard SL cap (pts) for MR-B (0.0 = uncapped)
     mr_b_min_rr: float = 0.80              # Minimum reward-to-risk to fixed signal Session VWAP TP
 
+    # Sleeve 3: 3B-NA Causal 30m Noise Area + RTH VWAP Trend Breakout (Integrated 0-overlap Sleeve)
+    enable_noise_area: bool = False
+    noise_area_lookback_days: int = 20
+    noise_area_band_mult: float = 1.25
+    noise_area_min_history_days: int = 5
+    noise_area_sl_har_mult: float = 1.25
+    noise_area_sl_min_pts: float = 15.0
+    noise_area_har_b0: float = -0.014047
+    noise_area_har_b1: float = 0.419486
+    noise_area_har_b2: float = 0.338480
+    noise_area_har_b3: float = 0.165588
+    noise_area_har_default_rv: float = 0.9193
+
 
 @dataclass
 class RiskConfig:
@@ -201,6 +214,12 @@ class RiskConfig:
     mr_b_breakeven_r: float = 0.6              # Lock BE on bar close >= +0.6R
     mr_b_breakeven_offset_points: float = 1.5  # Move SL to entry + 1.5 pts when MR-B BE triggers
     mr_b_max_hold_bars: int = 45               # Hard MR-B time exit after 45 bars (90 minutes)
+
+    # 3B-NA Isolated Counter & Guardrails (shares RTH daily loss kill-switch with v4.2 + MR-B)
+    noise_area_contracts: int = 0              # 0 = inherit fixed_contracts (2 MNQ for Combo E)
+    noise_area_max_daily_trades: int = 2       # Max 3B-NA trades per RTH session
+    noise_area_end_time: str = "15:28"         # Last 30m entry checkpoint (12:28 on early-close)
+    noise_area_early_close_end_time: str = "12:28"
 
 
 @dataclass
