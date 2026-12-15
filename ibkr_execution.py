@@ -191,6 +191,7 @@ class IBKRNQBotRunner:
         self._noise_area_warmed_date: Optional[date] = None
         self._noise_area_last_attempt_utc: Optional[pd.Timestamp] = None
         self._noise_area_warmed_bars: int = 0
+        self._last_watchdog_eod_utc: Optional[pd.Timestamp] = None
 
     def _now_utc(self) -> pd.Timestamp:
         """Return current UTC timestamp (isolated helper for deterministic clock-watchdog tests)."""
@@ -209,6 +210,12 @@ class IBKRNQBotRunner:
         sym = self.contract.localSymbol if self.contract else self.cfg.contract.symbol
 
         if self.risk.should_flatten_eod(ts_now):
+            if (
+                self._last_watchdog_eod_utc is not None
+                and (ts_now - self._last_watchdog_eod_utc).total_seconds() < 60.0
+            ):
+                return True
+            self._last_watchdog_eod_utc = ts_now
             eff_flatten = self.risk.effective_flatten_time(ts_now)
             is_eod = self.risk._to_session_dt(ts_now).time() >= eff_flatten
             reason = (
@@ -218,11 +225,6 @@ class IBKRNQBotRunner:
             )
             self.flatten_all(reason=reason)
             self.journal.log("clock_watchdog_flatten", bar_ts=ts_now, reason=reason)
-            self._send_discord_alert(
-                title=f"⏰ CLOCK WATCHDOG AUTO-FLATTEN — {sym}",
-                description=f"Wall clock triggered `{reason}` cleanly (independent of bar updates).",
-                color=0xE67E22,
-            )
             return True
 
         active_strat = (
@@ -241,11 +243,6 @@ class IBKRNQBotRunner:
                     order_ref="MR-B:FOMC_FLAT",
                 )
                 self.journal.log("mr_b_fomc_flatten", bar_ts=ts_now, source="clock_watchdog")
-                self._send_discord_alert(
-                    title=f"🏛️ CLOCK WATCHDOG PRE-FOMC FLATTEN [MR-B] — {sym}",
-                    description="Wall clock flattened open MR-B position ahead of 14:00 ET FOMC decision.",
-                    color=0xE67E22,
-                )
                 return True
             if self._active_parent_order is not None:
                 fallback_px = float(self._active_signal.entry_price) if self._active_signal is not None else 0.0
@@ -889,8 +886,12 @@ class IBKRNQBotRunner:
             if pos.contract.conId == self.contract.conId and pos.position != 0:
                 return True
 
+        terminal = ("Cancelled", "ApiCancelled", "Filled", "Inactive")
         for trade in self.ib.openTrades():
-            if trade.contract.conId == self.contract.conId:
+            if (
+                trade.contract.conId == self.contract.conId
+                and getattr(getattr(trade, "orderStatus", None), "status", "") not in terminal
+            ):
                 return True
 
         return False
@@ -2039,7 +2040,8 @@ class IBKRNQBotRunner:
             df = bars[["timestamp", "open", "high", "low", "close", "volume"]].copy().reset_index(drop=True)
             if len(df) > 1:
                 bar_sec = self._bar_size_seconds()
-                now_utc = pd.Timestamp.now(tz="UTC")
+                now_utc = self._now_utc()
+                now_utc = now_utc.tz_localize("UTC") if now_utc.tzinfo is None else now_utc.tz_convert("UTC")
                 last_ts = pd.Timestamp(df.iloc[-1]["timestamp"])
                 last_ts = last_ts.tz_localize("UTC") if last_ts.tzinfo is None else last_ts.tz_convert("UTC")
                 # If the last bar's window has not yet ended in real time, exclude it as still forming
@@ -3589,7 +3591,9 @@ class IBKRNQBotRunner:
 
         orig_sl: Optional[float] = None
         orig_one_r: Optional[float] = None
-        recovered_filled_ts = pd.Timestamp.now(tz="UTC")
+        now_utc = self._now_utc()
+        now_utc = now_utc.tz_localize("UTC") if now_utc.tzinfo is None else now_utc.tz_convert("UTC")
+        recovered_filled_ts = now_utc
         recovered_post_fill_bars = 0
         journal_be_moved = False
         journal_decay_moved = False
@@ -3597,7 +3601,7 @@ class IBKRNQBotRunner:
 
         if getattr(self.journal, "enabled", False):
             try:
-                day_str = pd.Timestamp.now(tz=self.cfg.risk.timezone).strftime("%Y-%m-%d")
+                day_str = now_utc.tz_convert(self.cfg.risk.timezone).strftime("%Y-%m-%d")
                 all_evs = load_journal(day_str, base_dir=str(self.journal.base_dir))
                 last_close_idx = -1
                 for i_ev, ev in enumerate(all_evs):
@@ -3636,7 +3640,7 @@ class IBKRNQBotRunner:
                             if parsed_ts.tzinfo is None
                             else parsed_ts.tz_convert("UTC")
                         )
-                        elapsed_sec = max(0.0, (pd.Timestamp.now(tz="UTC") - recovered_filled_ts).total_seconds())
+                        elapsed_sec = max(0.0, (now_utc - recovered_filled_ts).total_seconds())
                         recovered_post_fill_bars = int(elapsed_sec // self._bar_size_seconds())
 
                 scan_from = entry_idx + 1 if entry_idx >= 0 else 0

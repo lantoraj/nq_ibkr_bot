@@ -2216,7 +2216,9 @@ def test_tier1_restart_recovery_preserves_1r_timer_and_cancels_orphans(tmp_path)
     runner.contract = Future(conId=815824267, symbol="MNQ", localSymbol="MNQZ6", multiplier="2", exchange="CME", currency="USD")
     runner.bar_count = 100
 
-    fill_ts = pd.Timestamp.now(tz="UTC") - pd.Timedelta(minutes=30)
+    now_utc = pd.Timestamp("2026-12-14 15:30:00", tz="UTC")  # 10:30 ET
+    runner._now_utc = lambda: now_utc
+    fill_ts = now_utc - pd.Timedelta(minutes=30)
     j.log(
         "entry_filled",
         bar_ts=fill_ts - pd.Timedelta(minutes=2),
@@ -2446,6 +2448,48 @@ def test_tier15_frozen_feed_clock_watchdog_flattens_eod(tmp_path) -> None:
     runner._on_bar_update(frozen_df, has_new_bar=True)
     assert len(placed) == 1
     assert placed[0].orderType == "MKT" and placed[0].action == "SELL" and placed[0].totalQuantity == 2
+
+
+def test_inactive_ghost_order_ignored_and_clock_watchdog_silent_on_discord(tmp_path) -> None:
+    """Verify terminal/Inactive IBKR orders are ignored by has_open_position_or_orders and watchdog stays silent on Discord + throttled."""
+    from types import SimpleNamespace
+    from ib_async import Future
+    from ibkr_execution import IBKRNQBotRunner
+    from trade_journal import TradeJournal
+
+    cfg = BotConfig()
+    runner = IBKRNQBotRunner(cfg, mode="paper")
+    runner.journal = TradeJournal(base_dir=str(tmp_path / "j_ghost"), timezone="America/New_York")
+    runner.contract = Future(conId=815824270, symbol="NQ", localSymbol="NQH7", multiplier="20", exchange="CME", currency="USD")
+    alerts = []
+    runner._send_discord_alert = lambda *a, **k: alerts.append((a, k))
+    runner.ib.positions = lambda: []
+
+    for status in ("Inactive", "Cancelled", "ApiCancelled", "Filled"):
+        runner.ib.openTrades = lambda s=status: [
+            SimpleNamespace(
+                contract=runner.contract,
+                order=SimpleNamespace(orderId=318),
+                orderStatus=SimpleNamespace(status=s),
+            )
+        ]
+        assert runner.has_open_position_or_orders() is False
+        assert runner._check_clock_watchdog(now_utc=pd.Timestamp("2026-12-14 20:56:00", tz="UTC")) is False
+
+    # Live open position: watchdog flattens cleanly once within 60s cooldown and sends 0 Discord alerts
+    runner.ib.positions = lambda: [SimpleNamespace(contract=runner.contract, position=1.0, avgCost=26800.0 * 20.0)]
+    runner.ib.openTrades = lambda: []
+    placed = []
+    runner.ib.client = SimpleNamespace(getReqId=lambda: 8888, isConnected=lambda: False)
+    runner.ib.placeOrder = lambda c, o: placed.append(o) or SimpleNamespace(order=o)
+
+    t0 = pd.Timestamp("2026-12-14 20:56:00", tz="UTC")
+    t1 = pd.Timestamp("2026-12-14 20:56:10", tz="UTC")
+    assert runner._check_clock_watchdog(now_utc=t0) is True
+    assert runner._check_clock_watchdog(now_utc=t1) is True
+    assert len(placed) == 1
+    assert placed[0].orderType == "MKT" and placed[0].action == "SELL" and placed[0].totalQuantity == 1
+    assert len(alerts) == 0
 
 
 def test_tier15_corrupted_journal_fails_closed_on_risk_restore(tmp_path, monkeypatch) -> None:
@@ -2844,6 +2888,7 @@ def test_ibkr_runner_3b_na_two_order_bracket_exit_and_recovery(tmp_path) -> None
         {"timestamp": pd.Timestamp("2026-12-14 10:30:00-05:00").tz_convert("UTC"), "open": 24975.0, "high": 24980.0, "low": 24970.0, "close": 24978.0, "volume": 500.0},
     ])
     runner.strategy.prepare_dataframe = lambda d: d.assign(vwap=25010.0, ema_fast=25000.0, ema_slow=25015.0, vwap_z=-1.0, hurst=0.5, kalman_vel_atr=0.0)
+    runner._now_utc = lambda: pd.Timestamp("2026-12-14 10:30:00-05:00").tz_convert("UTC")
     runner._on_bar_update(bar_df, has_new_bar=True)
     assert any(ref == "3B-NA:30M_EXIT" for _, ref in flattened_reasons)
 
