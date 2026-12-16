@@ -2492,6 +2492,47 @@ def test_inactive_ghost_order_ignored_and_clock_watchdog_silent_on_discord(tmp_p
     assert len(alerts) == 0
 
 
+def test_connect_error_discord_alert_throttled_across_restarts(tmp_path) -> None:
+    """Verify repeated IBKR connect failures across restarts send only 1 Discord alert per cooldown until connect succeeds."""
+    import pytest
+    from ibkr_execution import IBKRNQBotRunner
+    from trade_journal import TradeJournal
+
+    cfg = BotConfig()
+    alerts = []
+
+    def _make_runner():
+        r = IBKRNQBotRunner(cfg, mode="paper")
+        r.journal = TradeJournal(base_dir=str(tmp_path / "j_conn"), timezone="America/New_York")
+        r._send_discord_alert = lambda *a, **k: alerts.append((a, k))
+        return r
+
+    r1 = _make_runner()
+    r1.ib.connect = lambda **kw: (_ for _ in ()).throw(ConnectionRefusedError(111, "Connect call failed"))
+    with pytest.raises(ConnectionRefusedError):
+        r1.connect(max_retries=1, retry_wait_sec=0)
+    assert len(alerts) == 1
+
+    # Second restarted runner process fails within cooldown -> alert suppressed
+    r2 = _make_runner()
+    r2.ib.connect = lambda **kw: (_ for _ in ()).throw(ConnectionRefusedError(111, "Connect call failed"))
+    with pytest.raises(ConnectionRefusedError):
+        r2.connect(max_retries=1, retry_wait_sec=0)
+    assert len(alerts) == 1
+
+    # Subsequent successful login clears marker so a later outage alerts again
+    r3 = _make_runner()
+    r3.ib.connect = lambda **kw: None
+    r3.ib.managedAccounts = lambda: ["DUA502317"]
+    r3.connect(max_retries=1, retry_wait_sec=0)
+
+    r4 = _make_runner()
+    r4.ib.connect = lambda **kw: (_ for _ in ()).throw(ConnectionRefusedError(111, "Connect call failed"))
+    with pytest.raises(ConnectionRefusedError):
+        r4.connect(max_retries=1, retry_wait_sec=0)
+    assert len(alerts) == 2
+
+
 def test_tier15_corrupted_journal_fails_closed_on_risk_restore(tmp_path, monkeypatch) -> None:
     """Corrupted/unreadable risk journal on startup must fail closed (halt new entries)."""
     import ibkr_execution

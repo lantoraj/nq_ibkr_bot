@@ -756,6 +756,35 @@ class IBKRNQBotRunner:
         except Exception as exc:
             logger.warning("Error generating/dispatching post-trade review chart: %s", exc)
 
+    def _conn_error_alert_marker(self) -> Path:
+        """Marker file tracking the last Discord IBKR connection-error alert across restarts."""
+        return Path(self.journal.base_dir) / ".last_conn_error_alert"
+
+    def _should_send_conn_error_alert(self, cooldown_sec: float = 1800.0) -> bool:
+        """Throttle repeated IBKR connection-error Discord alerts across Docker restarts."""
+        import time
+
+        now_epoch = time.time()
+        marker = self._conn_error_alert_marker()
+        try:
+            if marker.exists():
+                last_ts = float(marker.read_text(encoding="utf-8").strip() or "0")
+                if (now_epoch - last_ts) < cooldown_sec:
+                    return False
+            marker.parent.mkdir(parents=True, exist_ok=True)
+            marker.write_text(f"{now_epoch:.3f}", encoding="utf-8")
+            return True
+        except Exception as exc:
+            logger.debug("Connection-error alert cooldown check skipped: %s", exc)
+            return True
+
+    def _clear_conn_error_alert_marker(self) -> None:
+        """Clear connection-error Discord alert cooldown marker after a successful IBKR login."""
+        try:
+            self._conn_error_alert_marker().unlink(missing_ok=True)
+        except Exception:
+            pass
+
     def connect(self, max_retries: int = 12, retry_wait_sec: int = 10) -> None:
         """Connect to IBKR TWS or IB Gateway (with automatic retries for Docker IB Gateway bootup)."""
         import time
@@ -780,20 +809,27 @@ class IBKRNQBotRunner:
                     account=self.cfg.ibkr.account or "",
                 )
                 logger.info("Connected to IBKR. Managed accounts: %s", self.ib.managedAccounts())
+                self._clear_conn_error_alert_marker()
                 return
             except Exception as exc:
                 if attempt >= max_retries:
-                    self._send_discord_alert(
-                        title=f"🚨 BOT CONNECTION ERROR — IBKR API Unreachable ({self.mode.upper()})",
-                        description=(
-                            f"**Host / Port:** `{self.cfg.ibkr.host}:{port}` (`clientId={self.cfg.ibkr.client_id}`)\n"
-                            f"**Failed Attempts:** `{attempt}/{max_retries}`\n"
-                            f"**Error Details:** `{exc}`\n"
-                            f"_Bot process is stopping; Docker & IB Gateway Watchdog will attempt automatic recovery._"
-                        ),
-                        color=0xE74C3C,
-                        blocking=True,
-                    )
+                    if self._should_send_conn_error_alert():
+                        self._send_discord_alert(
+                            title=f"🚨 BOT CONNECTION ERROR — IBKR API Unreachable ({self.mode.upper()})",
+                            description=(
+                                f"**Host / Port:** `{self.cfg.ibkr.host}:{port}` (`clientId={self.cfg.ibkr.client_id}`)\n"
+                                f"**Failed Attempts:** `{attempt}/{max_retries}`\n"
+                                f"**Error Details:** `{exc}`\n"
+                                f"_Bot process is stopping; Docker & IB Gateway Watchdog will attempt automatic recovery._"
+                            ),
+                            color=0xE74C3C,
+                            blocking=True,
+                        )
+                    else:
+                        logger.warning(
+                            "Suppressed duplicate IBKR connection-error Discord alert within 30m cooldown (%s).",
+                            exc,
+                        )
                     raise
                 logger.warning(
                     "IBKR connection attempt %d/%d failed (%s). Retrying in %ds...",
