@@ -245,6 +245,120 @@ class TradingViewDataFeed:
         self.last_basis_points: float = 0.0
         self.last_cme_update_mode: str = "unknown"
         self.last_stitched_bars_count: int = 0
+        self._cme_endofday_until: float = 0.0
+
+    @property
+    def tv_cme_unavailable(self) -> bool:
+        """Return True while TradingView CME intraday access is suppressed in `endofday` backoff."""
+        return time.monotonic() < self._cme_endofday_until
+
+    def _fetch_single_proxy_series(
+        self,
+        proxy_symbol: str,
+        bar_size: str = "2 mins",
+        n_bars: int = 120,
+    ) -> Tuple[pd.DataFrame, str]:
+        """Fetch a single proxy symbol series over TradingView WebSocket."""
+        m_int = re.search(r"(\d+)", bar_size)
+        target_minutes = int(m_int.group(1)) if m_int else 2
+        if target_minutes == 2:
+            tv_interval = "1"
+            req_prx_bars = min(4500, max(240, n_bars * 2))
+        else:
+            tv_interval = str(target_minutes)
+            req_prx_bars = max(120, n_bars)
+
+        ws = _TVWebSocket(timeout=self.timeout)
+        cs_prx = _random_session_id("cs_prx")
+        prx_bars: Dict[int, Tuple[float, float, float, float, float]] = {}
+        prx_mode = "unknown"
+        prx_done = False
+
+        try:
+            ws.connect()
+            init_raw = ws.recv_text()
+            for msg in _tv_parse_messages(init_raw):
+                if msg.startswith("~h~"):
+                    ws.send_text(f"~m~{len(msg)}~m~{msg}")
+
+            ws.send_cmd("set_auth_token", [self.auth_token])
+            ws.send_cmd("chart_create_session", [cs_prx, ""])
+            ws.send_cmd("switch_timezone", [cs_prx, "Etc/UTC"])
+            ws.send_cmd(
+                "resolve_symbol",
+                [
+                    cs_prx,
+                    "sds_sym_2",
+                    "=" + json.dumps({"symbol": proxy_symbol, "adjustment": "splits", "session": "extended"}),
+                ],
+            )
+            ws.send_cmd("create_series", [cs_prx, "sds_2", "s2", "sds_sym_2", tv_interval, req_prx_bars, ""])
+
+            deadline = time.monotonic() + max(self.timeout * 2.5, 25.0)
+            for _ in range(240):
+                if prx_done or time.monotonic() >= deadline:
+                    break
+                try:
+                    raw = ws.recv_text()
+                except (socket.timeout, TimeoutError):
+                    break
+                for payload in _tv_parse_messages(raw):
+                    if payload.startswith("~h~"):
+                        ws.send_text(f"~m~{len(payload)}~m~{payload}")
+                        continue
+                    try:
+                        obj = json.loads(payload)
+                    except Exception:
+                        continue
+                    m = obj.get("m")
+                    p = obj.get("p", [])
+                    if not p or p[0] != cs_prx:
+                        continue
+                    if m == "symbol_resolved" and len(p) >= 3 and isinstance(p[2], dict):
+                        prx_mode = str(p[2].get("update_mode", "unknown"))
+                    elif m in ("timescale_update", "du") and len(p) >= 2 and isinstance(p[1], dict):
+                        s_obj = p[1].get("sds_2")
+                        if isinstance(s_obj, dict) and "s" in s_obj:
+                            for item in s_obj["s"]:
+                                v = item.get("v", [])
+                                if len(v) >= 5:
+                                    ts_sec = int(v[0])
+                                    vol = float(v[5]) if len(v) >= 6 else 0.0
+                                    prx_bars[ts_sec] = (
+                                        float(v[1]),
+                                        float(v[2]),
+                                        float(v[3]),
+                                        float(v[4]),
+                                        vol,
+                                    )
+                    elif m in ("series_completed", "symbol_error", "series_error"):
+                        prx_done = True
+        finally:
+            ws.close()
+
+        prx_df = self._dict_to_df(prx_bars)
+        if target_minutes == 2:
+            prx_df = resample_1m_to_target(prx_df, target_minutes=2)
+        return prx_df, prx_mode
+
+    def fetch_proxy_bars(
+        self,
+        bar_size: str = "2 mins",
+        n_bars: int = 120,
+    ) -> Tuple[pd.DataFrame, str]:
+        """Fetch real-time CFD proxy bars (with fallback proxy if primary returns empty)."""
+        prx_df, prx_mode = self._fetch_single_proxy_series(
+            proxy_symbol=self.realtime_proxy_symbol,
+            bar_size=bar_size,
+            n_bars=n_bars,
+        )
+        if prx_df.empty and self.fallback_proxy_symbol:
+            prx_df, prx_mode = self._fetch_single_proxy_series(
+                proxy_symbol=self.fallback_proxy_symbol,
+                bar_size=bar_size,
+                n_bars=n_bars,
+            )
+        return prx_df, prx_mode
 
     def _fetch_dual_series(
         self,
@@ -396,69 +510,53 @@ class TradingViewDataFeed:
             )
         return pd.DataFrame(rows)
 
-    def fetch_bars(
+    @staticmethod
+    def _normalize_bars_df(df: pd.DataFrame) -> pd.DataFrame:
+        out = df[["timestamp", "open", "high", "low", "close", "volume"]].copy()
+        ts = pd.to_datetime(out["timestamp"], utc=True)
+        out["timestamp"] = ts
+        return out.sort_values("timestamp").drop_duplicates(subset=["timestamp"], keep="last").reset_index(drop=True)
+
+    def stitch_cme_with_proxy(
         self,
-        local_symbol: Optional[str] = "MNQZ6",
-        base_symbol: str = "MNQ",
-        bar_size: str = "2 mins",
-        n_bars: int = 600,
+        cme_df: pd.DataFrame,
+        prx_df: pd.DataFrame,
+        cme_mode: str = "ibkr_cme_hybrid",
+        drop_last_cme: bool = True,
     ) -> pd.DataFrame:
         """
-        Return a standardized DataFrame with columns `['timestamp', 'open', 'high', 'low', 'close', 'volume']`
-        containing closed bars PLUS the currently forming bar as the final row (`iloc[-1]`), matching
-        IBKR's `reqHistoricalData` format so `_bars_to_dataframe` (`df.iloc[:-1]`) works identically.
+        Stitch real-time proxy bars onto delayed/historical genuine CME futures bars using
+        the rolling 30-bar median basis and volume scaling ratio.
         """
-        cme_sym = ibkr_symbol_to_tv_cme_symbol(local_symbol, base_symbol=base_symbol)
-
-        cme_df, cme_mode, prx_df, _ = self._fetch_dual_series(
-            cme_symbol=cme_sym,
-            proxy_symbol=self.realtime_proxy_symbol,
-            bar_size=bar_size,
-            n_bars=n_bars,
-        )
-
-        # Fallback to continuous front-month CME_MINI:MNQ1! if specific contract month wasn't found
-        if cme_df.empty and cme_sym != f"CME_MINI:{base_symbol.upper()}1!":
-            cme_sym = f"CME_MINI:{base_symbol.upper()}1!"
-            cme_df, cme_mode, prx_df, _ = self._fetch_dual_series(
-                cme_symbol=cme_sym,
-                proxy_symbol=self.realtime_proxy_symbol,
-                bar_size=bar_size,
-                n_bars=n_bars,
+        if cme_df is None or cme_df.empty:
+            raise RuntimeError(
+                "Cannot stitch proxy bars without genuine CME futures bars; refusing unadjusted CFD proxy fallback"
             )
 
-        # Fallback proxy if primary proxy empty
-        if prx_df.empty and self.fallback_proxy_symbol:
-            _, _, prx_df, _ = self._fetch_dual_series(
-                cme_symbol=cme_sym,
-                proxy_symbol=self.fallback_proxy_symbol,
-                bar_size=bar_size,
-                n_bars=120,
-            )
-
+        cme_norm = self._normalize_bars_df(cme_df)
         self.last_cme_update_mode = cme_mode
 
-        if cme_df.empty:
-            if prx_df.empty:
-                raise RuntimeError("TradingView returned no bars for both CME futures and real-time proxy")
-            raise RuntimeError(
-                f"TradingView returned no CME futures bars for {cme_sym}; refusing unadjusted CFD proxy ({self.realtime_proxy_symbol}) fallback"
-            )
-
-        if prx_df.empty or cme_mode == "streaming":
+        if prx_df is None or prx_df.empty or cme_mode == "streaming":
             self.last_stitched_bars_count = 0
-            return cme_df.reset_index(drop=True)
+            return cme_norm.reset_index(drop=True)
 
-        # Compute rolling basis between true CME futures and real-time Nasdaq-100 proxy on overlapping bars.
-        # Drop the very last CME row first in case TradingView marks the delayed forming bar as incomplete.
-        cme_closed = cme_df.iloc[:-1].copy() if len(cme_df) > 2 else cme_df.copy()
+        prx_norm = self._normalize_bars_df(prx_df)
+        cme_closed = cme_norm.iloc[:-1].copy() if (drop_last_cme and len(cme_norm) > 2) else cme_norm.copy()
         merged = pd.merge(
             cme_closed,
-            prx_df,
+            prx_norm,
             on="timestamp",
             how="inner",
             suffixes=("_cme", "_prx"),
         )
+
+        if cme_mode == "ibkr_cme_hybrid" and len(merged) < 3:
+            logger.warning(
+                "IBKR+TV hybrid overlap too small (%d bars); refusing to fabricate basis",
+                len(merged),
+            )
+            self.last_stitched_bars_count = 0
+            return cme_norm.reset_index(drop=True)
 
         if not merged.empty:
             recent_overlap = merged.tail(30)
@@ -469,18 +567,17 @@ class TradingViewDataFeed:
             ).to_numpy(dtype=float)
             vol_scale = float(np.median(vol_ratios)) if len(vol_ratios) > 0 else 1.0
         else:
-            basis = float(cme_closed["close"].iloc[-1] - prx_df["close"].iloc[-1])
+            basis = float(cme_closed["close"].iloc[-1] - prx_norm["close"].iloc[-1])
             vol_scale = 1.0
 
         self.last_basis_points = round_to_tick(basis, self.tick_size)
 
         last_cme_ts = cme_closed["timestamp"].iloc[-1]
-        newer_prx = prx_df[prx_df["timestamp"] > last_cme_ts].copy()
+        newer_prx = prx_norm[prx_norm["timestamp"] > last_cme_ts].copy()
         if newer_prx.empty:
             self.last_stitched_bars_count = 0
-            return cme_df.reset_index(drop=True)
+            return cme_norm.reset_index(drop=True)
 
-        # Apply basis adjustment and tick rounding to the real-time bars from (T - 10m) to T
         stitched_rows = []
         prev_close = float(cme_closed["close"].iloc[-1])
         for idx, row in newer_prx.reset_index(drop=True).iterrows():
@@ -509,6 +606,60 @@ class TradingViewDataFeed:
         self.last_stitched_bars_count = len(stitched_df)
         combined = pd.concat([cme_closed, stitched_df], ignore_index=True)
         return combined.reset_index(drop=True)
+
+    def fetch_bars(
+        self,
+        local_symbol: Optional[str] = "MNQZ6",
+        base_symbol: str = "MNQ",
+        bar_size: str = "2 mins",
+        n_bars: int = 600,
+    ) -> pd.DataFrame:
+        """
+        Return a standardized DataFrame with columns `['timestamp', 'open', 'high', 'low', 'close', 'volume']`
+        containing closed bars PLUS the currently forming bar as the final row (`iloc[-1]`), matching
+        IBKR's `reqHistoricalData` format so `_bars_to_dataframe` (`df.iloc[:-1]`) works identically.
+        """
+        cme_sym = ibkr_symbol_to_tv_cme_symbol(local_symbol, base_symbol=base_symbol)
+
+        cme_df, cme_mode, prx_df, _ = self._fetch_dual_series(
+            cme_symbol=cme_sym,
+            proxy_symbol=self.realtime_proxy_symbol,
+            bar_size=bar_size,
+            n_bars=n_bars,
+        )
+
+        if cme_df.empty and cme_mode == "endofday":
+            self._cme_endofday_until = time.monotonic() + 1800.0
+        elif cme_df.empty and cme_sym != f"CME_MINI:{base_symbol.upper()}1!":
+            cme_sym = f"CME_MINI:{base_symbol.upper()}1!"
+            cme_df, cme_mode, prx_df, _ = self._fetch_dual_series(
+                cme_symbol=cme_sym,
+                proxy_symbol=self.realtime_proxy_symbol,
+                bar_size=bar_size,
+                n_bars=n_bars,
+            )
+            if cme_df.empty and cme_mode == "endofday":
+                self._cme_endofday_until = time.monotonic() + 1800.0
+
+        # Fallback proxy if primary proxy empty
+        if not cme_df.empty and prx_df.empty and self.fallback_proxy_symbol:
+            _, _, prx_df, _ = self._fetch_dual_series(
+                cme_symbol=cme_sym,
+                proxy_symbol=self.fallback_proxy_symbol,
+                bar_size=bar_size,
+                n_bars=120,
+            )
+
+        self.last_cme_update_mode = cme_mode
+
+        if cme_df.empty:
+            if prx_df.empty:
+                raise RuntimeError("TradingView returned no bars for both CME futures and real-time proxy")
+            raise RuntimeError(
+                f"TradingView returned no CME futures bars for {cme_sym}; refusing unadjusted CFD proxy ({self.realtime_proxy_symbol}) fallback"
+            )
+
+        return self.stitch_cme_with_proxy(cme_df, prx_df, cme_mode=cme_mode, drop_last_cme=True)
 
     def fetch_daily_bars(
         self,

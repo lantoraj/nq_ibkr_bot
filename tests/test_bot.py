@@ -2933,3 +2933,106 @@ def test_ibkr_runner_3b_na_two_order_bracket_exit_and_recovery(tmp_path) -> None
     runner._on_bar_update(bar_df, has_new_bar=True)
     assert any(ref == "3B-NA:30M_EXIT" for _, ref in flattened_reasons)
 
+
+def test_ibkr_cme_tv_proxy_hybrid_stitch_and_cache() -> None:
+    """
+    When TradingView returns `endofday` (0 intraday CME bars), TradingViewDataFeed must:
+      1. Mark `tv_cme_unavailable = True` and still raise on unadjusted CFD-only `fetch_bars()`.
+      2. Refuse empty CME or <3 overlap bars in `stitch_cme_with_proxy()`.
+      3. Allow `IBKRNQBotRunner._fetch_latest_bars()` to stitch genuine `useRTH=False` IBKR CME
+         bars (`T-10m`) with live 0s TradingView proxy bars using 30-bar median basis while caching
+         IBKR `reqHistoricalData` calls across subsequent 10s polls.
+    """
+    from types import SimpleNamespace
+    import pytest
+    from ibkr_execution import IBKRNQBotRunner
+    from tv_data_feed import TradingViewDataFeed
+
+    ts_proxy = pd.date_range("2026-12-18 14:30:00", periods=20, freq="2min", tz="UTC")
+    prx_df = pd.DataFrame(
+        {
+            "timestamp": ts_proxy,
+            "open": [25000.0 + i for i in range(20)],
+            "high": [25005.0 + i for i in range(20)],
+            "low": [24998.0 + i for i in range(20)],
+            "close": [25002.0 + i for i in range(20)],
+            "volume": [100.0] * 20,
+        }
+    )
+
+    tv = TradingViewDataFeed()
+    dual_calls = []
+    tv._fetch_dual_series = lambda **kwargs: (
+        dual_calls.append(kwargs) or pd.DataFrame(columns=["timestamp", "open", "high", "low", "close", "volume"]),
+        "endofday",
+        prx_df,
+        "streaming",
+    )
+
+    with pytest.raises(RuntimeError, match="refusing unadjusted CFD proxy"):
+        tv.fetch_bars("MNQH7", "MNQ", "2 mins", 50)
+    assert tv.tv_cme_unavailable is True
+    assert len(dual_calls) == 1  # No redundant 1! retry after `endofday`
+
+    with pytest.raises(RuntimeError, match="without genuine CME futures bars"):
+        tv.stitch_cme_with_proxy(pd.DataFrame(), prx_df, cme_mode="ibkr_cme_hybrid")
+
+    # < 3 overlapping bars must refuse to fabricate a basis
+    short_cme = pd.DataFrame(
+        {
+            "timestamp": ts_proxy[:3],  # drop_last_cme=True leaves 2 bars -> overlap=2 < 3
+            "open": [25280.0 + i for i in range(3)],
+            "high": [25285.0 + i for i in range(3)],
+            "low": [25278.0 + i for i in range(3)],
+            "close": [25282.0 + i for i in range(3)],
+            "volume": [400.0] * 3,
+        }
+    )
+    unstitched = tv.stitch_cme_with_proxy(short_cme, prx_df, cme_mode="ibkr_cme_hybrid")
+    assert tv.last_stitched_bars_count == 0
+    assert len(unstitched) == 3
+
+    # Full IBKR (T-10m) + TV proxy (0s) hybrid via IBKRNQBotRunner
+    cfg = BotConfig()
+    cfg.ibkr.use_tradingview_data = True
+    runner = IBKRNQBotRunner(cfg, mode="paper")
+    runner.contract = SimpleNamespace(symbol="MNQ", localSymbol="MNQH7", conId=77001)
+    runner.tv_feed = tv
+
+    # Delayed IBKR CME ends 5 bars earlier (T-10m), so 14 closed bars overlap + 1 dropped incomplete bar
+    ibkr_bars = [
+        SimpleNamespace(
+            date=ts.to_pydatetime(),
+            open=25280.0 + i,
+            high=25285.0 + i,
+            low=25278.0 + i,
+            close=25282.0 + i,
+            volume=400.0,
+        )
+        for i, ts in enumerate(ts_proxy[:15])
+    ]
+    ib_calls = []
+
+    def _mock_req_hist(contract, endDateTime="", durationStr="", barSizeSetting="", whatToShow="", useRTH=True, formatDate=1, keepUpToDate=False):
+        ib_calls.append({"durationStr": durationStr, "useRTH": useRTH, "formatDate": formatDate})
+        return ibkr_bars
+
+    runner.ib.reqHistoricalData = _mock_req_hist
+    tv.fetch_proxy_bars = lambda bar_size="2 mins", n_bars=120: (prx_df.copy(), "streaming")
+
+    out1 = runner._fetch_latest_bars()
+    assert isinstance(out1, pd.DataFrame)
+    assert len(ib_calls) == 1
+    assert ib_calls[0]["useRTH"] is False
+    assert ib_calls[0]["formatDate"] == 2
+    assert tv.last_cme_update_mode == "ibkr_cme_hybrid"
+    assert tv.last_basis_points == 280.0
+    assert tv.last_stitched_bars_count == 6
+    assert float(out1.iloc[-1]["close"]) == pytest.approx(25002.0 + 19 + 280.0)
+
+    # Second 10s poll must hit 90s IBKR CME cache (0 extra reqHistoricalData calls)
+    out2 = runner._fetch_latest_bars()
+    assert len(ib_calls) == 1
+    assert len(out2) == 20
+
+

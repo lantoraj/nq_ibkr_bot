@@ -14,6 +14,7 @@ import json
 import logging
 import re
 import threading
+import time
 import urllib.request
 import uuid
 from datetime import date, datetime, timedelta, timezone
@@ -192,6 +193,11 @@ class IBKRNQBotRunner:
         self._noise_area_last_attempt_utc: Optional[pd.Timestamp] = None
         self._noise_area_warmed_bars: int = 0
         self._last_watchdog_eod_utc: Optional[pd.Timestamp] = None
+        self._ibkr_cme_cache_df: Optional[pd.DataFrame] = None
+        self._ibkr_cme_cache_mono: float = 0.0
+        self._ibkr_cme_cache_conid: Optional[int] = None
+        self._ibkr_cme_cache_ttl_sec: float = 90.0
+        self._hybrid_mode_logged: bool = False
 
     def _now_utc(self) -> pd.Timestamp:
         """Return current UTC timestamp (isolated helper for deterministic clock-watchdog tests)."""
@@ -2124,6 +2130,12 @@ class IBKRNQBotRunner:
             - (pd.Timestamp(latest_closed_ts).tz_convert("UTC") + pd.Timedelta(seconds=bar_sec))
         ).total_seconds()
         stale_bar, stale_reason = self._is_signal_bar_stale(processed_lag_sec)
+        _tv_mode = getattr(_tv, "last_cme_update_mode", None) if _tv else None
+        feed_name = (
+            "ibkr_tv_hybrid"
+            if isinstance(bars, pd.DataFrame) and _tv_mode == "ibkr_cme_hybrid"
+            else ("tradingview" if isinstance(bars, pd.DataFrame) else "ibkr")
+        )
         self.journal.log(
             "bar",
             bar_ts=latest_closed_ts,
@@ -2132,10 +2144,10 @@ class IBKRNQBotRunner:
             low=float(_lb["low"]),
             close=float(_lb["close"]),
             volume=float(_lb["volume"]),
-            feed="tradingview" if isinstance(bars, pd.DataFrame) else "ibkr",
+            feed=feed_name,
             tv_basis=getattr(_tv, "last_basis_points", None) if _tv else None,
             tv_stitched_bars=getattr(_tv, "last_stitched_bars_count", None) if _tv else None,
-            tv_cme_mode=getattr(_tv, "last_cme_update_mode", None) if _tv else None,
+            tv_cme_mode=_tv_mode,
             processed_lag_sec=processed_lag_sec,
         )
         # 0. Check if a pending 10-bar post-trade review chart is ready to be dispatched
@@ -3873,24 +3885,179 @@ class IBKRNQBotRunner:
             color=0xE67E22,
         )
 
+    @staticmethod
+    def _ibkr_bars_to_utc_df(bars: Any) -> pd.DataFrame:
+        """Convert IBKR `BarDataList` (from `formatDate=2`) into standardized UTC OHLCV DataFrame."""
+        cols = ["timestamp", "open", "high", "low", "close", "volume"]
+        if not bars:
+            return pd.DataFrame(columns=cols)
+        rows = []
+        for b in bars:
+            raw_dt = getattr(b, "date", None)
+            if raw_dt is None:
+                continue
+            if isinstance(raw_dt, (int, float)):
+                ts = pd.Timestamp(raw_dt, unit="s", tz="UTC")
+            else:
+                ts = pd.Timestamp(raw_dt)
+                ts = ts.tz_localize("UTC") if ts.tzinfo is None else ts.tz_convert("UTC")
+            rows.append(
+                {
+                    "timestamp": ts,
+                    "open": float(b.open),
+                    "high": float(b.high),
+                    "low": float(b.low),
+                    "close": float(b.close),
+                    "volume": float(b.volume),
+                }
+            )
+        if not rows:
+            return pd.DataFrame(columns=cols)
+        return (
+            pd.DataFrame(rows)
+            .sort_values("timestamp")
+            .drop_duplicates(subset=["timestamp"], keep="last")
+            .reset_index(drop=True)
+        )
+
+    def _fetch_ibkr_cme_df(self, force_refresh: bool = False) -> pd.DataFrame:
+        """
+        Fetch genuine 24h CME futures bars from IBKR with a 90s pacing-safe cache and
+        incremental `14400 S` updates for hybrid stitching with live 0s TradingView proxies.
+        """
+        cols = ["timestamp", "open", "high", "low", "close", "volume"]
+        if self.contract is None:
+            return pd.DataFrame(columns=cols)
+
+        now_mono = time.monotonic()
+        cur_conid = getattr(self.contract, "conId", None)
+        cache_valid = (
+            self._ibkr_cme_cache_df is not None
+            and not self._ibkr_cme_cache_df.empty
+            and self._ibkr_cme_cache_conid == cur_conid
+        )
+        if (
+            not force_refresh
+            and cache_valid
+            and (now_mono - self._ibkr_cme_cache_mono) < self._ibkr_cme_cache_ttl_sec
+        ):
+            return self._ibkr_cme_cache_df.copy()
+
+        incremental = cache_valid and (now_mono - self._ibkr_cme_cache_mono) < 600.0
+        duration_str = "14400 S" if incremental else self.cfg.strategy.history_duration
+
+        new_df = pd.DataFrame(columns=cols)
+        try:
+            bars = self.ib.reqHistoricalData(
+                self.contract,
+                endDateTime="",
+                durationStr=duration_str,
+                barSizeSetting=self.cfg.strategy.bar_size,
+                whatToShow="TRADES",
+                useRTH=False,
+                formatDate=2,
+                keepUpToDate=False,
+            )
+            new_df = self._ibkr_bars_to_utc_df(bars)
+            if new_df.empty and incremental:
+                bars = self.ib.reqHistoricalData(
+                    self.contract,
+                    endDateTime="",
+                    durationStr=self.cfg.strategy.history_duration,
+                    barSizeSetting=self.cfg.strategy.bar_size,
+                    whatToShow="TRADES",
+                    useRTH=False,
+                    formatDate=2,
+                    keepUpToDate=False,
+                )
+                new_df = self._ibkr_bars_to_utc_df(bars)
+        except Exception as exc:
+            if cache_valid and (now_mono - self._ibkr_cme_cache_mono) < 1800.0:
+                logger.warning("IBKR CME refresh failed (%s); reusing cached CME history.", exc)
+                return self._ibkr_cme_cache_df.copy()
+            logger.warning("IBKR CME fetch failed (%s).", exc)
+            return pd.DataFrame(columns=cols)
+
+        if not new_df.empty:
+            if cache_valid:
+                combined = pd.concat([self._ibkr_cme_cache_df, new_df], ignore_index=True)
+                combined = (
+                    combined.sort_values("timestamp")
+                    .drop_duplicates(subset=["timestamp"], keep="last")
+                    .tail(2000)
+                    .reset_index(drop=True)
+                )
+            else:
+                combined = new_df.tail(2000).reset_index(drop=True)
+            self._ibkr_cme_cache_df = combined
+            self._ibkr_cme_cache_mono = now_mono
+            self._ibkr_cme_cache_conid = cur_conid
+            return combined.copy()
+
+        if cache_valid and (now_mono - self._ibkr_cme_cache_mono) < 1800.0:
+            logger.warning("IBKR CME fetch returned empty; reusing cached CME history.")
+            return self._ibkr_cme_cache_df.copy()
+        return pd.DataFrame(columns=cols)
+
     def _fetch_latest_bars(self) -> BarDataList | pd.DataFrame | None:
         """
         Fetch the latest 2-minute OHLCV bars from TradingView (0-second real-time / hybrid CME feed)
-        when `use_tradingview_data` is enabled, automatically falling back to IBKR `reqHistoricalData`
-        if TradingView is temporarily unreachable.
+        when `use_tradingview_data` is enabled. If TradingView CME futures switch to `endofday`,
+        automatically stitch genuine IBKR CME history (`T-10m`) with live 0s TradingView proxy bars.
         """
         if self.tv_feed is not None and self.contract is not None:
+            if not getattr(self.tv_feed, "tv_cme_unavailable", False):
+                try:
+                    tv_df = self.tv_feed.fetch_bars(
+                        local_symbol=self.contract.localSymbol,
+                        base_symbol=self.cfg.contract.symbol,
+                        bar_size=self.cfg.strategy.bar_size,
+                        n_bars=1500,
+                    )
+                    if tv_df is not None and not tv_df.empty:
+                        self._hybrid_mode_logged = False
+                        return tv_df
+                except Exception as exc:
+                    if getattr(self.tv_feed, "tv_cme_unavailable", False):
+                        logger.info(
+                            "TradingView CME switched to endofday (%s); switching to IBKR CME + TradingView Proxy hybrid.",
+                            exc,
+                        )
+                    else:
+                        logger.warning(
+                            "TradingView data poll failed (%s); attempting IBKR CME + TradingView Proxy hybrid.",
+                            exc,
+                        )
+
             try:
-                tv_df = self.tv_feed.fetch_bars(
-                    local_symbol=self.contract.localSymbol,
-                    base_symbol=self.cfg.contract.symbol,
-                    bar_size=self.cfg.strategy.bar_size,
-                    n_bars=1500,
-                )
-                if tv_df is not None and not tv_df.empty:
-                    return tv_df
+                cme_df = self._fetch_ibkr_cme_df()
+                if not cme_df.empty:
+                    prx_df, _ = self.tv_feed.fetch_proxy_bars(
+                        bar_size=self.cfg.strategy.bar_size,
+                        n_bars=120,
+                    )
+                    hybrid_df = self.tv_feed.stitch_cme_with_proxy(
+                        cme_df,
+                        prx_df,
+                        cme_mode="ibkr_cme_hybrid",
+                        drop_last_cme=True,
+                    )
+                    if hybrid_df is not None and not hybrid_df.empty:
+                        if not self._hybrid_mode_logged:
+                            logger.info(
+                                "IBKR CME + TradingView Proxy hybrid active (%s + %s): basis=%.2f pts, stitched=%d bars",
+                                self.contract.localSymbol,
+                                self.tv_feed.realtime_proxy_symbol,
+                                self.tv_feed.last_basis_points,
+                                self.tv_feed.last_stitched_bars_count,
+                            )
+                            self._hybrid_mode_logged = True
+                        return hybrid_df
             except Exception as exc:
-                logger.warning("TradingView data poll failed (%s); falling back to IBKR reqHistoricalData.", exc)
+                logger.warning(
+                    "IBKR+TV hybrid stitch failed (%s); falling back to raw IBKR reqHistoricalData.",
+                    exc,
+                )
 
         return self.ib.reqHistoricalData(
             self.contract,
