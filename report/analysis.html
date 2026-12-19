@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NQ/MNQ Quant Bot — Complete Algorithmic Analysis (Oct 28 – Dec 13, 2026)</title>
+<title>NQ/MNQ Quant Bot — Complete Algorithmic Analysis (Oct 28 – Dec 19, 2026)</title>
 <style>
 :root {
   --bg: #070b14;
@@ -206,8 +206,8 @@ footer { margin-top: 42px; padding-top: 16px; border-top: 1px solid var(--border
         <a href="#evolution" data-t="nav_evo">Evolution</a>
         <a href="#rules" data-t="nav_rules">Strategy &amp; Rules</a>
         <a href="#quant" data-t="nav_quant">5Y / 2Y / 7-TF Quant</a>
-        <a href="#live" data-t="nav_live">Live Audit (139 Trades)</a>
-        <a href="#roadmap" data-t="nav_road">Risks &amp; Dec 19 Gate</a>
+        <a href="#live" data-t="nav_live">Paper Audit (157 Trades)</a>
+        <a href="#roadmap" data-t="nav_road">Risks &amp; Jan 30 Gate</a>
       </nav>
       <div class="seg langseg" id="langSeg" aria-label="Language">
         <button type="button" data-lang="en" class="on">EN</button>
@@ -221,17 +221,17 @@ footer { margin-top: 42px; padding-top: 16px; border-top: 1px solid var(--border
 <div class="hero" id="summary">
   <div style="flex:1;min-width:290px">
     <h1 data-t="hero_h1">NQ / MNQ Quant Bot — Complete End-to-End Analysis</h1>
-    <p data-th="hero_p">From initial <code>v4.0</code> prototype (Oct 28, 2026) through hardened <code>v4.2 + MR-B · 9e0f7c7</code>, Tier-1/1.5 Safety &amp; Backtest Parity (Dec 8–12 · <code>01a6be5</code>), Q1 <code>MNQH7</code>/<code>NQH7</code> roll, and the <b>Dec 13 <code>f7baa27</code> 3-Sleeve Combo E upgrade</b> integrating causal <code>3B-NA</code> (30m NoiseArea + IS-frozen HAR-RV · <code>HOLD 3B</code>) and institutional <code>validation_gate.py</code> (CPCV/PBO, DSR, Hansen SPA, MCPT). Evaluated across 250,914 RTH 5Y bars, 747,493 2Y 1m CME bars, 7 timeframes (1m–10m), Candidate B1 plateau (0.16%–0.24%), and 139 IBKR Paper records.</p>
+    <p data-th="hero_p">From initial <code>v4.0</code> prototype (Oct 28, 2026) through hardened <code>v4.2 + MR-B · 9e0f7c7</code>, Tier-1/1.5 Safety &amp; Parity (Dec 8–12 · <code>01a6be5</code>), Q1 <code>MNQH7</code>/<code>NQH7</code> roll, Dec 13 <code>f7baa27</code> 3-Sleeve Combo E (<code>3B-NA</code>), Dec 17–18 <code>c90baf3</code> <b>IBKR CME (90s) + TradingView Proxy (0s) hybrid basis stitch</b> &amp; live <b>ES Tandem</b> (<code>MESH7</code>/<code>ESH7</code>), through <b>Dec 19 <code>b311261</code> Combo E <code>--no-partial-tp</code> (Full <code>3.0R</code>)</b> unlocking <code>+$56,314</code> (+20.4%) on 5Y RTH via <code>3B-NA</code> slot-freeing synergy. Evaluated across 250,914 RTH 5Y bars, 747,493 2Y 1m CME bars, 7 timeframes (1m–10m), Candidate B1 plateau, and <b>157 IBKR Paper records</b> through Dec 18, 2026.</p>
     <div class="badges">
-      <span class="badge g" data-t="badge_1">IBKR Paper (DUA502317): MNQH7 (3-Sleeve) &amp; NQH7</span>
-      <span class="badge b" data-t="badge_2">Commit f7baa27 · 40/40 Pytest Passing</span>
-      <span class="badge p" data-t="badge_3">3B-NA Live (24d Warmed · HAR-RV 1.37%) + HOLD 3B</span>
-      <span class="badge a" data-t="badge_4">v4.2/MR-B &amp; Combo D Frozen for Dec 18–19 B1 Gate</span>
+      <span class="badge g" data-t="badge_1">MNQH7 (3-Slv Full 3R) · NQH7 · ES Tandem</span>
+      <span class="badge b" data-t="badge_2">Commit b311261 · 43/43 NQ + 13/13 ES Pytest Passing</span>
+      <span class="badge p" data-t="badge_3">IBKR CME (90s) + TV Proxy (0s) Hybrid Feed Live</span>
+      <span class="badge a" data-t="badge_4">All 4 Bots Frozen for Jan 30, 2027 Gate</span>
     </div>
   </div>
   <div class="rating-box">
-    <div class="rating-score">8.6 / 10</div>
-    <div class="rating-sub" data-th="rating_sub">Up from 7.3 (Dec 8) &amp; 8.2 (Tier-1.5)<br>3B-NA Fixes 2022–23 IS Regime + Validation Gate Live</div>
+    <div class="rating-score">9.0 / 10</div>
+    <div class="rating-sub" data-th="rating_sub">Up from 7.3 (Dec 8) &amp; 8.6 (Dec 13)<br>Full 3.0R Synergy + IBKR/TV Hybrid + Live ES Tandem</div>
   </div>
 </div>
 
@@ -247,42 +247,42 @@ footer { margin-top: 42px; padding-top: 16px; border-top: 1px solid var(--border
     <div class="sub" data-t="kpi2_sub">952 tr · PF 1.37 · 1m Replay +$88,405 (PF 1.27)</div>
   </div>
   <div class="kpi">
-    <div class="lbl" data-t="kpi3_lbl">Backtest 5Y Hybrid · E (3-Slv) / D</div>
-    <div class="val pos">+$46.8k / +$122.4k</div>
-    <div class="sub" data-t="kpi3_sub">E 6/6 Pos Yrs (IS +$17.7k) · Sh 1.39 / 1.31</div>
+    <div class="lbl" data-t="kpi3_lbl">Backtest 5Y Hybrid · E (3-Slv 3R) / D</div>
+    <div class="val pos">+$56.3k / +$122.4k</div>
+    <div class="sub" data-t="kpi3_sub">6/6 Pos Yrs · PF 1.29 · Sh 1.52 / 1.31</div>
   </div>
   <div class="kpi">
-    <div class="lbl" data-t="kpi4_lbl">Institutional Gate (validation_gate.py)</div>
-    <div class="val pos">DSR 0.9984</div>
-    <div class="sub" data-t="kpi4_sub">MCPT p=0.0005 · SPA p=0.003 · 97.8% CPCV Pos</div>
+    <div class="lbl" data-t="kpi4_lbl">Institutional Gate (Combo E Full 3R)</div>
+    <div class="val pos">DSR 0.995</div>
+    <div class="sub" data-t="kpi4_sub">MCPT p=0.0010 · 3B-NA +$30.5k · +20.4% vs 2R/5R</div>
   </div>
   <div class="kpi">
-    <div class="lbl" data-t="kpi5_lbl">IBKR Paper Strict (Nov 24–Dec 11)</div>
-    <div class="val pos">+$4,123.88</div>
-    <div class="sub" data-t="kpi5_sub">E +$183.38 (PF 1.06) · D +$3,940.50 (PF 1.25)</div>
+    <div class="lbl" data-t="kpi5_lbl">IBKR Paper Strict (Nov 24–Dec 18)</div>
+    <div class="val pos">+$8,786.40</div>
+    <div class="sub" data-t="kpi5_sub">95 tr · E +$777 · D +$6,025 · ES +$1,984</div>
   </div>
   <div class="kpi">
-    <div class="lbl" data-t="kpi6_lbl">Retrospective B1 Replay (Nov 23–Dec 11)</div>
-    <div class="val pos" data-t="kpi6_val">+$4,467.64 Hypothetical</div>
-    <div class="sub" data-t="kpi6_sub">Avoided losses: E PF 0.96→1.18 · D PF 1.14→1.47</div>
+    <div class="lbl" data-t="kpi6_lbl">Full Inception Paper (Nov 09–Dec 18)</div>
+    <div class="val pos" data-t="kpi6_val">+$2,188.16</div>
+    <div class="sub" data-t="kpi6_sub">157 tr · W6 +$4,661.70 · ES 4/4 (100% WR)</div>
   </div>
 </div>
 
 <div class="tablewrap">
 <table data-th="sum_tbl">
   <thead>
-    <tr><th>Bot Instance</th><th>Engine &amp; Sizing</th><th>Paper Contract</th><th>2Y CME Backtest (2m / 1m)</th><th>5Y Hybrid (2m)</th><th>IBKR Paper >=Nov 23</th><th>IBKR Paper >=Nov 24 (Strict)</th><th>Retrospective B1 / Gate</th></tr>
+    <tr><th>Bot Instance</th><th>Engine &amp; Sizing</th><th>Paper Contract</th><th>2Y CME Backtest (2m / 1m)</th><th>5Y Hybrid (2m)</th><th>IBKR Paper >=Nov 23</th><th>IBKR Paper >=Nov 24 (Strict)</th><th>Gate / Notes</th></tr>
   </thead>
   <tbody>
     <tr>
       <td><b>Combo E</b> (<code>nq-bot</code>)</td>
-      <td><code>v4.2</code> + <code>MR-B</code> + <b><code>3B-NA</code></b> (2 MNQ, <code>HOLD 3B</code>, $1k limit)</td>
+      <td><code>v4.2</code> (<b>Full 3.0R</b>) + <code>MR-B</code> + <b><code>3B-NA</code></b> (2 MNQ, <code>HOLD 3B</code>, $1k)</td>
       <td><code>MNQH7</code> (20270319)</td>
-      <td>3-Slv <span class="pos">+$28,448</span> (PF 1.27) · 2-Slv +$23,489</td>
-      <td>2,194 tr · <b>6/6 yrs+</b> · <span class="pos">+$46,773.88</span></td>
-      <td>38 tr · PF 0.96 · <span class="neg">-$144.00</span> (2-Slv)</td>
-      <td>36 tr · PF 1.06 · <span class="pos">+$183.38</span> (2-Slv)</td>
-      <td>DSR 0.998 · MCPT p=0.0005 · +B1 0.16% <span class="pos">+$53.2k</span></td>
+      <td>3-Slv <span class="pos">+$28,448</span> (2R/5R) · 2-Slv 3R +$22,615</td>
+      <td>2,276 tr · <b>6/6 yrs+</b> · <span class="pos">+$56,314</span> (PF 1.29, Sh 1.52)</td>
+      <td>45 tr · PF 1.10 · <span class="pos">+$449.92</span></td>
+      <td>43 tr · PF 1.19 · <span class="pos">+$777.30</span></td>
+      <td>DSR 0.995 · MCPT p=0.0010 · <code>--no-partial-tp</code></td>
     </tr>
     <tr>
       <td><b>Combo D</b> (<code>nq-bot-combo-d</code>)</td>
@@ -290,9 +290,19 @@ footer { margin-top: 42px; padding-top: 16px; border-top: 1px solid var(--border
       <td><code>NQH7</code> (20270319)</td>
       <td>2m <span class="pos">+$110,880</span> · 1m <span class="pos">+$88,405</span> (PF 1.27)</td>
       <td>1,483 tr · PF 1.25 · <span class="pos">+$121,931.40</span></td>
-      <td>43 tr · PF 1.14 · <span class="pos">+$2,321.50</span></td>
-      <td>41 tr · PF 1.25 · <span class="pos">+$3,940.50</span></td>
-      <td>37 tr · <b>PF 1.47</b> · <span class="pos">+$6,183.50</span> (DD $3,252)</td>
+      <td>50 tr · PF 1.23 · <span class="pos">+$4,406.00</span></td>
+      <td>48 tr · PF 1.34 · <span class="pos">+$6,024.96</span></td>
+      <td>B1 0.20% replay: PF 1.47 · +$6,183.50</td>
+    </tr>
+    <tr>
+      <td><b>ES Tandem</b> (<code>es-bot-mes / es</code>)</td>
+      <td><code>1B2 GapFade</code> + <code>3B NoiseArea</code> (2 MES / 1 ES, $900/$4.5k)</td>
+      <td><code>MESH7</code> / <code>ESH7</code></td>
+      <td>— (see ES Audit tab)</td>
+      <td>2×MES <span class="pos">+$11,523</span> · 1×ES <span class="pos">+$65,846</span></td>
+      <td>4 tr · 4W/0L · <span class="pos">+$1,984.14</span></td>
+      <td>4 tr · 4W/0L · <span class="pos">+$1,984.14</span></td>
+      <td>Live Dec 17 · r=0.099 vs NQ · 100% WR</td>
     </tr>
   </tbody>
 </table>
@@ -300,7 +310,7 @@ footer { margin-top: 42px; padding-top: 16px; border-top: 1px solid var(--border
 
 <section id="architecture">
   <h2 data-t="sec2_h2">2. System Architecture &amp; Live Pipeline</h2>
-  <p class="sec-sub" data-th="sec2_sub">Shared <code>ib-gateway</code> (Paper <code>DUA502317</code>) with isolated Docker containers (<code>clientId 101 / 102</code>), fail-closed data feeds, and JSONL crash recovery.</p>
+  <p class="sec-sub" data-th="sec2_sub">Shared <code>ib-gateway</code> (Paper <code>DUA502317</code>) with 4 isolated Docker containers (<code>clientId 101/102 NQ · 201/202 ES</code>), IBKR+TV hybrid feeds, and JSONL crash recovery.</p>
   <div class="card" style="overflow-x:auto">
     <svg viewBox="0 0 1120 265" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" style="min-width:860px;font-family:-apple-system,Segoe UI,sans-serif">
       <defs>
@@ -309,9 +319,9 @@ footer { margin-top: 42px; padding-top: 16px; border-top: 1px solid var(--border
         </marker>
       </defs>
       <rect x="12" y="24" width="195" height="72" rx="10" fill="#162038" stroke="#38bdf8" stroke-width="1.5"/>
-      <text x="109" y="50" text-anchor="middle" fill="#e2e8f0" font-size="12.5" font-weight="700" data-t="svg_1a">1. TradingView Hybrid WS</text>
-      <text x="109" y="68" text-anchor="middle" fill="#94a3b8" font-size="10.5" data-t="svg_1b">CME H7 + US100 30-bar Basis</text>
-      <text x="109" y="83" text-anchor="middle" fill="#7dd3fc" font-size="10" data-t="svg_1c">Empty CME → Fail Closed</text>
+      <text x="109" y="50" text-anchor="middle" fill="#e2e8f0" font-size="12.5" font-weight="700" data-t="svg_1a">1. IBKR CME + TV Hybrid (0s)</text>
+      <text x="109" y="68" text-anchor="middle" fill="#94a3b8" font-size="10.5" data-t="svg_1b">90s IBKR Cache + US100 30b Basis</text>
+      <text x="109" y="83" text-anchor="middle" fill="#7dd3fc" font-size="10" data-t="svg_1c">Overlap &lt;3 / Empty → Fail Closed</text>
 
       <rect x="12" y="156" width="195" height="68" rx="10" fill="#162038" stroke="#475569"/>
       <text x="109" y="182" text-anchor="middle" fill="#e2e8f0" font-size="12.5" font-weight="700" data-t="svg_fb_a">IBKR Historical Fallback</text>
@@ -365,7 +375,7 @@ footer { margin-top: 42px; padding-top: 16px; border-top: 1px solid var(--border
 </section>
 
 <section id="evolution">
-  <h2 data-th="sec3_h2">3. Chronological Evolution (<code>Oct 28 – Dec 13, 2026</code>)</h2>
+  <h2 data-th="sec3_h2">3. Chronological Evolution (<code>Oct 28 – Dec 19, 2026</code>)</h2>
   <p class="sec-sub" data-t="sec3_sub">Every major change was motivated either by multi-year walk-forward ablation or a real live execution / independent audit finding.</p>
   <div class="tablewrap">
   <table data-th="evo_tbl">
@@ -380,13 +390,16 @@ footer { margin-top: 42px; padding-top: 16px; border-top: 1px solid var(--border
       <tr><td><b>7. Tier-1 Safety + H7 Roll</b></td><td>Dec 8 – Dec 12 (<code>4582c49</code>, <code>b12a5f4</code>)</td><td>Fail-closed CFD fallback; no 300s stale bypass; FOMC&gt;PREEMPT ordering &amp; deferred kill-switch check; JSONL 1R/timer recovery; US holidays/half-days; warmup/EMA50 guards; proactive 6-day <code>Z6→H7</code> roll.</td><td>Eliminated every Critical/High code defect from the Dec 8 4-agent <code>/swarm</code> audit and rolled cleanly to <code>MNQH7</code>/<code>NQH7</code> ahead of Dec 18 expiry.</td></tr>
       <tr><td><b>8. Tier-1.5 Safety, Parity &amp; 1m Replay</b></td><td>Dec 12 (<code>01a6be5</code>, <code>fb50c26</code>)</td><td>Independent clock EOD/FOMC watchdog, zero-contract sizing guard, fail-closed risk restore, daily flat roll check, <code>GIT_COMMIT</code> tagging, gap-through-stop fills, daily Sharpe, CLI StopLimit default (<b>35/35 pytest</b>).</td><td>Closed remaining Codex/Astra 6.3 P0/P1 findings and verified edge survival under exact <code>1m</code> intrabar sequencing across 747,493 bars &amp; B1 <code>0.16%–0.24%</code> plateau.</td></tr>
       <tr><td><b>9. 3-Sleeve Combo E (3B-NA) + Validation Gate</b></td><td>Dec 13 (<code>f7baa27</code>)</td><td>Ported ES <code>3B-NA</code> (30m clock + 20d Noise Band <code>1.25×</code> + RTH VWAP + IS-frozen HAR-RV stop) into Combo E (<code>Fixed 2 MNQ · HOLD 3B</code> · 24d CME warmup) + pure-NumPy <code>validation_gate.py</code> (CPCV/PBO, DSR, SPA, MCPT · <b>40/40 pytest</b>).</td><td>Directly solved 2022–2023 IS regime drag (IS lifts <code>+$5.8k → +$17.7k</code>; 2022 <code>+$82 → +$6,350</code>; <code>6/6</code> positive yrs) with low correlation (<code>+0.190</code> vs <code>E0</code>).</td></tr>
+      <tr><td><b>10. Quant Hub HTTPS, Watchdog &amp; Ghost Fix</b></td><td>Dec 15 – Dec 16 (<code>9164868 → 6bb8c48</code>)</td><td>Live Caddy HTTPS portal (<code>mynqbot.duckdns.org</code>); silenced noisy Discord info alerts; fixed clock-watchdog duplicate EOD spam &amp; ghost order checks.</td><td>Improved operational clarity and hardened unattended VPS monitoring across all trading sessions.</td></tr>
+      <tr><td><b>11. IBKR+TV Hybrid Feed &amp; ES Tandem Live</b></td><td>Dec 17 – Dec 18 (<code>c90baf3</code>)</td><td>Deployed ES Tandem (<code>MESH7</code>/<code>ESH7</code>, CID <code>201/202</code>); replaced TV CME <code>endofday</code> failure with 90s-cached IBKR <code>T-10m</code> CME + TV CFD proxy (<code>0s</code>) basis stitch (strict <code>overlap ≥ 3</code> guard · <b>43/43 NQ + 13/13 ES pytest</b>).</td><td>Eliminated Dec 18 TV <code>endofday</code> outage; restored real-time lag to <code>3–11s</code> with fail-closed integrity on both NQ and ES.</td></tr>
+      <tr><td><b>12. Combo E Full 3.0R (--no-partial-tp)</b></td><td>Dec 19 (<code>b311261</code>)</td><td>Switched Combo E <code>v4.2</code> from <code>Partial 2R/5R</code> to <b><code>Full 3.0R</code></b> (matching Combo D) via <code>--no-partial-tp</code> in <code>docker-compose.yml</code>; <code>MR-B bull_50=True</code> (<code>28,118.25 vs 28,019.22</code>).</td><td>3-Sleeve 5Y RTH audit showed <b><code>+$46,774 → +$56,314</code> (+20.4%)</b>, PF <code>1.24 → 1.29</code>, Sh <code>1.39 → 1.52</code>, DSR <code>0.995</code>: faster exit frees the single-position slot for <b>+31 <code>3B-NA</code> breakouts (<code>+$9,902</code>)</b>.</td></tr>
     </tbody>
   </table>
   </div>
 </section>
 
 <section id="rules">
-  <h2 data-th="sec4_h2">4. Current Production Rules &amp; Parameters (<code>9e0f7c7</code> + Tier-1.5 + <code>3B-NA · f7baa27</code>)</h2>
+  <h2 data-th="sec4_h2">4. Current Production Rules &amp; Parameters (<code>b311261</code> · Full 3.0R + Hybrid Feed)</h2>
   <div class="grid2">
     <div class="card">
       <h3 style="margin-top:0;color:var(--cyan)" data-t="r_v42_h3">v4.2 RTH Trend Engine</h3>
@@ -394,14 +407,14 @@ footer { margin-top: 42px; padding-top: 16px; border-top: 1px solid var(--border
         <li><b>Window:</b> US RTH <code>09:45–14:58 ET</code> on <code>2 mins</code> bars; warmup <code>&gt;= 55</code> bars.</li>
         <li><b>Gates:</b> <code>ATR(14) ∈ [22.0, 72.0]</code>; <code>|EMA9-EMA21|/ATR ≥ 0.06</code>; <code>|slope| &gt; 0.08</code>; <code>body ≥ 0.35</code>; opp. wick <code>≤ 0.40</code>; <code>vol_ratio ≥ 0.75</code>; <code>|VWAP Z| ∈ [0.20, 2.30]</code>; <code>EMA50</code> + <code>PDH/PDL</code> 0.5 ATR.</li>
         <li><b>Setups:</b> <b>Pullback</b> (0.40 ATR to EMA9 + prior high/low break + RSI filter) &amp; <b>30m ORB Breakout</b>.</li>
-        <li><b>Stops &amp; Targets:</b> <code>1R = clamp(1.2×ATR, 8, 40/48)</code>. Combo E: <code>+2R / +5R</code>; Combo D: <code>+3R</code>.</li>
+        <li><b>Stops &amp; Targets:</b> <code>1R = clamp(1.2×ATR, 8, 40/48)</code>. Combo E (<code>--no-partial-tp</code>) &amp; Combo D: both <b><code>+3.0R</code></b> full exit.</li>
         <li><b>BE &amp; Decay:</b> <code>+1R → +2.0 pt</code> BE; <code>6</code> bars stagnant → <code>-0.40R</code>.</li>
       </ul>
     </div>
     <div class="card">
       <h3 style="margin-top:0;color:var(--purple)" data-t="r_mrb_h3">MR-B Engine (Combo E Only)</h3>
       <ul class="tight" data-th="r_mrb_ul">
-        <li><b>Regime:</b> Causal <code>PrevClose &gt; EMA50_d</code> (50+ completed daily bars required; fail-closed). Currently <code>False</code>.</li>
+        <li><b>Regime:</b> Causal <code>PrevClose &gt; EMA50_d</code> (50+ completed daily bars required; fail-closed). Currently <b><code>True</code></b> (<code>28,118.25 vs 28,019.22</code> on Dec 19).</li>
         <li><b>Window:</b> <code>10:15–14:30 ET</code> (disabled on FOMC days <code>13:50–14:45 ET</code>).</li>
         <li><b>Setup:</b> <code>LONG</code>-only when <code>0.050% ≤ ATR% &lt; 0.150%</code>, <code>VWAP Z ≤ -2.0</code>, bullish reversal candle.</li>
         <li><b>Stops &amp; Exits:</b> Single <code>2 MNQ</code> bracket to fixed signal VWAP (<code>RR ≥ 0.80</code>), <code>SL = clamp(2×ATR, 8, 45)</code>, <code>+0.6R → +1.5 pt</code> BE, <code>45b (90m)</code> TIME exit.</li>
@@ -422,9 +435,9 @@ footer { margin-top: 42px; padding-top: 16px; border-top: 1px solid var(--border
       <ul class="tight" data-th="r_ex_ul">
         <li><b>Order Type:</b> <code>StopLimitOrder</code> (<code>±2.00 pt</code> LMT, <code>3.5 pt</code> collar) + auto fill SL/TP re-anchoring (<code>3B-NA</code> Market+Stop SL re-anchor).</li>
         <li><b>Cancel Guards:</b> Flat cancel on <code>1 bar</code> / <code>60s</code> / <code>+15 pt</code> runaway (no market chasing).</li>
-        <li><b>Feed Safety:</b> Strict <code>&gt; 20s</code> stale-bar block; unadjusted CFD fallback raises <code>RuntimeError</code> → IBKR fallback.</li>
+        <li><b>Feed Safety:</b> <b>IBKR CME (90s cache) + TV Proxy (0s)</b> basis stitch with <code>overlap ≥ 3</code> &amp; 30m <code>endofday</code> backoff; strict <code>&gt; 20s</code> stale block; unadjusted CFD fallback refused.</li>
         <li><b>Holidays &amp; Roll:</b> Full US equity holidays flat; <code>13:00 ET</code> half-days cap entries <code>12:30 ET</code> (<code>12:28</code> for 3B-NA) &amp; flatten <code>12:55 ET</code>; auto-roll <code>6</code> days pre-expiry.</li>
-        <li><b>Tier-1.5 Watchdog &amp; Gate:</b> Independent clock EOD/FOMC flatten, fail-closed risk recovery, zero-qty budget guard, <code>GIT_COMMIT</code> journal stamping, and mandatory <code>validation_gate.py</code> (<code>CPCV/PBO, DSR, SPA, MCPT</code> · <b>40/40 pytest</b>).</li>
+        <li><b>Tier-1.5 Watchdog &amp; Gate:</b> Independent clock EOD/FOMC flatten, fail-closed risk recovery, zero-qty budget guard, <code>GIT_COMMIT</code> journal stamping, and mandatory <code>validation_gate.py</code> (<code>CPCV/PBO, DSR, SPA, MCPT</code> · <b>43/43 NQ + 13/13 ES pytest</b>).</li>
         <li><b>Circuit Breakers:</b> Max <code>4</code> v4.2 + <code>3</code> MR-B + <code>2</code> 3B-NA trades/d; <code>2</code> v4.2 consec losses halt; <code>$1,000</code> (E) / <code>$2,500</code> (D) shared daily loss caps.</li>
       </ul>
     </div>
@@ -548,7 +561,7 @@ footer { margin-top: 42px; padding-top: 16px; border-top: 1px solid var(--border
   <div class="grid2" style="margin-top:16px">
     <div class="card">
       <div class="chart-head">
-        <h3 data-t="c_na3_h3">3-Sleeve Combo E (v4.2 + MR-B + 3B-NA · HOLD 3B ★ Live f7baa27)</h3>
+        <h3 data-t="c_na3_h3">3-Sleeve Combo E (v4.2 + MR-B + 3B-NA · Full 3.0R ★ Live b311261)</h3>
         <div class="seg" id="na3Seg">
           <button type="button" class="on" data-m="split" data-t="btn_na3_split">5Y IS vs OOS &amp; 2Y</button>
           <button type="button" data-m="yrs" data-t="btn_na3_yrs">5Y Yearly: 2-Slv vs 3-Slv</button>
@@ -561,7 +574,8 @@ footer { margin-top: 42px; padding-top: 16px; border-top: 1px solid var(--border
           <tbody>
             <tr><td>2-Sleeve Baseline (<code>E0</code>)</td><td>1,639 · 51.0% · 1.285</td><td>+$30,450 · $4,287 · 1.59 · 4.48</td><td>+$5,813 / <span class="mut">+$82</span></td><td>+$24,637 / +$23,489</td></tr>
             <tr><td><code>3B-NA</code> Standalone (2 MNQ)</td><td>849 · 41.5% · 1.354</td><td class="pos">+$37,610 · $4,210 · 1.15 · 5.45</td><td class="pos">+$16,056 / +$6,412</td><td>+$21,555 / +$20,541</td></tr>
-            <tr><td><b>3-Sleeve <code>HOLD 3B</code> (★ Live)</b></td><td><b>2,194 · 47.5% · 1.245</b></td><td class="pos"><b>+$46,774 · $4,775 · 1.39 · 6.08</b></td><td class="pos"><b>+$17,657 / +$6,350</b></td><td class="pos"><b>+$29,117 / +$28,448</b></td></tr>
+            <tr><td>3-Sleeve <code>HOLD 3B</code> · Partial 2R/5R</td><td>2,194 · 47.5% · 1.245</td><td>+$46,774 · $4,775 · 1.39 · 6.08</td><td>+$17,657 / +$6,350</td><td>+$29,117 / +$28,448</td></tr>
+            <tr><td><b>3-Sleeve <code>HOLD 3B</code> · Full 3.0R (★ Live b311261)</b></td><td><b>2,276 · 47.4% · 1.290</b></td><td class="pos"><b>+$56,314 · $4,975 · 1.52 · —</b></td><td class="pos"><b>+$18,152 / +$5,294</b></td><td class="pos"><b>+$38,161 (6/6 yrs+)</b></td></tr>
             <tr><td>3-Sleeve <code>PREEMPT 3B</code></td><td>2,462 · 49.4% · 1.207</td><td>+$41,421 · $5,482 · 1.37 · 5.16</td><td>+$17,969 / +$6,375</td><td>+$23,453 / +$22,152</td></tr>
             <tr><td>3-Sleeve <code>HOLD 3B</code> + B1 <code>0.16%</code></td><td>1,978 · 47.8% · 1.308</td><td class="pos">+$53,224 · $4,757 · 1.62 · 8.06</td><td class="pos">+$21,059 / +$7,613</td><td class="pos">+$32,165 / +$31,659</td></tr>
           </tbody>
@@ -579,7 +593,8 @@ footer { margin-top: 42px; padding-top: 16px; border-top: 1px solid var(--border
           <tbody>
             <tr><td><b>E0 2-Sleeve Baseline</b></td><td>0.9996 (N=5)</td><td>0.0005</td><td>1.51 (97.8%)</td><td>+1.000</td><td>4.48 / $1,323</td></tr>
             <tr><td><b>3B-NA Standalone (2 MNQ)</b></td><td>0.9937 (N=5)</td><td>0.0025</td><td class="pos">1.16 (100.0%)</td><td class="pos">+0.190</td><td>5.45 / $1,343</td></tr>
-            <tr><td><b>Combo E 3-Sleeve <code>HOLD 3B</code> ★</b></td><td class="pos"><b>0.9984 (N=5)</b></td><td class="pos"><b>0.0005</b></td><td class="pos"><b>1.34 (97.8%)</b></td><td>+0.551</td><td class="pos"><b>6.08 / $1,496</b></td></tr>
+            <tr><td>Combo E 3-Sleeve <code>HOLD 3B</code> (2R/5R)</td><td>0.9984 (N=5)</td><td>0.0005</td><td>1.34 (97.8%)</td><td>+0.551</td><td>6.08 / $1,496</td></tr>
+            <tr><td><b>Combo E 3-Sleeve <code>HOLD 3B</code> · Full 3.0R ★</b></td><td class="pos"><b>0.995 (N=5)</b></td><td class="pos"><b>0.0010</b></td><td class="pos"><b>Sh 1.52 · PF 1.29</b></td><td>—</td><td class="pos"><b>6/6 Pos Yrs</b></td></tr>
             <tr><td>Combo E 3-Sleeve <code>HOLD 3B</code> + B1</td><td class="pos">0.9998 (N=5)</td><td>0.0005</td><td class="pos">1.60 (100.0%)</td><td>+0.494</td><td class="pos">8.06 / $1,286</td></tr>
             <tr><td>Combo D Baseline (1 NQ)</td><td>0.9976 (N=2)</td><td>0.0030</td><td>1.13 (84.4%)</td><td>+0.857</td><td>2.04 / $11,683</td></tr>
             <tr><td>Combo D + B1 <code>0.16%</code> (1 NQ)</td><td class="pos">1.0000 (N=2)</td><td>0.0005</td><td class="pos">1.54 (88.9%)</td><td>+0.700</td><td class="pos">6.22 / $4,714</td></tr>
@@ -589,7 +604,8 @@ footer { margin-top: 42px; padding-top: 16px; border-top: 1px solid var(--border
       <div class="note ok-box" style="margin-top:14px" data-th="note_na3">
         <b>Why <code>HOLD 3B</code> Won &amp; Fixed the 2022–2023 IS Weakness:</b><br>
         <ul class="tight">
-          <li><b>0-Overlap Sleeve Attribution (5Y):</b> <code>v4.2</code> 1,215 tr (<code>+$20,757</code> · PF 1.256), <code>MR-B</code> 200 tr (<code>+$5,411</code> · PF 1.516), <code>3B-NA</code> 779 tr (<code>+$20,606</code> · PF 1.207). Preempting an open <code>3B-NA</code> cut its 5Y PnL from <code>+$20,606 → +$12,482</code> and dropped 2Y Net <code>+$28,448 → +$22,152</code>.</li>
+          <li><b>Full 3.0R Slot-Freeing Attribution (5Y · Live <code>b311261</code>):</b> <code>v4.2</code> 1,255 tr (<code>+$19,108</code>), <code>MR-B</code> 211 tr (<code>+$6,698</code>), <b><code>3B-NA</code> 810 tr (<code>+$30,508</code>)</b> — +31 breakouts / <b><code>+$9,902</code></b> vs Partial 2R/5R (779 tr, <code>+$20,606</code>) because Full 3.0R closes positions faster!</li>
+          <li><b>Legacy 2R/5R 0-Overlap Attribution (5Y):</b> <code>v4.2</code> 1,215 tr (<code>+$20,757</code> · PF 1.256), <code>MR-B</code> 200 tr (<code>+$5,411</code> · PF 1.516), <code>3B-NA</code> 779 tr (<code>+$20,606</code> · PF 1.207). Preempting open <code>3B-NA</code> dropped 2Y Net <code>+$28,448 → +$22,152</code>.</li>
           <li><b>Gate Diagnostics:</b> Group E Hansen SPA <code>t=3.904, p=0.003</code> (PBO <code>0.3111</code> across the 5 correlated Combo E variants, median logit <code>+0.847</code>); Group D PBO <code>0.1556</code> (SPA <code>p=0.001</code>).</li>
         </ul>
       </div>
@@ -602,13 +618,13 @@ footer { margin-top: 42px; padding-top: 16px; border-top: 1px solid var(--border
 </section>
 
 <section id="live">
-  <h2 data-th="sec6_h2">6. Complete IBKR Paper-Trading Audit (<code>Nov 9 – Dec 11, 2026</code> · 139 Records)</h2>
-  <p class="sec-sub" data-th="sec6_sub">Two distinct Paper execution phases: toxic Pre-P1 latency/PM bleed (Nov 9–20) vs hardened Post-<code>9e0f7c7</code> microstructure (Nov 23–Dec 11).</p>
+  <h2 data-th="sec6_h2">6. Complete IBKR Paper-Trading Audit (<code>Nov 9 – Dec 18, 2026</code> · 157 Records · NQ+ES)</h2>
+  <p class="sec-sub" data-th="sec6_sub">Three phases: toxic Pre-P1 latency/PM bleed (Nov 9–20), hardened Post-<code>9e0f7c7</code> NQ microstructure (Nov 23–Dec 11), and <code>3B-NA</code> + live <code>ES Tandem</code> W6 (Dec 14–18). For full 157-trade interactive drill-down see <a href="/paper.html" style="color:var(--cyan)">/paper.html</a>.</p>
 
   <div class="grid2">
     <div class="card">
       <div class="chart-head">
-        <h3 data-t="c_leq_h3">Paper Daily Cumulative Equity Curve (Nov 9 – Dec 11)</h3>
+        <h3 data-t="c_leq_h3">Paper Daily Cumulative Equity Curve (Nov 9 – Dec 18)</h3>
         <div class="seg" id="liveEqSeg">
           <button type="button" class="on" data-c="E">Combo E (2 MNQ)</button>
           <button type="button" data-c="D">Combo D (1 NQ)</button>
@@ -620,7 +636,7 @@ footer { margin-top: 42px; padding-top: 16px; border-top: 1px solid var(--border
       <div class="chart-head">
         <h3 data-t="c_lwk_h3">Weekly Paper Net PnL &amp; Retrospective B1 Replay</h3>
         <div class="seg" id="liveWkSeg">
-          <button type="button" class="on" data-m="wk" data-t="btn_wk">Weekly (W1–W5)</button>
+          <button type="button" class="on" data-m="wk" data-t="btn_wk">Weekly (W1–W6)</button>
           <button type="button" data-m="b1" data-t="btn_b1r">Retrospective B1 Replay</button>
         </div>
       </div>
@@ -637,11 +653,12 @@ footer { margin-top: 42px; padding-top: 16px; border-top: 1px solid var(--border
           <tr><td>Pre-P1 (Nov 9–20)</td><td>Combo E</td><td>27 (7/20)</td><td>25.9% / 0.59</td><td class="neg">-$968.02</td><td>$1,293.70</td></tr>
           <tr><td>Pre-P1 (Nov 9–20)</td><td>Combo D</td><td>31 (11/20)</td><td>35.5% / 0.73</td><td class="neg">-$3,684.50</td><td>$6,073.00</td></tr>
           <tr><td>Post-9e0f7c7 (Nov 23–Dec 4)</td><td>Combo E / D</td><td>25 / 27</td><td>1.20 / 1.35 PF</td><td class="pos">+$443.50 / +$3,773.50</td><td>$633 / $2,563</td></tr>
-          <tr><td>FOMC Week (Dec 7–11)</td><td>Combo E / D</td><td>13 / 16</td><td>0.47 / 0.77 PF</td><td class="neg">-$587.50 / -$1,452.00</td><td>$920 / $4,231</td></tr>
-          <tr><td><b>Post-9e0f7c7 Strict (&gt;=Nov 24)</b></td><td><b>Combo E / D</b></td><td><b>36 / 41</b></td><td><b>1.06 / 1.25 PF</b></td><td class="pos"><b>+$183.38 / +$3,940.50</b></td><td>$1,553 / $6,175</td></tr>
-          <tr><td>Post-9e0f7c7 (&gt;=Nov 23)</td><td>Combo E / D</td><td>38 / 43</td><td>0.96 / 1.14 PF</td><td><span class="neg">-$144.00</span> / <span class="pos">+$2,321.50</span></td><td>$1,553 / $6,175</td></tr>
-          <tr><td><b>w/ Candidate B1 (&gt;=Nov 23)</b></td><td><b>Combo E / D</b></td><td><b>32 / 37</b></td><td><b>1.18 / 1.47 PF</b></td><td class="pos"><b>+$461.64 / +$6,183.50</b></td><td><b>$982 / $3,252</b></td></tr>
-          <tr><td>Lifetime Total (Nov 9–Dec 11)</td><td>Combo E / D</td><td>65 / 74</td><td>0.81 / 0.96 PF</td><td class="neg">-$1,112.02 / -$1,363.00</td><td>$1,820 / $7,692</td></tr>
+          <tr><td>FOMC Week W5 (Dec 7–11)</td><td>Combo E / D</td><td>13 / 16</td><td>0.47 / 0.77 PF</td><td class="neg">-$587.50 / -$1,451.68</td><td>$920 / $4,231</td></tr>
+          <tr><td><b>W6 3B-NA + ES (Dec 14–18)</b></td><td><b>E / D / ES</b></td><td><b>7 / 7 / 4</b></td><td><b>1.57 / 1.94 / ∞ PF</b></td><td class="pos"><b>+$593.92 / +$2,083.64 / +$1,984.14</b></td><td>$1,038 / $1,629 / $0</td></tr>
+          <tr><td><b>Post-9e0f7c7 Strict (&gt;=Nov 24)</b></td><td><b>E / D / ES</b></td><td><b>43 / 48 / 4</b></td><td><b>1.19 / 1.34 / ∞ PF</b></td><td class="pos"><b>+$777.30 / +$6,024.96 / +$1,984.14</b></td><td>$2,258 / $6,174 / $0</td></tr>
+          <tr><td>Post-9e0f7c7 (&gt;=Nov 23)</td><td>E / D / ES</td><td>45 / 50 / 4</td><td>1.10 / 1.23 / ∞ PF</td><td class="pos">+$449.92 / +$4,406.00 / +$1,984.14</td><td>$2,258 / $6,174 / $0</td></tr>
+          <tr><td>Retro B1 Replay (Nov 23–Dec 11)</td><td>Combo E / D</td><td>32 / 37</td><td>1.18 / 1.47 PF</td><td class="pos">+$461.64 / +$6,183.50</td><td>$982 / $3,252</td></tr>
+          <tr><td><b>Lifetime Total (Nov 9–Dec 18)</b></td><td><b>All 4 (157 tr)</b></td><td><b>72 / 81 / 4</b></td><td><b>0.92 / 1.02 / ∞ PF</b></td><td class="pos"><b>+$2,188.16</b> (E -$518 / D +$722 / ES +$1,984)</td><td>$2,475 / $7,691 / $0</td></tr>
         </tbody>
       </table>
     </div>
@@ -662,7 +679,7 @@ footer { margin-top: 42px; padding-top: 16px; border-top: 1px solid var(--border
   </div>
 
   <details style="margin-top:16px">
-    <summary data-t="ledger_sum">Day-by-Day Live Trading Ledger (Nov 9 – Dec 11, 2026 · 24 Active Days)</summary>
+    <summary data-t="ledger_sum">Day-by-Day Paper Trading Ledger (Nov 9 – Dec 18, 2026 · 29 Active Days)</summary>
     <div class="tablewrap" style="margin-top:10px">
       <table>
         <thead data-th="ledger_thead"><tr><th>Date</th><th>Build Era</th><th>E Trades</th><th>E Daily PnL</th><th>E Cum PnL</th><th>D Trades</th><th>D Daily PnL</th><th>D Cum PnL</th></tr></thead>
@@ -689,15 +706,20 @@ footer { margin-top: 42px; padding-top: 16px; border-top: 1px solid var(--border
 <tr><td><code>2026-12-08</code></td><td><span class="tag cy">9e0f7c7 + Tier-1</span></td><td>3 (1W)</td><td><span class="neg">-$235.82</span></td><td><span class="neg">-$926.22</span></td><td>3 (1W)</td><td><span class="neg">-$1,098.50</span></td><td><span class="neg">-$2,158.00</span></td></tr>
 <tr><td><code>2026-12-09</code></td><td><span class="tag cy">9e0f7c7 + Tier-1</span></td><td>2 (0W)</td><td><span class="neg">-$323.88</span></td><td><span class="neg">-$1,250.10</span></td><td>2 (0W)</td><td><span class="neg">-$979.00</span></td><td><span class="neg">-$3,137.00</span></td></tr>
 <tr><td><code>2026-12-10</code></td><td><span class="tag cy">9e0f7c7 + Tier-1</span></td><td>4 (3W)</td><td><span class="pos">+$165.46</span></td><td><span class="neg">-$1,084.64</span></td><td>4 (3W)</td><td><span class="pos">+$1,462.00</span></td><td><span class="neg">-$1,675.00</span></td></tr>
-<tr><td><code>2026-12-11</code></td><td><span class="tag cy">9e0f7c7 + Tier-1</span></td><td>2 (1W)</td><td><span class="neg">-$27.38</span></td><td><span class="neg">-$1,112.02</span></td><td>4 (1W)</td><td><span class="pos">+$312.00</span></td><td><span class="neg">-$1,363.00</span></td></tr></tbody>
+<tr><td><code>2026-12-11</code></td><td><span class="tag cy">9e0f7c7 + Tier-1</span></td><td>2 (1W)</td><td><span class="neg">-$27.38</span></td><td><span class="neg">-$1,112.02</span></td><td>4 (1W)</td><td><span class="pos">+$312.08</span></td><td><span class="neg">-$1,361.52</span></td></tr>
+<tr><td><code>2026-12-14</code></td><td><span class="tag ok">3B-NA Live</span></td><td>3 (0W)</td><td><span class="neg">-$836.32</span></td><td><span class="neg">-$1,948.34</span></td><td>1 (1W)</td><td><span class="pos">+$25.52</span></td><td><span class="neg">-$1,336.00</span></td></tr>
+<tr><td><code>2026-12-15</code></td><td><span class="tag ok">3B-NA + HTTPS</span></td><td>2 (0W)</td><td><span class="neg">-$201.38</span></td><td><span class="neg">-$2,149.72</span></td><td>3 (1W)</td><td><span class="neg">-$1,608.44</span></td><td><span class="neg">-$2,944.44</span></td></tr>
+<tr><td><code>2026-12-16</code></td><td><span class="tag ok">3B-NA + Watchdog</span></td><td>1 (1W)</td><td><span class="pos">+$299.56</span></td><td><span class="neg">-$1,850.16</span></td><td>1 (1W)</td><td><span class="pos">+$1,855.52</span></td><td><span class="neg">-$1,088.92</span></td></tr>
+<tr><td><code>2026-12-17</code></td><td><span class="tag ok">3B-NA + ES Live</span></td><td>1 (1W)</td><td><span class="pos">+$1,332.06</span></td><td><span class="neg">-$518.10</span></td><td>2 (1W)</td><td><span class="pos">+$1,811.04</span></td><td><span class="pos">+$722.12</span></td></tr>
+<tr><td><code>2026-12-18</code></td><td><span class="tag cy">IBKR+TV Hybrid</span></td><td>0 (0W)</td><td><span class="mut">$0.00</span></td><td><span class="neg">-$518.10</span></td><td>0 (0W)</td><td><span class="mut">$0.00</span></td><td><span class="pos">+$722.12</span></td></tr></tbody>
       </table>
     </div>
   </details>
 </section>
 
 <section id="roadmap">
-  <h2 data-t="sec7_h2">7. Remaining Risks &amp; Dec 18–19 Decision Gate</h2>
-  <p class="sec-sub" data-th="sec7_sub"><code>3B-NA</code> (HOLD 3B) and <code>validation_gate.py</code> are now live on Combo E (<code>MNQH7 · f7baa27</code>); <code>v4.2</code>/<code>MR-B</code> and Combo D remain frozen for Friday's Dec 18–19 gate:</p>
+  <h2 data-t="sec7_h2">7. Frozen Incubation &amp; Jan 30, 2027 Decision Gate</h2>
+  <p class="sec-sub" data-th="sec7_sub">All 4 Paper bots (<code>MNQH7</code> 3-Slv Full <code>3.0R</code> · <code>NQH7</code> · <code>MESH7</code>/<code>ESH7</code>) and the IBKR+TV hybrid feed (<code>b311261</code>) are <b>frozen for 6 weeks</b> until the <b>Jan 30, 2027</b> live-capital decision gate:</p>
   <div class="grid3">
     <div class="card" style="border-color:rgba(34,197,94,.45)" data-th="opt_a_card">
       <h3 style="margin-top:0;color:var(--green)">Option A · Deploy Candidate B1 ★</h3>
@@ -727,7 +749,7 @@ footer { margin-top: 42px; padding-top: 16px; border-top: 1px solid var(--border
 </section>
 
 <footer data-th="footer_html">
-  Generated 2026-12-13 from <code>algo_complete_analysis_20261212.md</code>, <code>v42_report_data.json</code> (139 Paper records through Dec 11), <code>eval_timeframes_5y.json</code>, <code>b1_plateau_and_1m_replay.json</code>, and <code>combo_e_3sleeve_analysis.json</code> · Live Commit <code>f7baa27</code> (<code>40/40 pytest</code> · 3-Sleeve Combo E + <code>validation_gate.py</code>).
+  Updated 2026-12-19 from <code>algo_complete_analysis_20261212.md</code>, 157 verified IBKR Paper records (<code>Nov 09 – Dec 18</code> · see <a href="/paper.html" style="color:var(--cyan)">/paper.html</a>), <code>eval_timeframes_5y.json</code>, <code>b1_plateau_and_1m_replay.json</code>, and 5Y Full <code>3.0R</code> vs Partial <code>2R/5R</code> audit · Live Commit <code>b311261</code> (<code>43/43 NQ + 13/13 ES pytest</code> · <code>--no-partial-tp</code> + IBKR/TV Hybrid Feed).
 </footer>
 </main>
 
@@ -753,7 +775,7 @@ footer { margin-top: 42px; padding-top: 16px; border-top: 1px solid var(--border
 //# sourceMappingURL=chart.umd.js.map
 </script>
 <script>
-const P = {"live_days":[{"date":"2026-11-09","e_n":3,"e_w":1,"e_pnl":-101.66,"e_cum":-101.66,"d_n":3,"d_w":1,"d_pnl":-1453.5,"d_cum":-1453.5},{"date":"2026-11-11","e_n":3,"e_w":2,"e_pnl":427.34,"e_cum":325.68,"d_n":4,"d_w":2,"d_pnl":3842.0,"d_cum":2388.5},{"date":"2026-11-12","e_n":2,"e_w":0,"e_pnl":-163.94,"e_cum":161.74,"d_n":3,"d_w":0,"d_pnl":-2018.5,"d_cum":370.0},{"date":"2026-11-13","e_n":4,"e_w":1,"e_pnl":-128.38,"e_cum":33.36,"d_n":6,"d_w":3,"d_pnl":-1782.0,"d_cum":-1412.0},{"date":"2026-11-16","e_n":3,"e_w":0,"e_pnl":-441.82,"e_cum":-408.46,"d_n":3,"d_w":0,"d_pnl":-2158.5,"d_cum":-3570.5},{"date":"2026-11-17","e_n":3,"e_w":1,"e_pnl":234.68,"e_cum":-173.78,"d_n":1,"d_w":1,"d_pnl":2385.5,"d_cum":-1185.0},{"date":"2026-11-18","e_n":5,"e_w":2,"e_pnl":-126.98,"e_cum":-300.76,"d_n":7,"d_w":4,"d_pnl":43.5,"d_cum":-1141.5},{"date":"2026-11-19","e_n":2,"e_w":0,"e_pnl":-323.38,"e_cum":-624.14,"d_n":2,"d_w":0,"d_pnl":-849.0,"d_cum":-1990.5},{"date":"2026-11-20","e_n":2,"e_w":0,"e_pnl":-343.88,"e_cum":-968.02,"d_n":2,"d_w":0,"d_pnl":-1694.0,"d_cum":-3684.5},{"date":"2026-11-23","e_n":2,"e_w":0,"e_pnl":-327.38,"e_cum":-1295.4,"d_n":2,"d_w":0,"d_pnl":-1619.0,"d_cum":-5303.5},{"date":"2026-11-24","e_n":3,"e_w":2,"e_pnl":5.18,"e_cum":-1290.22,"d_n":3,"d_w":2,"d_pnl":1636.5,"d_cum":-3667.0},{"date":"2026-11-25","e_n":4,"e_w":2,"e_pnl":456.74,"e_cum":-833.48,"d_n":4,"d_w":2,"d_pnl":1052.0,"d_cum":-2615.0},{"date":"2026-11-26","e_n":2,"e_w":1,"e_pnl":-126.88,"e_cum":-960.36,"d_n":2,"d_w":1,"d_pnl":-604.0,"d_cum":-3219.0},{"date":"2026-11-27","e_n":2,"e_w":1,"e_pnl":508.62,"e_cum":-451.74,"d_n":4,"d_w":2,"d_pnl":567.0,"d_cum":-2652.0},{"date":"2026-11-30","e_n":3,"e_w":3,"e_pnl":325.18,"e_cum":-126.56,"d_n":3,"d_w":3,"d_pnl":2476.5,"d_cum":-175.5},{"date":"2026-12-01","e_n":2,"e_w":0,"e_pnl":-278.88,"e_cum":-405.44,"d_n":2,"d_w":0,"d_pnl":-1189.0,"d_cum":-1364.5},{"date":"2026-12-02","e_n":2,"e_w":1,"e_pnl":-43.88,"e_cum":-449.32,"d_n":2,"d_w":1,"d_pnl":931.0,"d_cum":-433.5},{"date":"2026-12-03","e_n":3,"e_w":1,"e_pnl":320.68,"e_cum":-128.64,"d_n":3,"d_w":3,"d_pnl":2491.5,"d_cum":2058.0},{"date":"2026-12-04","e_n":2,"e_w":0,"e_pnl":-395.88,"e_cum":-524.52,"d_n":2,"d_w":0,"d_pnl":-1969.0,"d_cum":89.0},{"date":"2026-12-07","e_n":2,"e_w":0,"e_pnl":-165.88,"e_cum":-690.4,"d_n":3,"d_w":1,"d_pnl":-1148.5,"d_cum":-1059.5},{"date":"2026-12-08","e_n":3,"e_w":1,"e_pnl":-235.82,"e_cum":-926.22,"d_n":3,"d_w":1,"d_pnl":-1098.5,"d_cum":-2158.0},{"date":"2026-12-09","e_n":2,"e_w":0,"e_pnl":-323.88,"e_cum":-1250.1,"d_n":2,"d_w":0,"d_pnl":-979.0,"d_cum":-3137.0},{"date":"2026-12-10","e_n":4,"e_w":3,"e_pnl":165.46,"e_cum":-1084.64,"d_n":4,"d_w":3,"d_pnl":1462.0,"d_cum":-1675.0},{"date":"2026-12-11","e_n":2,"e_w":1,"e_pnl":-27.38,"e_cum":-1112.02,"d_n":4,"d_w":1,"d_pnl":312.0,"d_cum":-1363.0}],"live_weeks":[{"label":"W1 (Nov 9-13)","e_pnl":33.36,"d_pnl":-1412.0},{"label":"W2 (Nov 16-20)","e_pnl":-1001.38,"d_pnl":-2272.5},{"label":"W3 (Nov 23-27)","e_pnl":516.28,"d_pnl":1032.5},{"label":"W4 (Nov 30-Dec 4)","e_pnl":-72.78,"d_pnl":2741.0},{"label":"W5 (Dec 7-11)","e_pnl":-587.5,"d_pnl":-1452.0}],"y5_yearly":{"years":["2021","2022","2023","2024","2025","2026"],"E":[1966.2,81.82,571.64,4693.26,11804.08,11332.78],"E3":[2889.74,6350.04,1109.58,8593.56,11324.78,16506.18],"D":[10132.2,-6308.0,-8740.6,8905.2,54101.8,64354.2]},"na3":{"split_labels":["3Y IS (<Nov 24)","2Y OOS (>=Nov 24)","2Y CME (2m)"],"split_E0":[5812.6,24637.18,23488.84],"split_E3":[17656.68,29117.2,28448.36],"split_PRE":[17968.74,23452.5,22152.12],"split_B1":[21058.58,32165.48,31658.6]},"tf":{"labels":["1m (2Y)","2m (2Y \u2605)","3m (2Y)","5m (2Y)","2m (5Y \u2605)","4m (5Y)","6m (5Y)","10m (5Y)"],"sh_E":[-0.09,1.98,0.97,0.39,1.59,1.26,0.44,0.35],"sh_D":[-0.05,1.98,1.04,0.01,1.31,1.14,0.05,0.35],"net_E":[-1014.44,22590.02,9295.14,2933.18,30446.66,18127.14,5059.94,2892.84],"net_D":[-3080.8,114202.4,53714.0,323.6,121931.4,81253.6,2626.0,14127.4]},"b1":{"labels":["Post-9e0f7c7 Paper","Retrospective B1 Replay"],"E_net":[-144.0,461.64],"D_net":[2321.5,6183.5],"E_pf":[0.96,1.18],"D_pf":[1.14,1.47]},"b1_plateau":{"labels":["Baseline","0.16%","0.18%","0.20%","0.22%","0.24%"],"D":{"net":[122444.8,150718.8,130626.6,142389.2,133842.6,128646.2],"sh":[1.31,1.73,1.53,1.6,1.48,1.39]},"E":{"net":[30449.78,33901.58,28225.9,30242.78,29889.22,30106.5],"sh":[1.59,1.95,1.67,1.71,1.64,1.61]}}};
+const P = {"live_days":[{"date":"2026-11-09","e_n":3,"e_w":1,"e_pnl":-101.66,"e_cum":-101.66,"d_n":3,"d_w":1,"d_pnl":-1453.5,"d_cum":-1453.5},{"date":"2026-11-11","e_n":3,"e_w":2,"e_pnl":427.34,"e_cum":325.68,"d_n":4,"d_w":2,"d_pnl":3842.0,"d_cum":2388.5},{"date":"2026-11-12","e_n":2,"e_w":0,"e_pnl":-163.94,"e_cum":161.74,"d_n":3,"d_w":0,"d_pnl":-2018.5,"d_cum":370.0},{"date":"2026-11-13","e_n":4,"e_w":1,"e_pnl":-128.38,"e_cum":33.36,"d_n":6,"d_w":3,"d_pnl":-1782.0,"d_cum":-1412.0},{"date":"2026-11-16","e_n":3,"e_w":0,"e_pnl":-441.82,"e_cum":-408.46,"d_n":3,"d_w":0,"d_pnl":-2158.5,"d_cum":-3570.5},{"date":"2026-11-17","e_n":3,"e_w":1,"e_pnl":234.68,"e_cum":-173.78,"d_n":1,"d_w":1,"d_pnl":2385.5,"d_cum":-1185.0},{"date":"2026-11-18","e_n":5,"e_w":2,"e_pnl":-126.98,"e_cum":-300.76,"d_n":7,"d_w":4,"d_pnl":43.5,"d_cum":-1141.5},{"date":"2026-11-19","e_n":2,"e_w":0,"e_pnl":-323.38,"e_cum":-624.14,"d_n":2,"d_w":0,"d_pnl":-849.0,"d_cum":-1990.5},{"date":"2026-11-20","e_n":2,"e_w":0,"e_pnl":-343.88,"e_cum":-968.02,"d_n":2,"d_w":0,"d_pnl":-1694.0,"d_cum":-3684.5},{"date":"2026-11-23","e_n":2,"e_w":0,"e_pnl":-327.38,"e_cum":-1295.4,"d_n":2,"d_w":0,"d_pnl":-1619.0,"d_cum":-5303.5},{"date":"2026-11-24","e_n":3,"e_w":2,"e_pnl":5.18,"e_cum":-1290.22,"d_n":3,"d_w":2,"d_pnl":1636.5,"d_cum":-3667.0},{"date":"2026-11-25","e_n":4,"e_w":2,"e_pnl":456.74,"e_cum":-833.48,"d_n":4,"d_w":2,"d_pnl":1052.0,"d_cum":-2615.0},{"date":"2026-11-26","e_n":2,"e_w":1,"e_pnl":-126.88,"e_cum":-960.36,"d_n":2,"d_w":1,"d_pnl":-604.0,"d_cum":-3219.0},{"date":"2026-11-27","e_n":2,"e_w":1,"e_pnl":508.62,"e_cum":-451.74,"d_n":4,"d_w":2,"d_pnl":567.0,"d_cum":-2652.0},{"date":"2026-11-30","e_n":3,"e_w":3,"e_pnl":325.18,"e_cum":-126.56,"d_n":3,"d_w":3,"d_pnl":2476.5,"d_cum":-175.5},{"date":"2026-12-01","e_n":2,"e_w":0,"e_pnl":-278.88,"e_cum":-405.44,"d_n":2,"d_w":0,"d_pnl":-1189.0,"d_cum":-1364.5},{"date":"2026-12-02","e_n":2,"e_w":1,"e_pnl":-43.88,"e_cum":-449.32,"d_n":2,"d_w":1,"d_pnl":931.0,"d_cum":-433.5},{"date":"2026-12-03","e_n":3,"e_w":1,"e_pnl":320.68,"e_cum":-128.64,"d_n":3,"d_w":3,"d_pnl":2491.5,"d_cum":2058.0},{"date":"2026-12-04","e_n":2,"e_w":0,"e_pnl":-395.88,"e_cum":-524.52,"d_n":2,"d_w":0,"d_pnl":-1969.0,"d_cum":89.0},{"date":"2026-12-07","e_n":2,"e_w":0,"e_pnl":-165.88,"e_cum":-690.4,"d_n":3,"d_w":1,"d_pnl":-1148.5,"d_cum":-1059.5},{"date":"2026-12-08","e_n":3,"e_w":1,"e_pnl":-235.82,"e_cum":-926.22,"d_n":3,"d_w":1,"d_pnl":-1098.5,"d_cum":-2158.0},{"date":"2026-12-09","e_n":2,"e_w":0,"e_pnl":-323.88,"e_cum":-1250.1,"d_n":2,"d_w":0,"d_pnl":-979.0,"d_cum":-3137.0},{"date":"2026-12-10","e_n":4,"e_w":3,"e_pnl":165.46,"e_cum":-1084.64,"d_n":4,"d_w":3,"d_pnl":1462.0,"d_cum":-1675.0},{"date":"2026-12-11","e_n":2,"e_w":1,"e_pnl":-27.38,"e_cum":-1112.02,"d_n":4,"d_w":1,"d_pnl":312.08,"d_cum":-1361.52},{"date":"2026-12-14","e_n":3,"e_w":0,"e_pnl":-836.32,"e_cum":-1948.34,"d_n":1,"d_w":1,"d_pnl":25.52,"d_cum":-1336.0},{"date":"2026-12-15","e_n":2,"e_w":0,"e_pnl":-201.38,"e_cum":-2149.72,"d_n":3,"d_w":1,"d_pnl":-1608.44,"d_cum":-2944.44},{"date":"2026-12-16","e_n":1,"e_w":1,"e_pnl":299.56,"e_cum":-1850.16,"d_n":1,"d_w":1,"d_pnl":1855.52,"d_cum":-1088.92},{"date":"2026-12-17","e_n":1,"e_w":1,"e_pnl":1332.06,"e_cum":-518.1,"d_n":2,"d_w":1,"d_pnl":1811.04,"d_cum":722.12},{"date":"2026-12-18","e_n":0,"e_w":0,"e_pnl":0.0,"e_cum":-518.1,"d_n":0,"d_w":0,"d_pnl":0.0,"d_cum":722.12}],"live_weeks":[{"label":"W1 (Nov 9-13)","e_pnl":33.36,"d_pnl":-1411.68},{"label":"W2 (Nov 16-20)","e_pnl":-1001.38,"d_pnl":-2272.2},{"label":"W3 (Nov 23-27)","e_pnl":516.28,"d_pnl":1032.8},{"label":"W4 (Nov 30-Dec 4)","e_pnl":-72.78,"d_pnl":2741.24},{"label":"W5 (Dec 7-11)","e_pnl":-587.5,"d_pnl":-1451.68},{"label":"W6 (Dec 14-18)","e_pnl":593.92,"d_pnl":2083.64}],"y5_yearly":{"years":["2021","2022","2023","2024","2025","2026"],"E":[1966.2,81.82,571.64,4693.26,11804.08,11332.78],"E3":[3161,5294,1287,8410,16897,21264],"D":[10132.2,-6308.0,-8740.6,8905.2,54101.8,64354.2]},"na3":{"split_labels":["3Y IS (<Nov 24)","2Y OOS (>=Nov 24)","2Y CME (2m)"],"split_E0":[5812.6,24637.18,23488.84],"split_E3":[17656.68,29117.2,28448.36],"split_PRE":[17968.74,23452.5,22152.12],"split_B1":[21058.58,32165.48,31658.6]},"tf":{"labels":["1m (2Y)","2m (2Y \u2605)","3m (2Y)","5m (2Y)","2m (5Y \u2605)","4m (5Y)","6m (5Y)","10m (5Y)"],"sh_E":[-0.09,1.98,0.97,0.39,1.59,1.26,0.44,0.35],"sh_D":[-0.05,1.98,1.04,0.01,1.31,1.14,0.05,0.35],"net_E":[-1014.44,22590.02,9295.14,2933.18,30446.66,18127.14,5059.94,2892.84],"net_D":[-3080.8,114202.4,53714.0,323.6,121931.4,81253.6,2626.0,14127.4]},"b1":{"labels":["Post-9e0f7c7 Paper","Retrospective B1 Replay"],"E_net":[-144.0,461.64],"D_net":[2321.5,6183.5],"E_pf":[0.96,1.18],"D_pf":[1.14,1.47]},"b1_plateau":{"labels":["Baseline","0.16%","0.18%","0.20%","0.22%","0.24%"],"D":{"net":[122444.8,150718.8,130626.6,142389.2,133842.6,128646.2],"sh":[1.31,1.73,1.53,1.6,1.48,1.39]},"E":{"net":[30449.78,33901.58,28225.9,30242.78,29889.22,30106.5],"sh":[1.59,1.95,1.67,1.71,1.64,1.61]}}};
 Chart.defaults.color = '#94a3b8';
 Chart.defaults.borderColor = 'rgba(35,49,79,0.7)';
 Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
@@ -766,37 +788,37 @@ document.querySelectorAll('[data-t]').forEach(el => { EN_T[el.dataset.t] = el.te
 document.querySelectorAll('[data-th]').forEach(el => { EN_TH[el.dataset.th] = el.innerHTML; });
 
 const CZ_T = {
-  page_title: 'NQ/MNQ Quant Bot — Kompletní algoritmická analýza (28. 10. – 13. 12. 2026)',
+  page_title: 'NQ/MNQ Quant Bot — Kompletní algoritmická analýza (28. 10. – 19. 12. 2026)',
   brand: 'NQ / MNQ Quant Bot · Kompletní algoritmická analýza',
   nav_summary: 'Přehled',
   nav_arch: 'Architektura',
   nav_evo: 'Vývoj',
   nav_rules: 'Strategie & Pravidla',
   nav_quant: '5R / 2R / 7-TF Kvant',
-  nav_live: 'Živý audit (139 obch.)',
-  nav_road: 'Rizika & Brána 19. 12.',
+  nav_live: 'Paper audit (157 obch.)',
+  nav_road: 'Rizika & Brána 30. 1.',
   hero_h1: 'NQ / MNQ Quant Bot — Kompletní end-to-end analýza',
-  badge_1: 'IBKR Paper (DUA502317): MNQH7 (3-větve) & NQH7',
-  badge_2: 'Commit f7baa27 · 40/40 pytest testů prochází',
-  badge_3: '3B-NA živě (24d zahřátí · HAR-RV 1.37 %) + HOLD 3B',
-  badge_4: 'v4.2/MR-B & Combo D zmraženy pro bránu B1 18.–19. 12.',
+  badge_1: 'MNQH7 (3-Slv Full 3R) · NQH7 · ES Tandem',
+  badge_2: 'Commit b311261 · 43/43 NQ + 13/13 ES pytest testů',
+  badge_3: 'IBKR CME (90s) + TV Proxy (0s) Hybrid Feed živě',
+  badge_4: 'Všichni 4 boti zmraženi pro bránu 30. 1. 2027',
   kpi1_lbl: 'Backtest 2R CME · Combo E (3-větve)',
   kpi1_sub: '1 118 obch. · PF 1.27 · 2-Slv +$23.5k (1m +$21.5k)',
   kpi2_lbl: 'Backtest 2R CME · Combo D (1 NQ)',
   kpi2_sub: '952 obch. · PF 1.37 · 1m replay +$88 405 (PF 1.27)',
-  kpi3_lbl: 'Backtest 5R Hybrid · E (3-větve) / D',
-  kpi3_sub: 'E 6/6 zisk. let (IS +$17.7k) · Sh 1.39 / 1.31',
-  kpi4_lbl: 'Institucionální brána (validation_gate.py)',
-  kpi4_sub: 'MCPT p=0.0005 · SPA p=0.003 · 97.8 % CPCV kladných',
-  kpi5_lbl: 'IBKR Paper Strict (24. 11. – 11. 12.)',
-  kpi5_sub: 'E +$183.38 (PF 1.06) · D +$3 940.50 (PF 1.25)',
-  kpi6_lbl: 'Retrospektivní B1 replay (23. 11. – 11. 12.)',
-  kpi6_val: '+$4,467.64 hypoteticky',
-  kpi6_sub: 'Ušetřené ztráty: E PF 0.96→1.18 · D PF 1.14→1.47',
+  kpi3_lbl: 'Backtest 5R Hybrid · E (3-Slv 3R) / D',
+  kpi3_sub: '6/6 zisk. let · PF 1.29 · Sh 1.52 / 1.31',
+  kpi4_lbl: 'Institucionální brána (Combo E Full 3R)',
+  kpi4_sub: 'MCPT p=0.0010 · 3B-NA +$30.5k · +20.4 % vs 2R/5R',
+  kpi5_lbl: 'IBKR Paper Strict (24. 11. – 18. 12.)',
+  kpi5_sub: '95 obch. · E +$777 · D +$6 025 · ES +$1 984',
+  kpi6_lbl: 'Celý Paper od startu (9. 11. – 18. 12.)',
+  kpi6_val: '+$2,188.16',
+  kpi6_sub: '157 obch. · T6 +$4 661.70 · ES 4/4 (100 % WR)',
   sec2_h2: '2. Architektura systému & živá exekuční pipeline',
-  svg_1a: '1. TradingView Hybrid WS',
-  svg_1b: 'CME H7 + US100 30-bar báze',
-  svg_1c: 'Prázdná CME → Fail Closed',
+  svg_1a: '1. IBKR CME + TV Hybrid (0s)',
+  svg_1b: '90s IBKR Cache + US100 30b báze',
+  svg_1c: 'Překryv <3 / Prázdno → Fail Closed',
   svg_fb_a: 'IBKR historická záloha',
   svg_fb_b: '3 D 2m ETH+RTH (H7 Auto-Roll)',
   svg_2a: '2. Engine indikátorů & zpoždění',
@@ -832,51 +854,51 @@ const CZ_T = {
   c_b1_h3: 'Plošina prahu Candidate B1 (5R · blok SHORT ATR%)',
   c_1m_h3: '2R CME 1m intrabar exekuční replay (747 493 1m svíček)',
   tag_0amb: '0 nejednoznačných 1m svíček',
-  c_na3_h3: '3-větvový Combo E (v4.2 + MR-B + 3B-NA · HOLD 3B ★ Živě f7baa27)',
+  c_na3_h3: '3-větvový Combo E (v4.2 + MR-B + 3B-NA · Full 3.0R ★ Živě b311261)',
   btn_na3_split: '5R IS vs OOS & 2R',
   btn_na3_yrs: '5R ročně: 2-větve vs 3-větve',
   tag_gate_ok: 'DSR + SPA + MCPT prošlo',
-  c_leq_h3: 'Denní kumulativní equity křivka Paper (9. 11. – 11. 12.)',
+  c_leq_h3: 'Denní kumulativní equity křivka Paper (9. 11. – 18. 12.)',
   c_lwk_h3: 'Týdenní Paper čisté P&L & retrospektivní B1 replay',
-  btn_wk: 'Týdně (T1–T5)',
+  btn_wk: 'Týdně (T1–T6)',
   btn_b1r: 'Retrospektivní B1 replay',
-  ledger_sum: 'Denní přehled živých obchodů (9. 11. – 11. 12. 2026 · 24 aktivních dnů)',
-  sec7_h2: '7. Zbývající rizika & rozhodovací brána 18.–19. 12.'
+  ledger_sum: 'Denní přehled Paper obchodů (9. 11. – 18. 12. 2026 · 29 aktivních dnů)',
+  sec7_h2: '7. Zmrazená inkubace & rozhodovací brána 30. 1. 2027'
 };
 
 const CZ_TH = {
-  hero_p: 'Od úvodního prototypu <code>v4.0</code> (28. 10. 2026) přes zpřísněný <code>v4.2 + MR-B · 9e0f7c7</code>, bezpečnostní a paritní úpravy Tier-1/1.5 (8.–12. 12. · <code>01a6be5</code>), Q1 rolování na <code>MNQH7</code>/<code>NQH7</code> až po <b>upgrade 3-větvového Combo E ze dne 13. 12. (<code>f7baa27</code>)</b> integrující kauzální <code>3B-NA</code> (30m NoiseArea + IS-zmrazený HAR-RV · <code>HOLD 3B</code>) a institucionální bránu <code>validation_gate.py</code> (CPCV/PBO, DSR, Hansen SPA, MCPT). Vyhodnoceno na 250 914 RTH svíčkách (5 let), 747 493 1m CME svíčkách (2 roky), 7 časových rámcích (1m–10m), plošině Candidate B1 (0.16%–0.24%) a 139 živých IBKR Paper záznamech.',
-  rating_sub: 'Nárůst ze 7.3 (8. 12.) a 8.2 (Tier-1.5)<br>3B-NA opravuje IS režim 2022–23 + Validation Gate živě',
-  sum_tbl: '<thead><tr><th>Instance bota</th><th>Engine &amp; Sizing</th><th>Paper kontrakt</th><th>2R CME Backtest (2m / 1m)</th><th>5R Hybrid (2m)</th><th>IBKR Paper &gt;=23. 11.</th><th>IBKR Paper &gt;=24. 11. (Strict)</th><th>Retrospektivní B1 / Brána</th></tr></thead><tbody><tr><td><b>Combo E</b> (<code>nq-bot</code>)</td><td><code>v4.2</code> + <code>MR-B</code> + <b><code>3B-NA</code></b> (2 MNQ, <code>HOLD 3B</code>, limit $1k)</td><td><code>MNQH7</code> (20270319)</td><td>3-větve <span class="pos">+$28,448</span> (PF 1.27) · 2-větve +$23,489</td><td>2 194 obch. · <b>6/6 let+</b> · <span class="pos">+$46,773.88</span></td><td>38 obch. · PF 0.96 · <span class="neg">-$144.00</span> (2-Slv)</td><td>36 obch. · PF 1.06 · <span class="pos">+$183.38</span> (2-Slv)</td><td>DSR 0.998 · MCPT p=0.0005 · +B1 0.16% <span class="pos">+$53.2k</span></td></tr><tr><td><b>Combo D</b> (<code>nq-bot-combo-d</code>)</td><td><code>v4.2</code> Trend (+3.0R TP · 1 NQ, limit $2.5k)</td><td><code>NQH7</code> (20270319)</td><td>2m <span class="pos">+$110,880</span> · 1m <span class="pos">+$88,405</span> (PF 1.27)</td><td>1 483 obch. · PF 1.25 · <span class="pos">+$121,931.40</span></td><td>43 obch. · PF 1.14 · <span class="pos">+$2,321.50</span></td><td>41 obch. · PF 1.25 · <span class="pos">+$3,940.50</span></td><td>37 obch. · <b>PF 1.47</b> · <span class="pos">+$6,183.50</span> (DD $3,252)</td></tr></tbody>',
-  sec2_sub: 'Sdílený <code>ib-gateway</code> (Paper <code>DUA502317</code>) s izolovanými Docker kontejnery (<code>clientId 101 / 102</code>), fail-closed datovými feedy a JSONL obnovou po pádu.',
-  sec3_h2: '3. Chronologický vývoj (<code>28. 10. – 13. 12. 2026</code>)',
-  evo_tbl: '<thead><tr><th>Generace</th><th>Datum &amp; Commity</th><th>Klíčové změny</th><th>Empirický impuls / Proč</th></tr></thead><tbody><tr><td><b>1. v4.0 Základ</b></td><td>28. 10. – 6. 11. (<code>4655ebf → e60f4ee</code>)</td><td>5 setupů (Pullback, Crossover, 3-Bar Momentum, ORB, V-Reversal), EU Pre-Market, Meta gate 0.52, Docker hlídač IB Gateway.</td><td>První cloudové Paper nasazení odhalilo chybu IBKR Error 320 (<code>cashQty</code> NaN) a 600s zpoždění; 2R backtest později ukázal pouze nulu (<code>PF 1.00, -$120</code>).</td></tr><tr><td><b>2. v4.1 Hybrid Feed</b></td><td>7. – 9. 11. (<code>046568e → c181d75</code>)</td><td>TradingView 0s hybrid WS feed; Ablace #2 vyřadila 3 zpožděné/protitrendové setupy a Meta gate; ponechán <b>Pullback + ORB</b>; nasazeno paralelní Combo E + D.</td><td>Odstranění ztrátových setupů a 10m Paper zpoždění okamžitě odemklo kladné 2R walk-forward očekávání.</td></tr><tr><td><b>3. v4.2 Škálování &amp; Zprávy</b></td><td>14. – 15. 11. (<code>ae5258f → 3e63425</code>)</td><td>RTH výluky (10:00–10:14, 11:30–11:58 ET); ForexFactory Tier-1/2 výluky &amp; 4m pre-news utažení; Combo E 2-ct <b>TP1 +2R / TP2 +5R</b>.</td><td>Vyřešilo opakované stop-outy při makro zprávách a závěru EU; částečné výběry vyhladily drawdown Combo E.</td></tr><tr><td><b>4. Forenzní RTH-Only, P1/P3_SL</b></td><td>19. – 21. 11. (<code>e6931de → 8909a6e</code>)</td><td>Opravena Bug #1 orphan race; <b>vypnut Pre-Market</b>; <code>max_atr=72.0</code>; <b>P1</b> (±2b. limit, 1b/60s/+15b. cancel) &amp; <b>P3_SL</b> (48b. SL při ATR&gt;60).</td><td>Živý audit prokázal, že Pre-Market prodělal <code>-$4,950</code>, <code>ATR≥75</code> měl <code>PF 0.01</code> a <b>0/7 limitních fillů zpožděných &gt;60s bylo ziskových</b> (vč. 255s fillu 20. 11.).</td></tr><tr><td><b>5. MR-B Duální engine</b></td><td>22. 11. (<code>c12064b</code>, <code>9d53111</code>)</td><td>Přidán Combo E <b>MR-B</b> (<code>ATR% 0.050–0.150%</code>, kauzální <code>EMA50_d</code>, <code>SL≤45</code>, VWAP TP), bezpřekryvové <code>PREEMPT_V42</code>, 13:56 FOMC flatten, limit $1k.</td><td>Přidal <code>+$7.3k–$7.5k</code> za 5 let a zvedl 2R Combo E na <code>+$23,748 (PF 1.38)</code> bez zvýšení Max DD.</td></tr><tr><td><b>6. Zpřísněná 9e0f7c7</b></td><td>24. 11. (<code>9e0f7c7</code>, <code>1b4c354</code>)</td><td>Zúžen vstupní límec <code>6.0 → 3.5 b.</code>, přidána <code>20s</code> stale-bar ochrana, okamžité rušení sourozeneckých příkazů a reset stavu.</td><td>Zastavilo chytání padajících nožů &gt;3.5 b.; okamžitě otočilo živý Paper výsledek do zisku mezi 24. 11. a 4. 12.</td></tr><tr><td><b>7. Tier-1 Bezpečnost + H7 Roll</b></td><td>8. – 12. 12. (<code>4582c49</code>, <code>b12a5f4</code>)</td><td>Fail-closed CFD fallback; zákaz 300s stale bypassu; pořadí FOMC&gt;PREEMPT &amp; odložený kill-switch; JSONL 1R/timer obnova; US svátky/zkrácené dny; warmup/EMA50 ochrany; 6denní předstih <code>Z6→H7</code> rolování.</td><td>Odstranilo všechny Critical/High chyby ze 4-agentního <code>/swarm</code> auditu 8. 12. a čistě přerolovalo na <code>MNQH7</code>/<code>NQH7</code> před expirací 18. 12.</td></tr><tr><td><b>8. Tier-1.5 Bezpečnost, Parita &amp; 1m Replay</b></td><td>12. 12. (<code>01a6be5</code>, <code>fb50c26</code>)</td><td>Nezávislý hodinový EOD/FOMC hlídač, 0-kontraktová rozpočtová ochrana, fail-closed obnova rizika, denní kontrola rolování, <code>GIT_COMMIT</code> logování, gap-through SL, denní Sharpe, CLI StopLimit výchozí (<b>35/35 pytest</b>).</td><td>Uzavřelo zbývající P0/P1 nálezy Codex/Astra 6.3 a potvrdilo přežití hrany při přesné <code>1m</code> intrabar sekvenci na 747 493 svíčkách i plošině B1 <code>0.16%–0.24%</code>.</td></tr><tr><td><b>9. 3-větvový Combo E (3B-NA) + Validation Gate</b></td><td>13. 12. (<code>f7baa27</code>)</td><td>Přenesena ES <code>3B-NA</code> (30m hodiny + 20d pásmo šumu <code>1.25×</code> + RTH VWAP + IS-zmrazený HAR-RV stop) do Combo E (<code>Fixní 2 MNQ · HOLD 3B</code> · 24d CME warmup) + pure-NumPy <code>validation_gate.py</code> (CPCV/PBO, DSR, SPA, MCPT · <b>40/40 pytest</b>).</td><td>Přímo vyřešilo slabinu IS režimu 2022–2023 (IS roste z <code>+$5.8k → +$17.7k</code>; 2022 <code>+$82 → +$6,350</code>; <code>6/6</code> ziskových let) s nízkou korelací (<code>+0.190</code> vůči <code>E0</code>).</td></tr></tbody>',
-  sec4_h2: '4. Aktuální produkční pravidla &amp; parametry (<code>9e0f7c7</code> + Tier-1.5 + <code>3B-NA · f7baa27</code>)',
-  r_v42_ul: '<li><b>Okno:</b> US RTH <code>09:45–14:58 ET</code> na <code>2 mins</code> svíčkách; warmup <code>&gt;= 55</code> svíček.</li><li><b>Filtry:</b> <code>ATR(14) ∈ [22.0, 72.0]</code>; <code>|EMA9-EMA21|/ATR ≥ 0.06</code>; <code>|sklon| &gt; 0.08</code>; <code>tělo ≥ 0.35</code>; protiknot <code>≤ 0.40</code>; <code>vol_ratio ≥ 0.75</code>; <code>|VWAP Z| ∈ [0.20, 2.30]</code>; <code>EMA50</code> + <code>PDH/PDL</code> 0.5 ATR.</li><li><b>Setupy:</b> <b>Pullback</b> (0.40 ATR k EMA9 + průlom předchozího high/low + RSI filtr) &amp; <b>30m ORB Breakout</b>.</li><li><b>Stopy &amp; Cíle:</b> <code>1R = clamp(1.2×ATR, 8, 40/48)</code>. Combo E: <code>+2R / +5R</code>; Combo D: <code>+3R</code>.</li><li><b>BE &amp; Decay:</b> <code>+1R → +2.0 b.</code> BE; <code>6</code> svíček stagnace → <code>-0.40R</code>.</li>',
-  r_mrb_ul: '<li><b>Režim:</b> Kauzální <code>PrevClose &gt; EMA50_d</code> (vyžaduje 50+ uzavřených denních svíček; fail-closed). Aktuálně <code>False</code>.</li><li><b>Okno:</b> <code>10:15–14:30 ET</code> (vypnuto v FOMC dny <code>13:50–14:45 ET</code>).</li><li><b>Setup:</b> Pouze <code>LONG</code> při <code>0.050% ≤ ATR% &lt; 0.150%</code>, <code>VWAP Z ≤ -2.0</code> a býčí obratové svíčce.</li><li><b>Stopy &amp; Výstupy:</b> Jeden <code>2 MNQ</code> bracket na fixní signálový VWAP (<code>RR ≥ 0.80</code>), <code>SL = clamp(2×ATR, 8, 45)</code>, <code>+0.6R → +1.5 b.</code> BE, <code>45b (90m)</code> TIME výstup.</li><li><b>Priorita:</b> <code>13:56 FOMC Flatten</code> &gt; <code>PREEMPT_V42</code> &gt; <code>MR-B</code> (0 překryvů).</li>',
+  hero_p: 'Od úvodního prototypu <code>v4.0</code> (28. 10. 2026) přes zpřísněný <code>v4.2 + MR-B · 9e0f7c7</code>, bezpečnostní a paritní úpravy Tier-1/1.5 (8.–12. 12. · <code>01a6be5</code>), Q1 rolování na <code>MNQH7</code>/<code>NQH7</code>, 3-větvový Combo E (13. 12. · <code>f7baa27</code>), hybridní feed <b>IBKR CME (90s) + TradingView Proxy (0s)</b> a živý <b>ES Tandem</b> (17.–18. 12. · <code>c90baf3</code>) až po <b>nasazení <code>--no-partial-tp</code> (Full <code>3.0R</code>) na Combo E (19. 12. · <code>b311261</code>)</b>, které zvedá 5R výsledek na <code>+$56 314</code> (+20.4 %) díky rychlejšímu uvolňování slotu pro <code>3B-NA</code>. Vyhodnoceno na 250 914 RTH svíčkách (5 let), 747 493 1m CME svíčkách (2 roky), 7 časových rámcích a <b>157 IBKR Paper záznamech</b> do 18. 12. 2026.',
+  rating_sub: 'Nárůst ze 7.3 (8. 12.) a 8.6 (13. 12.)<br>Full 3.0R synergie + IBKR/TV Hybrid + živý ES Tandem',
+  sum_tbl: '<thead><tr><th>Instance bota</th><th>Engine &amp; Sizing</th><th>Paper kontrakt</th><th>2R CME Backtest (2m / 1m)</th><th>5R Hybrid (2m)</th><th>IBKR Paper &gt;=23. 11.</th><th>IBKR Paper &gt;=24. 11. (Strict)</th><th>Brána / Poznámka</th></tr></thead><tbody><tr><td><b>Combo E</b> (<code>nq-bot</code>)</td><td><code>v4.2</code> (<b>Full 3.0R</b>) + <code>MR-B</code> + <b><code>3B-NA</code></b> (2 MNQ, <code>HOLD 3B</code>, $1k)</td><td><code>MNQH7</code> (20270319)</td><td>3-Slv <span class="pos">+$28,448</span> (2R/5R) · 2-Slv 3R +$22,615</td><td>2 276 obch. · <b>6/6 let+</b> · <span class="pos">+$56,314</span> (PF 1.29, Sh 1.52)</td><td>45 obch. · PF 1.10 · <span class="pos">+$449.92</span></td><td>43 obch. · PF 1.19 · <span class="pos">+$777.30</span></td><td>DSR 0.995 · MCPT p=0.0010 · <code>--no-partial-tp</code></td></tr><tr><td><b>Combo D</b> (<code>nq-bot-combo-d</code>)</td><td><code>v4.2</code> Trend (+3.0R TP · 1 NQ, limit $2.5k)</td><td><code>NQH7</code> (20270319)</td><td>2m <span class="pos">+$110,880</span> · 1m <span class="pos">+$88,405</span> (PF 1.27)</td><td>1 483 obch. · PF 1.25 · <span class="pos">+$121,931.40</span></td><td>50 obch. · PF 1.23 · <span class="pos">+$4,406.00</span></td><td>48 obch. · PF 1.34 · <span class="pos">+$6,024.96</span></td><td>B1 0.20% replay: PF 1.47 · +$6,183.50</td></tr><tr><td><b>ES Tandem</b> (<code>es-bot-mes / es</code>)</td><td><code>1B2 GapFade</code> + <code>3B NoiseArea</code> (2 MES / 1 ES, $900/$4.5k)</td><td><code>MESH7</code> / <code>ESH7</code></td><td>— (viz záložka ES Audit)</td><td>2×MES <span class="pos">+$11,523</span> · 1×ES <span class="pos">+$65,846</span></td><td>4 obch. · 4V/0P · <span class="pos">+$1,984.14</span></td><td>4 obch. · 4V/0P · <span class="pos">+$1,984.14</span></td><td>Živě od 17. 12. · r=0.099 vs NQ · 100% WR</td></tr></tbody>',
+  sec2_sub: 'Sdílený <code>ib-gateway</code> (Paper <code>DUA502317</code>) se 4 izolovanými Docker kontejnery (<code>clientId 101/102 NQ · 201/202 ES</code>), hybridními feedy IBKR+TV a JSONL obnovou po pádu.',
+  sec3_h2: '3. Chronologický vývoj (<code>28. 10. – 19. 12. 2026</code>)',
+  evo_tbl: '<thead><tr><th>Generace</th><th>Datum &amp; Commity</th><th>Klíčové změny</th><th>Empirický impuls / Proč</th></tr></thead><tbody><tr><td><b>1. v4.0 Základ</b></td><td>28. 10. – 6. 11. (<code>4655ebf → e60f4ee</code>)</td><td>5 setupů (Pullback, Crossover, 3-Bar Momentum, ORB, V-Reversal), EU Pre-Market, Meta gate 0.52, Docker hlídač IB Gateway.</td><td>První cloudové Paper nasazení odhalilo chybu IBKR Error 320 (<code>cashQty</code> NaN) a 600s zpoždění; 2R backtest později ukázal pouze nulu (<code>PF 1.00, -$120</code>).</td></tr><tr><td><b>2. v4.1 Hybrid Feed</b></td><td>7. – 9. 11. (<code>046568e → c181d75</code>)</td><td>TradingView 0s hybrid WS feed; Ablace #2 vyřadila 3 zpožděné/protitrendové setupy a Meta gate; ponechán <b>Pullback + ORB</b>; nasazeno paralelní Combo E + D.</td><td>Odstranění ztrátových setupů a 10m Paper zpoždění okamžitě odemklo kladné 2R walk-forward očekávání.</td></tr><tr><td><b>3. v4.2 Škálování &amp; Zprávy</b></td><td>14. – 15. 11. (<code>ae5258f → 3e63425</code>)</td><td>RTH výluky (10:00–10:14, 11:30–11:58 ET); ForexFactory Tier-1/2 výluky &amp; 4m pre-news utažení; Combo E 2-ct <b>TP1 +2R / TP2 +5R</b>.</td><td>Vyřešilo opakované stop-outy při makro zprávách a závěru EU; částečné výběry vyhladily drawdown Combo E.</td></tr><tr><td><b>4. Forenzní RTH-Only, P1/P3_SL</b></td><td>19. – 21. 11. (<code>e6931de → 8909a6e</code>)</td><td>Opravena Bug #1 orphan race; <b>vypnut Pre-Market</b>; <code>max_atr=72.0</code>; <b>P1</b> (±2b. limit, 1b/60s/+15b. cancel) &amp; <b>P3_SL</b> (48b. SL při ATR&gt;60).</td><td>Živý audit prokázal, že Pre-Market prodělal <code>-$4,950</code>, <code>ATR≥75</code> měl <code>PF 0.01</code> a <b>0/7 limitních fillů zpožděných &gt;60s bylo ziskových</b> (vč. 255s fillu 20. 11.).</td></tr><tr><td><b>5. MR-B Duální engine</b></td><td>22. 11. (<code>c12064b</code>, <code>9d53111</code>)</td><td>Přidán Combo E <b>MR-B</b> (<code>ATR% 0.050–0.150%</code>, kauzální <code>EMA50_d</code>, <code>SL≤45</code>, VWAP TP), bezpřekryvové <code>PREEMPT_V42</code>, 13:56 FOMC flatten, limit $1k.</td><td>Přidal <code>+$7.3k–$7.5k</code> za 5 let a zvedl 2R Combo E na <code>+$23,748 (PF 1.38)</code> bez zvýšení Max DD.</td></tr><tr><td><b>6. Zpřísněná 9e0f7c7</b></td><td>24. 11. (<code>9e0f7c7</code>, <code>1b4c354</code>)</td><td>Zúžen vstupní límec <code>6.0 → 3.5 b.</code>, přidána <code>20s</code> stale-bar ochrana, okamžité rušení sourozeneckých příkazů a reset stavu.</td><td>Zastavilo chytání padajících nožů &gt;3.5 b.; okamžitě otočilo živý Paper výsledek do zisku mezi 24. 11. a 4. 12.</td></tr><tr><td><b>7. Tier-1 Bezpečnost + H7 Roll</b></td><td>8. – 12. 12. (<code>4582c49</code>, <code>b12a5f4</code>)</td><td>Fail-closed CFD fallback; zákaz 300s stale bypassu; pořadí FOMC&gt;PREEMPT &amp; odložený kill-switch; JSONL 1R/timer obnova; US svátky/zkrácené dny; warmup/EMA50 ochrany; 6denní předstih <code>Z6→H7</code> rolování.</td><td>Odstranilo všechny Critical/High chyby ze 4-agentního <code>/swarm</code> auditu 8. 12. a čistě přerolovalo na <code>MNQH7</code>/<code>NQH7</code> před expirací 18. 12.</td></tr><tr><td><b>8. Tier-1.5 Bezpečnost, Parita &amp; 1m Replay</b></td><td>12. 12. (<code>01a6be5</code>, <code>fb50c26</code>)</td><td>Nezávislý hodinový EOD/FOMC hlídač, 0-kontraktová rozpočtová ochrana, fail-closed obnova rizika, denní kontrola rolování, <code>GIT_COMMIT</code> logování, gap-through SL, denní Sharpe, CLI StopLimit výchozí (<b>35/35 pytest</b>).</td><td>Uzavřelo zbývající P0/P1 nálezy Codex/Astra 6.3 a potvrdilo přežití hrany při přesné <code>1m</code> intrabar sekvenci na 747 493 svíčkách i plošině B1 <code>0.16%–0.24%</code>.</td></tr><tr><td><b>9. 3-větvový Combo E (3B-NA) + Validation Gate</b></td><td>13. 12. (<code>f7baa27</code>)</td><td>Přenesena ES <code>3B-NA</code> (30m hodiny + 20d pásmo šumu <code>1.25×</code> + RTH VWAP + IS-zmrazený HAR-RV stop) do Combo E (<code>Fixní 2 MNQ · HOLD 3B</code> · 24d CME warmup) + pure-NumPy <code>validation_gate.py</code> (CPCV/PBO, DSR, SPA, MCPT · <b>40/40 pytest</b>).</td><td>Přímo vyřešilo slabinu IS režimu 2022–2023 (IS roste z <code>+$5.8k → +$17.7k</code>; 2022 <code>+$82 → +$6,350</code>; <code>6/6</code> ziskových let) s nízkou korelací (<code>+0.190</code> vůči <code>E0</code>).</td></tr><tr><td><b>10. Quant Hub HTTPS, Hlídač &amp; Ghost Fix</b></td><td>15. – 16. 12. (<code>9164868 → 6bb8c48</code>)</td><td>Živý Caddy HTTPS portál (<code>mynqbot.duckdns.org</code>); ztišeny informační Discord alerty; opraven duplicitní spam EOD hlídače a kontrola ghost příkazů.</td><td>Vyšší přehlednost provozu a spolehlivější bezobslužný dohled na VPS napříč všemi seancemi.</td></tr><tr><td><b>11. Hybridní feed IBKR+TV &amp; ES Tandem živě</b></td><td>17. – 18. 12. (<code>c90baf3</code>)</td><td>Nasazen ES Tandem (<code>MESH7</code>/<code>ESH7</code>, CID <code>201/202</code>); výpadek TV CME <code>endofday</code> vyřešen 90s cachovaným IBKR <code>T-10m</code> CME + TV CFD proxy (<code>0s</code>) basis stitchem (striktní pojistka <code>překryv ≥ 3</code> · <b>43/43 NQ + 13/13 ES pytest</b>).</td><td>Odstranil výpadek TV <code>endofday</code> 18. 12. a obnovil reálnou latenci <code>3–11s</code> se zachováním fail-closed ochrany na NQ i ES.</td></tr><tr><td><b>12. Combo E Full 3.0R (--no-partial-tp)</b></td><td>19. 12. (<code>b311261</code>)</td><td>Přepnuto Combo E <code>v4.2</code> z <code>Partial 2R/5R</code> na <b><code>Full 3.0R</code></b> (shodně s Combo D) přes <code>--no-partial-tp</code> v <code>docker-compose.yml</code>; <code>MR-B bull_50=True</code> (<code>28,118.25 vs 28,019.22</code>).</td><td>5R RTH audit 3-větvového portfolia ukázal <b><code>+$46,774 → +$56,314</code> (+20.4 %)</b>, PF <code>1.24 → 1.29</code>, Sh <code>1.39 → 1.52</code>, DSR <code>0.995</code>: rychlejší výstup uvolní slot pro <b>+31 průlomů <code>3B-NA</code> (<code>+$9,902</code>)</b>.</td></tr></tbody>',
+  sec4_h2: '4. Aktuální produkční pravidla &amp; parametry (<code>b311261</code> · Full 3.0R + Hybrid Feed)',
+  r_v42_ul: '<li><b>Okno:</b> US RTH <code>09:45–14:58 ET</code> na <code>2 mins</code> svíčkách; warmup <code>&gt;= 55</code> svíček.</li><li><b>Filtry:</b> <code>ATR(14) ∈ [22.0, 72.0]</code>; <code>|EMA9-EMA21|/ATR ≥ 0.06</code>; <code>|sklon| &gt; 0.08</code>; <code>tělo ≥ 0.35</code>; protiknot <code>≤ 0.40</code>; <code>vol_ratio ≥ 0.75</code>; <code>|VWAP Z| ∈ [0.20, 2.30]</code>; <code>EMA50</code> + <code>PDH/PDL</code> 0.5 ATR.</li><li><b>Setupy:</b> <b>Pullback</b> (0.40 ATR k EMA9 + průlom předchozího high/low + RSI filtr) &amp; <b>30m ORB Breakout</b>.</li><li><b>Stopy &amp; Cíle:</b> <code>1R = clamp(1.2×ATR, 8, 40/48)</code>. Combo E (<code>--no-partial-tp</code>) i Combo D: oba plný výstup <b><code>+3.0R</code></b>.</li><li><b>BE &amp; Decay:</b> <code>+1R → +2.0 b.</code> BE; <code>6</code> svíček stagnace → <code>-0.40R</code>.</li>',
+  r_mrb_ul: '<li><b>Režim:</b> Kauzální <code>PrevClose &gt; EMA50_d</code> (vyžaduje 50+ uzavřených denních svíček; fail-closed). Aktuálně <b><code>True</code></b> (<code>28,118.25 vs 28,019.22</code> k 19. 12.).</li><li><b>Okno:</b> <code>10:15–14:30 ET</code> (vypnuto v FOMC dny <code>13:50–14:45 ET</code>).</li><li><b>Setup:</b> Pouze <code>LONG</code> při <code>0.050% ≤ ATR% &lt; 0.150%</code>, <code>VWAP Z ≤ -2.0</code> a býčí obratové svíčce.</li><li><b>Stopy &amp; Výstupy:</b> Jeden <code>2 MNQ</code> bracket na fixní signálový VWAP (<code>RR ≥ 0.80</code>), <code>SL = clamp(2×ATR, 8, 45)</code>, <code>+0.6R → +1.5 b.</code> BE, <code>45b (90m)</code> TIME výstup.</li><li><b>Priorita:</b> <code>13:56 FOMC Flatten</code> &gt; <code>PREEMPT_V42</code> &gt; <code>MR-B</code> (0 překryvů).</li>',
   r_3b_ul: '<li><b>Hodiny &amp; Warmup:</b> Vyhodnocuje striktně na 30min značkách (<code>09:58–15:28 ET</code>, <code>12:28 ET</code> ve zkrácené dny). Zahřáto přes <b>24 uzavřených CME RTH seancí</b> (<code>35 D ContFuture</code>).</li><li><b>Pásmo šumu &amp; VWAP:</b> <code>ub/lb = max/min(day_open, prev_rth_close) × (1 ± 1.25 × mean_20d(|c/open - 1|))</code>; vstupuje <code>LONG</code> při <code>c &gt; max(ub, VWAP)</code>, <code>SHORT</code> při <code>c &lt; min(lb, VWAP)</code>.</li><li><b>HAR-RV Stop &amp; Bracket:</b> IS-zmrazený HAR-RV (<code>b0=-0.014, b1=0.419, b2=0.338, b3=0.166</code>) nastaví <code>SL = max(15, 1.25×HAR_pts)</code>. Posílá 2-příkazový <code>MarketOrder + StopOrder</code> (bez TP <code>LimitOrder</code>).</li><li><b>30m Výstup &amp; HOLD 3B:</b> Vystupuje na následném 30m close pod <code>max(VWAP, ub)</code> / nad <code>min(VWAP, lb)</code> nebo v 15:55 EOD. <code>v4.2 &gt; MR-B &gt; 3B-NA</code> v rovině; <code>v4.2</code> <b>nikdy nepřerušuje</b> otevřenou <code>3B-NA</code>; strop <code>2/den</code> + sdílený kill-switch <code>$1,000</code>.</li>',
-  r_ex_ul: '<li><b>Typ příkazu:</b> <code>StopLimitOrder</code> (<code>±2.00 b.</code> LMT, <code>3.5 b.</code> límec) + automatické přichycení SL/TP po fillu (<code>3B-NA</code> Market+Stop SL re-anchor).</li><li><b>Rušící pojistky:</b> Zrušení čekajícího vstupu po <code>1 svíčce</code> / <code>60s</code> / <code>+15 b.</code> úniku (žádné dobíhání trhu).</li><li><b>Bezpečnost dat:</b> Striktní blok při stáří dat <code>&gt; 20s</code>; neupravený CFD fallback vyvolá <code>RuntimeError</code> → přepnutí na IBKR fallback.</li><li><b>Svátky &amp; Rolování:</b> Celodenní US svátky bez obchodů; zkrácené dny <code>13:00 ET</code> končí vstupy v <code>12:30 ET</code> (<code>12:28</code> pro 3B-NA) &amp; zavírají v <code>12:55 ET</code>; auto-roll <code>6</code> dnů před expirací.</li><li><b>Tier-1.5 Hlídač &amp; Brána:</b> Nezávislý hodinový EOD/FOMC flatten, fail-closed obnova rizika, 0-kontraktová rozpočtová ochrana, otisk <code>GIT_COMMIT</code> v žurnálu a povinný gate <code>validation_gate.py</code> (<code>CPCV/PBO, DSR, SPA, MCPT</code> · <b>40/40 pytest</b>).</li><li><b>Denní jističe:</b> Max <code>4</code> v4.2 + <code>3</code> MR-B + <code>2</code> 3B-NA obchody/den; stop při <code>2</code> po sobě jdoucích ztrátách v4.2; sdílené denní limity ztráty <code>$1,000</code> (E) / <code>$2,500</code> (D).</li>',
+  r_ex_ul: '<li><b>Typ příkazu:</b> <code>StopLimitOrder</code> (<code>±2.00 b.</code> LMT, <code>3.5 b.</code> límec) + automatické přichycení SL/TP po fillu (<code>3B-NA</code> Market+Stop SL re-anchor).</li><li><b>Rušící pojistky:</b> Zrušení čekajícího vstupu po <code>1 svíčce</code> / <code>60s</code> / <code>+15 b.</code> úniku (žádné dobíhání trhu).</li><li><b>Bezpečnost dat:</b> Hybridní stitch <b>IBKR CME (90s cache) + TV Proxy (0s)</b> s pojistkou <code>překryv ≥ 3</code> &amp; 30m <code>endofday</code> backoffem; blok při stáří <code>&gt; 20s</code>; neupravený CFD fallback odmítnut.</li><li><b>Svátky &amp; Rolování:</b> Celodenní US svátky bez obchodů; zkrácené dny <code>13:00 ET</code> končí vstupy v <code>12:30 ET</code> (<code>12:28</code> pro 3B-NA) &amp; zavírají v <code>12:55 ET</code>; auto-roll <code>6</code> dnů před expirací.</li><li><b>Tier-1.5 Hlídač &amp; Brána:</b> Nezávislý hodinový EOD/FOMC flatten, fail-closed obnova rizika, 0-kontraktová rozpočtová ochrana, otisk <code>GIT_COMMIT</code> v žurnálu a povinný gate <code>validation_gate.py</code> (<code>CPCV/PBO, DSR, SPA, MCPT</code> · <b>43/43 NQ + 13/13 ES pytest</b>).</li><li><b>Denní jističe:</b> Max <code>4</code> v4.2 + <code>3</code> MR-B + <code>2</code> 3B-NA obchody/den; stop při <code>2</code> po sobě jdoucích ztrátách v4.2; sdílené denní limity ztráty <code>$1,000</code> (E) / <code>$2,500</code> (D).</li>',
   y5_tbl: '<thead><tr><th colspan="6">5letý rozpis (250 914 2m RTH svíček · listopad 2021 – listopad 2026)</th></tr><tr><th>Rok / Rozdělení</th><th>Combo E (2 MNQ)</th><th>E PF / Sh</th><th>Combo D (1 NQ)</th><th>D PF / Sh</th><th>Počet MR-B</th></tr></thead><tbody><tr><td>2021 (lis–pro)</td><td class="pos">+$1,919.52</td><td>1.78 / 3.38</td><td class="pos">+$10,132.20</td><td>2.07 / 3.93</td><td>18</td></tr><tr><td>2022</td><td class="pos">+$81.82</td><td>1.00 / 0.03</td><td class="neg">-$6,308.00</td><td>0.94 / -0.39</td><td>13</td></tr><tr><td>2023</td><td class="pos">+$571.64</td><td>1.07 / 0.31</td><td class="neg">-$8,740.60</td><td>0.65 / -1.33</td><td>64</td></tr><tr><td>2024</td><td class="pos">+$4,693.26</td><td>1.34 / 1.68</td><td class="pos">+$8,905.20</td><td>1.17 / 0.65</td><td>71</td></tr><tr><td>2025</td><td class="pos">+$11,847.64</td><td>1.47 / 2.79</td><td class="pos">+$53,588.40</td><td>1.48 / 2.59</td><td>48</td></tr><tr><td>2026 (do lis)</td><td class="pos">+$11,332.78</td><td>1.31 / 2.17</td><td class="pos">+$64,354.20</td><td>1.35 / 2.49</td><td>24</td></tr><tr><td><b>3R IS (2021–24)</b></td><td class="pos">+$5,765.92</td><td>1.13 / 0.71</td><td class="mut">+$19.00</td><td>1.00 / 0.00</td><td>155</td></tr><tr><td><b>2R OOS (2024–26)</b></td><td class="pos">+$24,680.74</td><td>1.39 / 2.44</td><td class="pos">+$121,912.40</td><td>1.40 / 2.46</td><td>83</td></tr><tr><td><b>Celých 5 let</b></td><td class="pos"><b>+$30,446.66</b></td><td>1.28 / 1.59</td><td class="pos"><b>+$121,931.40</b></td><td>1.25 / 1.31</td><td>238</td></tr></tbody>',
   stress_tbl: '<thead><tr><th colspan="6">Zátěžové testy, Bootstrap Monte Carlo (5 000 × 5d) &amp; IS/OOS kontroly filtrů</th></tr><tr><th>Test / Kontrola</th><th>Metrika</th><th>Combo E</th><th>Combo D</th><th>Verdikt</th></tr></thead><tbody><tr><td>2R blokový bootstrap</td><td>p-hodnota / Boot Sh / p95 DD</td><td>p=0.00106 · Sh 2.23 · $5,686</td><td>p=0.00077 · Sh 2.29 · $25,388</td><td><span class="tag ok">Stat. významné</span></td></tr><tr><td>5R blokový bootstrap</td><td>p-hodnota / Boot Sh / p95 DD</td><td>p=0.00031 · Sh 1.59 · $6,600</td><td>p=0.00309 · Sh 1.29 · $36,130</td><td><span class="tag ok">Stat. významné</span></td></tr><tr><td>Náhodné vstupy MC (2R)</td><td>Z-skóre vs náhodné výstupy</td><td>+6.42σ (100% poraženo)</td><td>+5.01σ (100% poraženo)</td><td><span class="tag ok">Pravá vstupní alpha</span></td></tr><tr><td>Bod zvratu skluzu</td><td>Max nepříznivé tiky / strana</td><td>10.89t (5Y) / 16.76t (2Y)</td><td>8.39t (5Y) / 16.84t (2Y)</td><td><span class="tag ok">Bezpečná rezerva</span></td></tr><tr><td>Odebrání top 5 % obchodů</td><td>5Y / 2Y PF</td><td>PF 0.845 / 0.924</td><td>PF 0.878 / 0.996</td><td><span class="tag mid">Závislé na runnerech</span></td></tr><tr><td>Odebrání 3 zpožděných filtrů*</td><td>5R Δ zisku (IS i OOS +)</td><td>~+$1.8k</td><td>~+$18k</td><td><span class="tag cy">Tier-3 kandidát</span></td></tr></tbody>',
   b1plat_tbl: '<thead><tr><th>Práh (5R / 2R)</th><th>Combo D 5R čistý zisk · PF · Sh · DD</th><th>D zisk. roky / 2R čistý</th><th>Combo E 5R čistý zisk · PF · Sh · DD</th><th>E 2R čistý</th></tr></thead><tbody><tr><td><code>Základ</code> (Vyp)</td><td>+$122,445 · 1.250 · 1.31 · $24,227</td><td>4/6 · +$118,382</td><td>+$30,450 · 1.285 · 1.59 · $4,287</td><td>+$23,489</td></tr><tr><td><b><code>0.16%</code> (Široký vrchol)</b></td><td class="pos">+$150,719 · 1.402 · 1.73 · $15,172</td><td class="pos">6/6 · +$150,323</td><td class="pos">+$33,902 · 1.400 · 1.95 · $3,393</td><td class="pos">+$27,209</td></tr><tr><td><code>0.18%</code></td><td class="pos">+$130,627 · 1.326 · 1.53 · $15,702</td><td class="pos">6/6 · +$125,268</td><td>+$28,226 · 1.312 · 1.67 · $3,499</td><td>+$22,321</td></tr><tr><td><code>0.20%</code></td><td class="pos">+$142,389 · 1.337 · 1.60 · $16,573</td><td>5/6 · +$142,730</td><td>+$30,243 · 1.318 · 1.71 · $3,826</td><td>+$25,004</td></tr><tr><td><code>0.22%</code></td><td class="pos">+$133,843 · 1.302 · 1.48 · $17,934</td><td>5/6 · +$131,108</td><td>+$29,889 · 1.303 · 1.64 · $3,990</td><td>+$24,525</td></tr><tr><td><code>0.24%</code></td><td class="pos">+$128,646 · 1.278 · 1.39 · $21,677</td><td>4/6 · +$131,262</td><td>+$30,107 · 1.296 · 1.61 · $3,990</td><td>+$24,801</td></tr></tbody>',
   replay1m_tbl: '<thead><tr><th>Bot / Exekuční model</th><th>Obchody</th><th>WR</th><th>PF</th><th>Čisté P&amp;L</th><th>Max DD</th><th>Denní Sh</th></tr></thead><tbody><tr><td><b>Combo E</b> · 2m standard StopLimit</td><td>967</td><td>51.3%</td><td>1.357</td><td class="pos">+$23,488.84</td><td>$3,989.56</td><td>2.07</td></tr><tr><td><b>Combo E · 1m Intrabar Replay</b></td><td>989</td><td>50.7%</td><td>1.318</td><td class="pos">+$21,450.28 (-8.7%)</td><td class="pos">$3,713.52 (-6.9%)</td><td>1.92</td></tr><tr><td><b>Combo D</b> · 2m standard StopLimit</td><td>952</td><td>51.5%</td><td>1.372</td><td class="pos">+$118,381.60</td><td>$17,462.40</td><td>2.11</td></tr><tr><td><b>Combo D · 1m Intrabar Replay</b></td><td>969</td><td>50.3%</td><td>1.270</td><td class="pos">+$88,405.20 (-25.3%)</td><td class="pos">$16,060.80 (-8.0%)</td><td>1.61</td></tr></tbody>',
   note_1m: '<b>Diagnostika 1m intrabar replaye (přesný 60s timeout + 15b. runaway + gap-through stopy):</b><br><ul class="tight"><li><b>Combo E (2+2 MNQ):</b> <code>991</code> signálů → <code>989</code> fillů (úspěšnost <code>99.8%</code>), <code>1</code> zrušený po 60s, <code>1</code> zrušený pro runaway, <code>0</code> nejednoznačných 1m svíček stop/target. Čistě <code>+$21,450.28</code> při <b>nižším DD ($3,714 vs $3,990)</b>.</li><li><b>Combo D (1 NQ):</b> <code>971</code> signálů → <code>969</code> fillů (úspěšnost <code>99.8%</code>), <code>1</code> zrušený po 60s, <code>1</code> zrušený pro runaway, <code>0</code> nejednoznačných 1m svíček. Čistě <code>+$88,405.20</code> (PF <code>1.270</code>, Sh <code>1.61</code>) při <b>nižším DD ($16,061 vs $17,462)</b>.</li></ul>',
   note_b1: '<b>Závěr plošiny Candidate B1:</b> Nejde o osamocený špičkový bod na <code>0.20%</code> — každý práh od <code>0.16%</code> do <code>0.24%</code> překonává základ Combo D na 5R i 2R. Na hodnotě <b><code>0.16%</code></b> je ziskových <b>všech 6/6 historických let (2021–2026)</b> u obou botů (D IS roste z <code>+$19 → +$9,240</code>; E dosahuje PF <code>1.400</code>, Sh <code>1.95</code>, DD <code>$3,393</code>).',
-  na3_tbl: '<thead><tr><th>Varianta Combo E (2 MNQ · limit $1k)</th><th>5R Obch. · WR · PF</th><th>5R Čistě · DD · Sh · Mart</th><th>3R IS (&lt; 24. 11.) / 2022</th><th>2R OOS / 2R CME</th></tr></thead><tbody><tr><td>2-větvový základ (<code>E0</code>)</td><td>1 639 · 51.0% · 1.285</td><td>+$30,450 · $4,287 · 1.59 · 4.48</td><td>+$5,813 / <span class="mut">+$82</span></td><td>+$24,637 / +$23,489</td></tr><tr><td><code>3B-NA</code> samostatně (2 MNQ)</td><td>849 · 41.5% · 1.354</td><td class="pos">+$37,610 · $4,210 · 1.15 · 5.45</td><td class="pos">+$16,056 / +$6,412</td><td>+$21,555 / +$20,541</td></tr><tr><td><b>3-větve <code>HOLD 3B</code> (★ Živě)</b></td><td><b>2 194 · 47.5% · 1.245</b></td><td class="pos"><b>+$46,774 · $4,775 · 1.39 · 6.08</b></td><td class="pos"><b>+$17,657 / +$6,350</b></td><td class="pos"><b>+$29,117 / +$28,448</b></td></tr><tr><td>3-větve <code>PREEMPT 3B</code></td><td>2 462 · 49.4% · 1.207</td><td>+$41,421 · $5,482 · 1.37 · 5.16</td><td>+$17,969 / +$6,375</td><td>+$23,453 / +$22,152</td></tr><tr><td>3-větve <code>HOLD 3B</code> + B1 <code>0.16%</code></td><td>1 978 · 47.8% · 1.308</td><td class="pos">+$53,224 · $4,757 · 1.62 · 8.06</td><td class="pos">+$21,059 / +$7,613</td><td class="pos">+$32,165 / +$31,659</td></tr></tbody>',
+  na3_tbl: '<thead><tr><th>Varianta Combo E (2 MNQ · limit $1k)</th><th>5R Obch. · WR · PF</th><th>5R Čistě · DD · Sh · Mart</th><th>3R IS (&lt; 24. 11.) / 2022</th><th>2R OOS / 2R CME</th></tr></thead><tbody><tr><td>2-větvový základ (<code>E0</code>)</td><td>1 639 · 51.0% · 1.285</td><td>+$30,450 · $4,287 · 1.59 · 4.48</td><td>+$5,813 / <span class="mut">+$82</span></td><td>+$24,637 / +$23,489</td></tr><tr><td><code>3B-NA</code> samostatně (2 MNQ)</td><td>849 · 41.5% · 1.354</td><td class="pos">+$37,610 · $4,210 · 1.15 · 5.45</td><td class="pos">+$16,056 / +$6,412</td><td>+$21,555 / +$20,541</td></tr><tr><td>3-větve <code>HOLD 3B</code> · Partial 2R/5R</td><td>2 194 · 47.5% · 1.245</td><td>+$46,774 · $4,775 · 1.39 · 6.08</td><td>+$17,657 / +$6,350</td><td>+$29,117 / +$28,448</td></tr><tr><td><b>3-větve <code>HOLD 3B</code> · Full 3.0R (★ Živě b311261)</b></td><td><b>2 276 · 47.4% · 1.290</b></td><td class="pos"><b>+$56,314 · $4,975 · 1.52 · —</b></td><td class="pos"><b>+$18,152 / +$5,294</b></td><td class="pos"><b>+$38,161 (6/6 let+)</b></td></tr><tr><td>3-větve <code>PREEMPT 3B</code></td><td>2 462 · 49.4% · 1.207</td><td>+$41,421 · $5,482 · 1.37 · 5.16</td><td>+$17,969 / +$6,375</td><td>+$23,453 / +$22,152</td></tr><tr><td>3-větve <code>HOLD 3B</code> + B1 <code>0.16%</code></td><td>1 978 · 47.8% · 1.308</td><td class="pos">+$53,224 · $4,757 · 1.62 · 8.06</td><td class="pos">+$21,059 / +$7,613</td><td class="pos">+$32,165 / +$31,659</td></tr></tbody>',
   c_gate_h3: 'Institucionální anti-overfitting brána (<code>validation_gate.py</code>)',
-  gate_tbl: '<thead><tr><th>Strategie / Varianta</th><th>DSR (N pokusů)</th><th>MCPT p</th><th>CPCV OOS Sh (% kladných)</th><th>corr vs E0</th><th>Martin / Ulcer</th></tr></thead><tbody><tr><td><b>E0 2-větvový základ</b></td><td>0.9996 (N=5)</td><td>0.0005</td><td>1.51 (97.8%)</td><td>+1.000</td><td>4.48 / $1,323</td></tr><tr><td><b>3B-NA samostatně (2 MNQ)</b></td><td>0.9937 (N=5)</td><td>0.0025</td><td class="pos">1.16 (100.0%)</td><td class="pos">+0.190</td><td>5.45 / $1,343</td></tr><tr><td><b>Combo E 3-větve <code>HOLD 3B</code> ★</b></td><td class="pos"><b>0.9984 (N=5)</b></td><td class="pos"><b>0.0005</b></td><td class="pos"><b>1.34 (97.8%)</b></td><td>+0.551</td><td class="pos"><b>6.08 / $1,496</b></td></tr><tr><td>Combo E 3-větve <code>HOLD 3B</code> + B1</td><td class="pos">0.9998 (N=5)</td><td>0.0005</td><td class="pos">1.60 (100.0%)</td><td>+0.494</td><td class="pos">8.06 / $1,286</td></tr><tr><td>Combo D základ (1 NQ)</td><td>0.9976 (N=2)</td><td>0.0030</td><td>1.13 (84.4%)</td><td>+0.857</td><td>2.04 / $11,683</td></tr><tr><td>Combo D + B1 <code>0.16%</code> (1 NQ)</td><td class="pos">1.0000 (N=2)</td><td>0.0005</td><td class="pos">1.54 (88.9%)</td><td>+0.700</td><td class="pos">6.22 / $4,714</td></tr></tbody>',
-  note_na3: '<b>Proč vyhrál režim <code>HOLD 3B</code> a odstranil slabinu IS 2022–2023:</b><br><ul class="tight"><li><b>Atribuce větví bez překryvu (5R):</b> <code>v4.2</code> 1 215 obch. (<code>+$20,757</code> · PF 1.256), <code>MR-B</code> 200 obch. (<code>+$5,411</code> · PF 1.516), <code>3B-NA</code> 779 obch. (<code>+$20,606</code> · PF 1.207). Přerušování otevřené <code>3B-NA</code> snižovalo její 5R PnL z <code>+$20,606 → +$12,482</code> a 2R výsledek z <code>+$28,448 → +$22,152</code>.</li><li><b>Diagnostika brány:</b> Skupina E Hansen SPA <code>t=3.904, p=0.003</code> (PBO <code>0.3111</code> napříč 5 korelovanými variantami Combo E, medián logit <code>+0.847</code>); skupina D PBO <code>0.1556</code> (SPA <code>p=0.001</code>).</li></ul>',
+  gate_tbl: '<thead><tr><th>Strategie / Varianta</th><th>DSR (N pokusů)</th><th>MCPT p</th><th>CPCV OOS Sh (% kladných)</th><th>corr vs E0</th><th>Martin / Ulcer</th></tr></thead><tbody><tr><td><b>E0 2-větvový základ</b></td><td>0.9996 (N=5)</td><td>0.0005</td><td>1.51 (97.8%)</td><td>+1.000</td><td>4.48 / $1,323</td></tr><tr><td><b>3B-NA samostatně (2 MNQ)</b></td><td>0.9937 (N=5)</td><td>0.0025</td><td class="pos">1.16 (100.0%)</td><td class="pos">+0.190</td><td>5.45 / $1,343</td></tr><tr><td>Combo E 3-větve <code>HOLD 3B</code> (2R/5R)</td><td>0.9984 (N=5)</td><td>0.0005</td><td>1.34 (97.8%)</td><td>+0.551</td><td>6.08 / $1,496</td></tr><tr><td><b>Combo E 3-větve <code>HOLD 3B</code> · Full 3.0R ★</b></td><td class="pos"><b>0.995 (N=5)</b></td><td class="pos"><b>0.0010</b></td><td class="pos"><b>Sh 1.52 · PF 1.29</b></td><td>—</td><td class="pos"><b>6/6 zisk. let</b></td></tr><tr><td>Combo E 3-větve <code>HOLD 3B</code> + B1</td><td class="pos">0.9998 (N=5)</td><td>0.0005</td><td class="pos">1.60 (100.0%)</td><td>+0.494</td><td class="pos">8.06 / $1,286</td></tr><tr><td>Combo D základ (1 NQ)</td><td>0.9976 (N=2)</td><td>0.0030</td><td>1.13 (84.4%)</td><td>+0.857</td><td>2.04 / $11,683</td></tr><tr><td>Combo D + B1 <code>0.16%</code> (1 NQ)</td><td class="pos">1.0000 (N=2)</td><td>0.0005</td><td class="pos">1.54 (88.9%)</td><td>+0.700</td><td class="pos">6.22 / $4,714</td></tr></tbody>',
+  note_na3: '<b>Proč vyhrál režim <code>HOLD 3B</code> a odstranil slabinu IS 2022–2023:</b><br><ul class="tight"><li><b>Atribuce Full 3.0R (5R · Živě <code>b311261</code>):</b> <code>v4.2</code> 1 255 obch. (<code>+$19,108</code>), <code>MR-B</code> 211 obch. (<code>+$6,698</code>), <b><code>3B-NA</code> 810 obch. (<code>+$30,508</code>)</b> — +31 průlomů / <b><code>+$9,902</code></b> oproti Partial 2R/5R (779 obch., <code>+$20,606</code>) díky rychlejšímu uvolňování slotu!</li><li><b>Původní 2R/5R atribuce bez překryvu (5R):</b> <code>v4.2</code> 1 215 obch. (<code>+$20,757</code> · PF 1.256), <code>MR-B</code> 200 obch. (<code>+$5,411</code> · PF 1.516), <code>3B-NA</code> 779 obch. (<code>+$20,606</code> · PF 1.207).</li><li><b>Diagnostika brány:</b> Skupina E Hansen SPA <code>t=3.904, p=0.003</code> (PBO <code>0.3111</code> napříč 5 korelovanými variantami Combo E, medián logit <code>+0.847</code>); skupina D PBO <code>0.1556</code> (SPA <code>p=0.001</code>).</li></ul>',
   note_regime: '<b>Aktualizovaná poznámka k režimu (po nasazení <code>3B-NA</code>):</b> Před nasazením <code>3B-NA</code> neměl samotný trend <code>v4.2</code> na rozdělení <code>2021–2024</code> IS v Combo D prakticky žádnou alfu (<code>+$19</code>), protože fixní <code>min_atr=22</code> odfiltroval <b>94.3 % svíček roku 2023</b> při NQ okolo <code>14.7k</code>. Integrace <b>škálově invariantní větve <code>3B-NA</code></b> (procentní pásma šumu + IS-zmrazený HAR-RV) přímo vyřešila IS/režimovou závislost Combo E — zvedla IS z <code>+$5,813 → +$17,657</code> a zajistila kladný výsledek ve <b>všech 6 letech (2021–2026)</b> (<code>2022: +$6,350</code>, <code>2023: +$1,110</code>). *Odebrat 3 zpožděné filtry: <code>use_pdh_pdl_guard</code>, <code>require_trend_ema_alignment</code>, <code>max_opposing_wick_ratio</code>.',
-  sec6_h2: '6. Kompletní audit živého IBKR Paper tradingu (<code>9. 11. – 11. 12. 2026</code> · 139 záznamů)',
-  sec6_sub: 'Dvě zřetelné fáze Paper exekuce: toxická pre-P1 latence / ztráty v Pre-Marketu (9.–20. 11.) oproti zpřísněné mikrostruktuře po <code>9e0f7c7</code> (23. 11. – 11. 12.).',
-  era_tbl: '<thead><tr><th colspan="6">Výkonnost IBKR Paper podle éry &amp; retrospektivní replay Candidate B1</th></tr><tr><th>Éra / Výřez</th><th>Bot</th><th>Obchody (V/P)</th><th>WR / PF</th><th>Čisté PnL</th><th>Max DD</th></tr></thead><tbody><tr><td>Pre-P1 (9.–20. 11.)</td><td>Combo E</td><td>27 (7/20)</td><td>25.9% / 0.59</td><td class="neg">-$968.02</td><td>$1,293.70</td></tr><tr><td>Pre-P1 (9.–20. 11.)</td><td>Combo D</td><td>31 (11/20)</td><td>35.5% / 0.73</td><td class="neg">-$3,684.50</td><td>$6,073.00</td></tr><tr><td>Po 9e0f7c7 (23. 11.–4. 12.)</td><td>Combo E / D</td><td>25 / 27</td><td>1.20 / 1.35 PF</td><td class="pos">+$443.50 / +$3,773.50</td><td>$633 / $2,563</td></tr><tr><td>FOMC týden (7.–11. 12.)</td><td>Combo E / D</td><td>13 / 16</td><td>0.47 / 0.77 PF</td><td class="neg">-$587.50 / -$1,452.00</td><td>$920 / $4,231</td></tr><tr><td><b>Po 9e0f7c7 Strict (&gt;=24. 11.)</b></td><td><b>Combo E / D</b></td><td><b>36 / 41</b></td><td><b>1.06 / 1.25 PF</b></td><td class="pos"><b>+$183.38 / +$3,940.50</b></td><td>$1,553 / $6,175</td></tr><tr><td>Po 9e0f7c7 (&gt;=23. 11.)</td><td>Combo E / D</td><td>38 / 43</td><td>0.96 / 1.14 PF</td><td><span class="neg">-$144.00</span> / <span class="pos">+$2,321.50</span></td><td>$1,553 / $6,175</td></tr><tr><td><b>s Candidate B1 (&gt;=23. 11.)</b></td><td><b>Combo E / D</b></td><td><b>32 / 37</b></td><td><b>1.18 / 1.47 PF</b></td><td class="pos"><b>+$461.64 / +$6,183.50</b></td><td><b>$982 / $3,252</b></td></tr><tr><td>Celkem za celou dobu (9. 11.–11. 12.)</td><td>Combo E / D</td><td>65 / 74</td><td>0.81 / 0.96 PF</td><td class="neg">-$1,112.02 / -$1,363.00</td><td>$1,820 / $7,692</td></tr></tbody>',
+  sec6_h2: '6. Kompletní audit IBKR Paper tradingu (<code>9. 11. – 18. 12. 2026</code> · 157 záznamů · NQ+ES)',
+  sec6_sub: 'Tři fáze: toxická pre-P1 latence/PM (9.–20. 11.), zpřísněná mikrostruktura po <code>9e0f7c7</code> (23. 11. – 11. 12.) a týden T6 se <code>3B-NA</code> + živým <code>ES Tandemem</code> (14.–18. 12.). Interaktivní detail 157 obchodů viz <a href="/paper.html" style="color:var(--cyan)">/paper.html</a>.',
+  era_tbl: '<thead><tr><th colspan="6">Výkonnost IBKR Paper podle éry &amp; retrospektivní replay Candidate B1</th></tr><tr><th>Éra / Výřez</th><th>Bot</th><th>Obchody (V/P)</th><th>WR / PF</th><th>Čisté PnL</th><th>Max DD</th></tr></thead><tbody><tr><td>Pre-P1 (9.–20. 11.)</td><td>Combo E</td><td>27 (7/20)</td><td>25.9% / 0.59</td><td class="neg">-$968.02</td><td>$1,293.70</td></tr><tr><td>Pre-P1 (9.–20. 11.)</td><td>Combo D</td><td>31 (11/20)</td><td>35.5% / 0.73</td><td class="neg">-$3,684.50</td><td>$6,073.00</td></tr><tr><td>Po 9e0f7c7 (23. 11.–4. 12.)</td><td>Combo E / D</td><td>25 / 27</td><td>1.20 / 1.35 PF</td><td class="pos">+$443.50 / +$3,773.50</td><td>$633 / $2,563</td></tr><tr><td>FOMC týden T5 (7.–11. 12.)</td><td>Combo E / D</td><td>13 / 16</td><td>0.47 / 0.77 PF</td><td class="neg">-$587.50 / -$1,451.68</td><td>$920 / $4,231</td></tr><tr><td><b>T6 3B-NA + ES (14.–18. 12.)</b></td><td><b>E / D / ES</b></td><td><b>7 / 7 / 4</b></td><td><b>1.57 / 1.94 / ∞ PF</b></td><td class="pos"><b>+$593.92 / +$2,083.64 / +$1,984.14</b></td><td>$1,038 / $1,629 / $0</td></tr><tr><td><b>Po 9e0f7c7 Strict (&gt;=24. 11.)</b></td><td><b>E / D / ES</b></td><td><b>43 / 48 / 4</b></td><td><b>1.19 / 1.34 / ∞ PF</b></td><td class="pos"><b>+$777.30 / +$6,024.96 / +$1,984.14</b></td><td>$2,258 / $6,174 / $0</td></tr><tr><td>Po 9e0f7c7 (&gt;=23. 11.)</td><td>E / D / ES</td><td>45 / 50 / 4</td><td>1.10 / 1.23 / ∞ PF</td><td class="pos">+$449.92 / +$4,406.00 / +$1,984.14</td><td>$2,258 / $6,174 / $0</td></tr><tr><td>Retro B1 replay (23. 11.–11. 12.)</td><td>Combo E / D</td><td>32 / 37</td><td>1.18 / 1.47 PF</td><td class="pos">+$461.64 / +$6,183.50</td><td>$982 / $3,252</td></tr><tr><td><b>Celkem od startu (9. 11.–18. 12.)</b></td><td><b>Všichni 4 (157)</b></td><td><b>72 / 81 / 4</b></td><td><b>0.92 / 1.02 / ∞ PF</b></td><td class="pos"><b>+$2,188.16</b> (E -$518 / D +$722 / ES +$1,984)</td><td>$2,475 / $7,691 / $0</td></tr></tbody>',
   micro_tbl: '<thead><tr><th colspan="4">Mikrostruktura exekuce &amp; směr po nasazení 9e0f7c7 (23. 11. – 11. 12.)</th></tr><tr><th>Dimenze</th><th>Combo E (38 obchodů)</th><th>Combo D (43 obchodů)</th><th>Poznámky</th></tr></thead><tbody><tr><td><b>Vstupní skluz vs signál</b></td><td class="pos">-1.197 b. prům.</td><td class="pos">-0.959 b. prům.</td><td>Příznivé fills na pullbacku omezené ±2b. LMT</td></tr><tr><td><b>Latence Odeslání → Fill</b></td><td>1.10s med (max 55.75s)</td><td>2.07s med (max 59.60s)</td><td>Před 9e0f7c7 bylo maximum 254.58s</td></tr><tr><td><b>Zrušené vstupy / bloky</b></td><td>7 zruš. / 119 blok.</td><td>7 zruš. / 101 blok.</td><td>0 stale fillů, 0 osiřelých stopů</td></tr><tr><td><b>LONG obchody</b></td><td>24 (45.8% · PF 1.40 · <span class="pos">+$813.94</span>)</td><td>28 (50.0% · PF 1.66 · <span class="pos">+$6,699.00</span>)</td><td>Táhnou veškerou kladnou očekávanou hodnotu</td></tr><tr><td><b>SHORT obchody</b></td><td>14 (35.7% · PF 0.28 · <span class="neg">-$957.94</span>)</td><td>15 (40.0% · PF 0.36 · <span class="neg">-$4,377.50</span>)</td><td>Hlavní brzda celkové výkonnosti</td></tr><tr><td><b>B1 High-Vol SHORTy (≥0.20%)</b></td><td>6 (1V/5P · PF 0.24 · <span class="neg">-$605.64</span>)</td><td>6 (2V/4P · PF 0.01 · <span class="neg">-$3,862.00</span>)</td><td>Potvrzeno na 5R, 2R i živých datech</td></tr></tbody>',
   ledger_thead: '<tr><th>Datum</th><th>Éra buildu</th><th>E Obch.</th><th>E Denní PnL</th><th>E Kum. PnL</th><th>D Obch.</th><th>D Denní PnL</th><th>D Kum. PnL</th></tr>',
-  sec7_sub: '<code>3B-NA</code> (HOLD 3B) a <code>validation_gate.py</code> nyní běží živě v Combo E (<code>MNQH7 · f7baa27</code>); <code>v4.2</code>/<code>MR-B</code> a Combo D zůstávají zmrazené pro páteční bránu 18.–19. 12.:',
+  sec7_sub: 'Všichni 4 Paper boti (<code>MNQH7</code> 3-Slv Full <code>3.0R</code> · <code>NQH7</code> · <code>MESH7</code>/<code>ESH7</code>) i hybridní feed IBKR+TV (<code>b311261</code>) jsou <b>zmraženi na 6 týdnů</b> do rozhodovací brány pro reálný kapitál dne <b>30. 1. 2027</b>:',
   opt_a_card: '<h3 style="margin-top:0;color:var(--green)">Varianta A · Nasadit Candidate B1 ★</h3><p class="mut">Blokovat <code>SHORT</code> vstupy nad ověřeným stropem ATR% napříč širokou plošinou <code>0.16%–0.20%</code> při zachování <code>LONG</code> a všech ostatních filtrů beze změny.</p><ul class="tight"><li>Retrospektivní Paper replay (<code>0.20%</code>) ubírá 6 obchodů/bot a ušetřil by <b>+$605.64</b> (E) &amp; <b>+$3,862.00</b> (D) na ztrátách.</li><li>Napříč 5R backtesty zvedá <code>0.16%</code> Combo D na <code>+$150,719</code> (DD <code>$15,172</code>) a mění <b>všech 6/6 let na ziskové</b> u obou botů.</li></ul>',
   opt_b_card: '<h3 style="margin-top:0;color:var(--cyan)">Varianta B · B1 + Zjednodušení + %-SL</h3><p class="mut">Zkombinovat <code>Candidate B1</code> s odebráním 3 zátěžových filtrů (IS+OOS) a převodem <code>max_stop_points</code> na <code>0.17% / 0.20%</code>.</p><ul class="tight"><li>Odstraňuje nafukování fixních stopů při poklesu NQ zpět k <code>15k</code> nebo růstu nad <code>35k</code>.</li><li>Snižuje složitost strategie a současně zvyšuje IS i OOS Sharpe.</li></ul>',
   opt_c_card: '<h3 style="margin-top:0;color:var(--amber)">Varianta C · Vyčkat &amp; CME Level 1</h3><p class="mut">Nasbírat více dopředných svíček na <code>MNQH7</code>/<code>NQH7</code> a dořešit zbývající nízko-prioritní detaily mikrostruktury před reálným kapitálem.</p><ul class="tight"><li>Předplatné real-time dat IBKR CME Level 1 zcela odstraní šev mezi 10m TradingView proxy a CME.</li><li>Čistě sjednotí částečná vyplnění split-bracketu u Combo E.</li></ul>',
-  footer_html: 'Vygenerováno 2026-12-13 z <code>algo_complete_analysis_20261212.md</code>, <code>v42_report_data.json</code> (139 Paper záznamů do 11. 12.), <code>eval_timeframes_5y.json</code>, <code>b1_plateau_and_1m_replay.json</code> a <code>combo_e_3sleeve_analysis.json</code> · Živý commit <code>f7baa27</code> (<code>40/40 pytest</code> · 3-větvový Combo E + <code>validation_gate.py</code>).'
+  footer_html: 'Aktualizováno 2026-12-19 z <code>algo_complete_analysis_20261212.md</code>, 157 ověřených IBKR Paper záznamů (<code>9. 11. – 18. 12.</code> · viz <a href="/paper.html" style="color:var(--cyan)">/paper.html</a>), <code>eval_timeframes_5y.json</code>, <code>b1_plateau_and_1m_replay.json</code> a 5R auditu Full <code>3.0R</code> vs Partial <code>2R/5R</code> · Živý commit <code>b311261</code> (<code>43/43 NQ + 13/13 ES pytest</code> · <code>--no-partial-tp</code> + IBKR/TV Hybrid Feed).'
 };
 
 let y5Chart, tfChart, b1PlatChart, na3Chart, liveEqChart, liveWkChart;
@@ -907,7 +929,7 @@ function drawNa3(mode) {
         labels: P.y5_yearly.years,
         datasets: [
           { label: cz ? 'Combo E 2-větve' : 'Combo E 2-Sleeve', data: P.y5_yearly.E, backgroundColor: 'rgba(148,163,184,0.58)', borderRadius: 5 },
-          { label: cz ? 'Combo E 3-větve HOLD 3B ★' : 'Combo E 3-Sleeve HOLD 3B ★', data: P.y5_yearly.E3, backgroundColor: 'rgba(34,197,94,0.82)', borderRadius: 5 }
+          { label: cz ? 'Combo E 3-větve Full 3.0R ★' : 'Combo E 3-Sleeve Full 3.0R ★', data: P.y5_yearly.E3, backgroundColor: 'rgba(34,197,94,0.82)', borderRadius: 5 }
         ]
       },
       options: { responsive: true, maintainAspectRatio: false, scales: { y: { ticks: { callback: v => '$' + v.toLocaleString() } } } }
@@ -968,8 +990,8 @@ function drawY5(c) {
       labels: P.y5_yearly.years,
       datasets: [{
         label: cz
-          ? (c === 'E3' ? 'Combo E 3-větve HOLD 3B ($)' : (c === 'E' ? 'Combo E 2-větve čisté PnL ($)' : 'Combo D čisté PnL ($)'))
-          : (c === 'E3' ? 'Combo E 3-Sleeve HOLD 3B ($)' : (c === 'E' ? 'Combo E 2-Sleeve Net PnL ($)' : 'Combo D Net PnL ($)')),
+          ? (c === 'E3' ? 'Combo E 3-větve Full 3.0R ($)' : (c === 'E' ? 'Combo E 2-větve čisté PnL ($)' : 'Combo D čisté PnL ($)'))
+          : (c === 'E3' ? 'Combo E 3-Sleeve Full 3.0R ($)' : (c === 'E' ? 'Combo E 2-Sleeve Net PnL ($)' : 'Combo D Net PnL ($)')),
         data: vals,
         backgroundColor: vals.map(v => v >= 0 ? 'rgba(34,197,94,0.75)' : 'rgba(239,68,68,0.75)'),
         borderRadius: 6
@@ -1013,7 +1035,7 @@ function drawLiveEq(c) {
   const cz = STATE.lang === 'cz';
   const labels = P.live_days.map(r => r.date.slice(5));
   const vals = P.live_days.map(r => c === 'E' ? r.e_cum : r.d_cum);
-  const pts = P.live_days.map(r => r.date === '2026-11-24' ? '#38bdf8' : (r.date === '2026-12-08' ? '#f59e0b' : (c === 'E' ? '#22c55e' : '#a78bfa')));
+  const pts = P.live_days.map(r => r.date === '2026-11-24' ? '#38bdf8' : (r.date === '2026-12-08' ? '#f59e0b' : (r.date === '2026-12-14' ? '#a78bfa' : (r.date === '2026-12-17' ? '#06b6d4' : (c === 'E' ? '#22c55e' : '#a78bfa')))));
   if (liveEqChart) liveEqChart.destroy();
   liveEqChart = new Chart(document.getElementById('liveEqChart'), {
     type: 'line',
@@ -1036,6 +1058,9 @@ function drawLiveEq(c) {
               const d = P.live_days[ctx.dataIndex].date;
               if (d === '2026-11-24') return cz ? '★ Zpřísnění 9e0f7c7 živě' : '★ 9e0f7c7 Hardening Live';
               if (d === '2026-12-08') return cz ? '★ Nasazeny Tier-1 bezpečnostní opravy' : '★ Tier-1 Safety Fixes Deployed';
+              if (d === '2026-12-14') return cz ? '★ 3B-NA živě (Combo E 3-větve)' : '★ 3B-NA Live (3-Sleeve Combo E)';
+              if (d === '2026-12-17') return cz ? '★ 3B-NA +$1,332 & ES Tandem živě' : '★ 3B-NA +$1,332 & ES Live';
+              if (d === '2026-12-18') return cz ? '★ IBKR+TV hybridní feed nasazen' : '★ IBKR+TV Hybrid Feed Deployed';
               return '';
             }
           }
@@ -1052,7 +1077,7 @@ function drawLiveWk(mode) {
   if (liveWkChart) liveWkChart.destroy();
   if (mode === 'wk') {
     const labels = cz
-      ? ['T1 (9.–13. 11.)', 'T2 (16.–20. 11.)', 'T3 (23.–27. 11.)', 'T4 (30. 11.–4. 12.)', 'T5 (7.–11. 12.)']
+      ? ['T1 (9.–13. 11.)', 'T2 (16.–20. 11.)', 'T3 (23.–27. 11.)', 'T4 (30. 11.–4. 12.)', 'T5 (7.–11. 12.)', 'T6 (14.–18. 12.)']
       : P.live_weeks.map(w => w.label);
     liveWkChart = new Chart(document.getElementById('liveWkChart'), {
       type: 'bar',

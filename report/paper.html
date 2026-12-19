@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Paper Live Portfolio (6T · 157 Trades) — NQ + ES · Nov 09 – Dec 18, 2026</title>
+  <style>
+:root {
+  --background: #0b0f17;
+  --card: #121826;
+  --card-border: #1e2940;
+  --border: #243049;
+  --foreground: #e6ebf5;
+  --muted-foreground: #8a96b0;
+  --placeholder: #64748b;
+  --primary: #3b82f6;
+  --primary-foreground: #ffffff;
+  --secondary: #182032;
+  --secondary-foreground: #e2e8f0;
+  --success: #22c55e;
+  --error: #ef4444;
+  --warning: #f59e0b;
+  --chart-1: #3b82f6;
+  --chart-2: #a78bfa;
+  --chart-3: #06b6d4;
+  --chart-4: #22c55e;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+button, select, input { font-family: inherit; color: inherit; background: transparent; }
+button { border-style: solid; }
+table { width: 100%; border-collapse: collapse; }
+th, td { vertical-align: middle; }
+h1, h2, h3, p { margin: 0; }
+.antialiased { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+.chart-wrap { position: relative; width: 100%; }
+canvas { display: block; width: 100%; }
+.tooltip-box {
+  position: fixed;
+  pointer-events: none;
+  z-index: 50;
+  opacity: 0;
+  transition: opacity 0.08s ease;
+  max-width: 300px;
+}
+.sort-btn { cursor: pointer; user-select: none; }
+.sort-btn:hover { color: var(--foreground); }
+
+/* Layout */
+.max-w-7xl { max-width: 1400px; }
+.mx-auto { margin-left: auto; margin-right: auto; }
+.min-w-0 { min-width: 0; }
+.w-full { width: 100%; }
+.w-2 { width: 0.5rem; }
+.w-2\.5 { width: 0.625rem; }
+.w-3 { width: 0.75rem; }
+.h-0\.5 { height: 2px; }
+.h-2 { height: 0.5rem; }
+.h-2\.5 { height: 0.625rem; }
+.shrink-0 { flex-shrink: 0; }
+.overflow-x-auto { overflow-x: auto; }
+.hidden { display: none; }
+.block { display: block; }
+.inline-block { display: inline-block; }
+.inline-flex { display: inline-flex; }
+.flex { display: flex; }
+.flex-col { flex-direction: column; }
+.flex-wrap { flex-wrap: wrap; }
+.items-center { align-items: center; }
+.items-end { align-items: flex-end; }
+.justify-between { justify-content: space-between; }
+.grid { display: grid; }
+.grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+
+/* Spacing */
+.gap-1 { gap: 0.25rem; }
+.gap-1\.5 { gap: 0.375rem; }
+.gap-2 { gap: 0.5rem; }
+.gap-2\.5 { gap: 0.625rem; }
+.gap-3 { gap: 0.75rem; }
+.gap-4 { gap: 1rem; }
+.gap-x-4 { column-gap: 1rem; }
+.gap-y-1 { row-gap: 0.25rem; }
+.space-y-1 > :not(:first-child) { margin-top: 0.25rem; }
+.space-y-1\.5 > :not(:first-child) { margin-top: 0.375rem; }
+.space-y-3 > :not(:first-child) { margin-top: 0.75rem; }
+.space-y-5 > :not(:first-child) { margin-top: 1.25rem; }
+.p-0\.5 { padding: 0.125rem; }
+.p-3\.5 { padding: 0.875rem; }
+.p-4 { padding: 1rem; }
+.px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+.px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+.px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+.px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+.px-4 { padding-left: 1rem; padding-right: 1rem; }
+.py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+.py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+.py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+.py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+.py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+.py-5 { padding-top: 1.25rem; padding-bottom: 1.25rem; }
+.py-8 { padding-top: 2rem; padding-bottom: 2rem; }
+.pb-1 { padding-bottom: 0.25rem; }
+.pb-4 { padding-bottom: 1rem; }
+.pt-2 { padding-top: 0.5rem; }
+.pt-4 { padding-top: 1rem; }
+.pl-2 { padding-left: 0.5rem; }
+.pr-3 { padding-right: 0.75rem; }
+.mb-1 { margin-bottom: 0.25rem; }
+.mt-1 { margin-top: 0.25rem; }
+.ml-1 { margin-left: 0.25rem; }
+.ml-auto { margin-left: auto; }
+.mr-1 { margin-right: 0.25rem; }
+.mr-1\.5 { margin-right: 0.375rem; }
+.mr-2 { margin-right: 0.5rem; }
+
+/* Borders & Radii */
+.border { border: 1px solid var(--border); }
+.border-b { border-bottom: 1px solid var(--border); }
+.border-t { border-top: 1px solid var(--border); }
+.border-\[var\(--border\)\] { border-color: var(--border); }
+.border-\[var\(--card-border\)\] { border-color: var(--card-border); }
+.border-collapse { border-collapse: collapse; }
+.divide-y > :not(:first-child) { border-top: 1px solid var(--card-border); }
+.divide-\[var\(--card-border\)\] > :not(:first-child) { border-top-color: var(--card-border); }
+.rounded { border-radius: 0.25rem; }
+.rounded-sm { border-radius: 0.125rem; }
+.rounded-md { border-radius: 0.375rem; }
+.rounded-lg { border-radius: 0.5rem; }
+.rounded-xl { border-radius: 0.75rem; }
+.rounded-full { border-radius: 9999px; }
+.shadow-lg { box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45); }
+
+/* Colors */
+.bg-\[var\(--background\)\] { background-color: var(--background); }
+.bg-\[var\(--card\)\] { background-color: var(--card); }
+.bg-\[var\(--primary\)\] { background-color: var(--primary); }
+.bg-\[var\(--secondary\)\] { background-color: var(--secondary); }
+.text-\[var\(--foreground\)\] { color: var(--foreground); }
+.text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+.text-\[var\(--primary-foreground\)\] { color: var(--primary-foreground); }
+.text-\[var\(--secondary-foreground\)\] { color: var(--secondary-foreground); }
+.text-\[var\(--success\)\] { color: var(--success); }
+.text-\[var\(--error\)\] { color: var(--error); }
+.placeholder-\[var\(--placeholder\)\]::placeholder { color: var(--placeholder); }
+
+/* Typography */
+.font-sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
+.font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+.font-medium { font-weight: 500; }
+.font-semibold { font-weight: 600; }
+.font-bold { font-weight: 700; }
+.text-xs { font-size: 0.75rem; line-height: 1rem; }
+.text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+.text-base { font-size: 1rem; line-height: 1.5rem; }
+.text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+.text-left { text-align: left; }
+.text-center { text-align: center; }
+.text-right { text-align: right; }
+.tracking-tight { letter-spacing: -0.02em; }
+.leading-tight { line-height: 1.25; }
+.leading-relaxed { line-height: 1.625; }
+.tabular-nums { font-variant-numeric: tabular-nums; }
+.whitespace-nowrap { white-space: nowrap; }
+.align-middle { vertical-align: middle; }
+
+/* States */
+.cursor-pointer { cursor: pointer; }
+.transition-colors { transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease; }
+.hover\:bg-\[var\(--background\)\]:hover { background-color: var(--background); }
+.hover\:bg-\[var\(--secondary\)\]:hover { background-color: var(--secondary); }
+.hover\:opacity-80:hover { opacity: 0.8; }
+.focus\:outline-none:focus { outline: none; }
+.focus\:ring-1:focus { box-shadow: 0 0 0 1px var(--primary); }
+.focus\:ring-\[var\(--primary\)\]:focus { box-shadow: 0 0 0 1px var(--primary); }
+
+/* Responsive */
+@media (min-width: 640px) {
+  .sm\:flex-row { flex-direction: row; }
+  .sm\:items-center { align-items: center; }
+  .sm\:items-end { align-items: flex-end; }
+  .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sm\:p-4 { padding: 1rem; }
+  .sm\:px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+  .sm\:py-6 { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+  .sm\:text-2xl { font-size: 1.5rem; line-height: 2rem; }
+  .sm\:text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+  .sm\:w-56 { width: 14rem; }
+}
+@media (min-width: 1024px) {
+  .lg\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lg\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .lg\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .lg\:col-span-5 { grid-column: span 5 / span 5; }
+  .lg\:col-span-7 { grid-column: span 7 / span 7; }
+}
+@media (min-width: 1280px) {
+  .xl\:grid-cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .xl\:inline { display: inline; }
+}
+
+/* Nice scrollbars */
+::-webkit-scrollbar { height: 7px; width: 7px; }
+::-webkit-scrollbar-track { background: var(--background); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+</style>
+  <style>
+    body { margin: 0; padding: 0; }
+    .chart-wrap { position: relative; width: 100%; }
+    canvas { display: block; width: 100%; }
+    .tooltip-box {
+      position: fixed;
+      pointer-events: none;
+      z-index: 50;
+      opacity: 0;
+      transition: opacity 0.08s ease;
+      max-width: 300px;
+    }
+    .sort-btn { cursor: pointer; user-select: none; }
+    .sort-btn:hover { color: var(--foreground); }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-w-0">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 sm:py-6 space-y-5">
+
+    <!-- Header -->
+    <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-[var(--border)]">
+      <div class="space-y-1 min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">
+            PAPER TRADING · DUA502317
+          </span>
+          <span class="text-xs text-[var(--muted-foreground)] font-mono">Nov 09 – Dec 18, 2026 (6 weeks · 30 weekdays)</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--foreground)]">
+          Full Inception Performance — NQ + ES Combined Portfolio
+        </h1>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+          Complete forward paper track record from bot launch through Dec 18, 2026 across NQ Combo E (2 MNQ), NQ Combo D (1 NQ), and ES Tandem (2 MES &amp; 1 ES).
+        </p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="filterSummaryBadge" class="text-xs font-mono text-[var(--muted-foreground)] bg-[var(--card)] border border-[var(--border)] rounded-lg px-3 py-1.5">
+          157 trades shown
+        </span>
+        <button id="resetBtn" type="button" class="text-xs font-medium px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition-colors cursor-pointer">
+          Reset Filters
+        </button>
+      </div>
+    </header>
+
+    <!-- Multi-row Filter Panel -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:p-4 space-y-3">
+      <!-- Era Presets -->
+      <div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap pb-1" id="eraFilters">
+        <span class="text-xs text-[var(--muted-foreground)] mr-1 shrink-0 font-medium">Era:</span>
+        <button data-era="all" class="pill-era px-3 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer">Full Inception (Nov 09–Dec 18)</button>
+        <button data-era="post_fix" class="pill-era px-3 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer">Post-v4.2 Fix (Nov 24–Dec 18)</button>
+        <button data-era="last_3w" class="pill-era px-3 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer">Last 3 Weeks (Nov 30–Dec 18)</button>
+        <button data-era="combo_era" class="pill-era px-3 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer">3B-NA + ES Era (Dec 14–18)</button>
+        <button data-era="pre_fix" class="pill-era px-3 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer">Pre-Fix Legacy (Nov 09–23)</button>
+      </div>
+
+      <!-- Portfolio / Bot Selector -->
+      <div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap pt-2 border-t border-[var(--card-border)] pb-1" id="botFilters">
+        <span class="text-xs text-[var(--muted-foreground)] mr-1 shrink-0 font-medium">Portfolio:</span>
+        <button data-bot="all" class="pill-bot px-3 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer">All 4 Bots (NQ+ES)</button>
+        <button data-bot="nq_combined" class="pill-bot px-3 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer">NQ Combined (E+D)</button>
+        <button data-bot="combo_e" class="pill-bot px-3 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer">Combo E (2 MNQ)</button>
+        <button data-bot="combo_d" class="pill-bot px-3 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer">Combo D (1 NQ)</button>
+        <button data-bot="es_tandem" class="pill-bot px-3 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer">ES Tandem (MES+ES)</button>
+        <button data-bot="micro_combo" class="pill-bot px-3 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer">Micro (2 MNQ+2 MES)</button>
+        <button data-bot="full_combo" class="pill-bot px-3 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer">Full-Size (1 NQ+1 ES)</button>
+      </div>
+
+      <!-- Week, Sleeve, Direction -->
+      <div class="flex flex-wrap items-center gap-3 pt-2 border-t border-[var(--card-border)]">
+        <label class="flex items-center gap-2 text-xs text-[var(--muted-foreground)]">
+          Week
+          <select id="weekSelect" class="text-xs bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-1 focus:outline-none focus:ring-1 focus:ring-[var(--primary)]">
+            <option value="all">All Weeks in Era</option>
+            <option value="W1">W1 · Nov 09–13</option>
+            <option value="W2">W2 · Nov 16–20</option>
+            <option value="W3">W3 · Nov 23–27</option>
+            <option value="W4">W4 · Nov 30–Dec 04</option>
+            <option value="W5">W5 · Dec 07–11</option>
+            <option value="W6">W6 · Dec 14–18</option>
+          </select>
+        </label>
+
+        <label class="flex items-center gap-2 text-xs text-[var(--muted-foreground)]">
+          Sleeve
+          <select id="sleeveSelect" class="text-xs bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-1 focus:outline-none focus:ring-1 focus:ring-[var(--primary)]">
+            <option value="all">All Sleeves</option>
+            <option value="v4.2">v4.2 (Trend/ORB)</option>
+            <option value="3B-NA">3B-NA (NQ Noise Area)</option>
+            <option value="3B_NoiseArea_VS">3B_NoiseArea_VS (ES)</option>
+          </select>
+        </label>
+
+        <div class="flex items-center gap-1.5" id="dirFilters">
+          <span class="text-xs text-[var(--muted-foreground)]">Direction:</span>
+          <button data-dir="all" class="pill-dir px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer">All</button>
+          <button data-dir="LONG" class="pill-dir px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer">LONG</button>
+          <button data-dir="SHORT" class="pill-dir px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer">SHORT</button>
+        </div>
+
+        <div id="activeDayPill" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)]">
+          <span id="activeDayText">Day: —</span>
+          <button id="clearDayBtn" type="button" class="ml-1 font-bold hover:opacity-80 cursor-pointer" aria-label="Clear day filter">&times;</button>
+        </div>
+
+        <span class="text-xs text-[var(--muted-foreground)] ml-auto hidden xl:inline">
+          Click any Daily PnL bar to isolate that day.
+        </span>
+      </div>
+    </section>
+
+    <!-- KPI Strip -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1">
+        <div class="text-xs text-[var(--muted-foreground)]">Net PnL</div>
+        <div id="kpiNetPnl" class="text-xl font-semibold font-mono tabular-nums">$0.00</div>
+        <div id="kpiNetSub" class="text-xs text-[var(--muted-foreground)] font-mono">—</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1">
+        <div class="text-xs text-[var(--muted-foreground)]">Trades (W / L)</div>
+        <div id="kpiTrades" class="text-xl font-semibold font-mono tabular-nums">0</div>
+        <div id="kpiWL" class="text-xs text-[var(--muted-foreground)] font-mono">0W / 0L</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1">
+        <div class="text-xs text-[var(--muted-foreground)]">Win Rate</div>
+        <div id="kpiWinRate" class="text-xl font-semibold font-mono tabular-nums">0.0%</div>
+        <div id="kpiExpectancy" class="text-xs text-[var(--muted-foreground)] font-mono">Avg W/L: —</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1">
+        <div class="text-xs text-[var(--muted-foreground)]">Profit Factor</div>
+        <div id="kpiPF" class="text-xl font-semibold font-mono tabular-nums">0.00</div>
+        <div id="kpiGross" class="text-xs text-[var(--muted-foreground)] font-mono">GP/GL: —</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1">
+        <div class="text-xs text-[var(--muted-foreground)]">Max Drawdown</div>
+        <div id="kpiMaxDD" class="text-xl font-semibold font-mono tabular-nums">$0.00</div>
+        <div id="kpiPeakEq" class="text-xs text-[var(--muted-foreground)] font-mono">Peak: —</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1">
+        <div class="text-xs text-[var(--muted-foreground)]">Best / Worst Trade</div>
+        <div id="kpiBest" class="text-base font-semibold font-mono tabular-nums leading-tight">—</div>
+        <div id="kpiWorst" class="text-xs font-mono tabular-nums">—</div>
+      </div>
+    </section>
+
+    <!-- Charts Row -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Equity & Drawdown Chart -->
+      <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold text-[var(--foreground)]">Cumulative Equity &amp; Milestones</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Dashed lines mark v4.2 Fix (Nov 24), 3B-NA (Dec 14), and ES Live (Dec 17)</p>
+          </div>
+          <div class="flex items-center gap-1 bg-[var(--background)] border border-[var(--border)] rounded-lg p-0.5 text-xs shrink-0">
+            <button id="eqModeCombined" type="button" class="px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer">Combined</button>
+            <button id="eqModeNqEs" type="button" class="px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer">NQ vs ES</button>
+            <button id="eqModeOverlay" type="button" class="px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer">Per-Bot</button>
+          </div>
+        </div>
+        <div id="eqLegend" class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--muted-foreground)]"></div>
+        <div class="chart-wrap">
+          <canvas id="equityCanvas" height="285"></canvas>
+        </div>
+      </div>
+
+      <!-- Daily PnL Chart -->
+      <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold text-[var(--foreground)]">Daily Net PnL</h2>
+            <p id="dailySub" class="text-xs text-[var(--muted-foreground)]">All sessions in selected era (click to isolate)</p>
+          </div>
+          <span id="greenDaysBadge" class="text-xs font-mono text-[var(--muted-foreground)] bg-[var(--background)] border border-[var(--border)] rounded-lg px-2 py-0.5">
+            —
+          </span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="dailyCanvas" height="309"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Summary Breakdown Tables -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <!-- Weekly Progression W1–W6 -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-semibold text-[var(--foreground)]">Weekly Progression (W1–W6)</h2>
+          <span class="text-xs text-[var(--muted-foreground)]">Click a week row to filter</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse whitespace-nowrap">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                <th class="py-2 pr-3 font-medium">Week</th>
+                <th class="py-2 px-2 font-medium text-right">Trades</th>
+                <th class="py-2 px-2 font-medium text-right">Combo E</th>
+                <th class="py-2 px-2 font-medium text-right">Combo D</th>
+                <th class="py-2 px-2 font-medium text-right">ES Tandem</th>
+                <th class="py-2 pl-2 font-medium text-right">Combined</th>
+              </tr>
+            </thead>
+            <tbody id="weeklyTableBody" class="divide-y divide-[var(--card-border)] font-mono tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Portfolio & Sleeve Summary -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-semibold text-[var(--foreground)]">Portfolio &amp; Sleeve Summary</h2>
+          <span id="portScopeSub" class="text-xs text-[var(--muted-foreground)]">Selected Era / Week / Dir</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse whitespace-nowrap">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                <th class="py-2 pr-3 font-medium">Bot / Combo / Sleeve</th>
+                <th class="py-2 px-2 font-medium text-right">Trades</th>
+                <th class="py-2 px-2 font-medium text-right">WR</th>
+                <th class="py-2 px-2 font-medium text-right">PF</th>
+                <th class="py-2 px-2 font-medium text-right">Max DD</th>
+                <th class="py-2 pl-2 font-medium text-right">Net PnL</th>
+              </tr>
+            </thead>
+            <tbody id="botSleeveTableBody" class="divide-y divide-[var(--card-border)] font-mono tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trade Ledger Table -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div>
+          <h2 class="text-sm font-semibold text-[var(--foreground)]">Trade Ledger</h2>
+          <p id="ledgerCountSub" class="text-xs text-[var(--muted-foreground)]">Showing 157 of 157 trades</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-1 bg-[var(--background)] border border-[var(--border)] rounded-lg p-0.5 text-xs" id="outcomeFilters">
+            <button data-outcome="all" class="pill-outcome px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer">All</button>
+            <button data-outcome="win" class="pill-outcome px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer">Winners</button>
+            <button data-outcome="loss" class="pill-outcome px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer">Losers</button>
+          </div>
+          <input id="searchInput" type="search" placeholder="Search date, bot, sleeve, note..." class="text-xs bg-[var(--background)] text-[var(--foreground)] placeholder-[var(--placeholder)] border border-[var(--border)] rounded-lg px-3 py-1.5 w-full sm:w-56 focus:outline-none focus:ring-1 focus:ring-[var(--primary)]" />
+        </div>
+      </div>
+
+      <div class="overflow-x-auto border border-[var(--card-border)] rounded-lg">
+        <table class="w-full text-xs text-left border-collapse whitespace-nowrap">
+          <thead class="bg-[var(--background)] border-b border-[var(--border)] text-[var(--muted-foreground)]">
+            <tr>
+              <th class="py-2.5 px-3 font-medium sort-btn" data-sort="day">Date <span class="sort-ind" data-col="day"></span></th>
+              <th class="py-2.5 px-3 font-medium">Time (UTC)</th>
+              <th class="py-2.5 px-3 font-medium sort-btn" data-sort="bot_label">Bot <span class="sort-ind" data-col="bot_label"></span></th>
+              <th class="py-2.5 px-3 font-medium sort-btn" data-sort="sleeve">Sleeve <span class="sort-ind" data-col="sleeve"></span></th>
+              <th class="py-2.5 px-3 font-medium">Dir</th>
+              <th class="py-2.5 px-3 font-medium text-right sort-btn" data-sort="qty">Qty <span class="sort-ind" data-col="qty"></span></th>
+              <th class="py-2.5 px-3 font-medium text-right">Entry</th>
+              <th class="py-2.5 px-3 font-medium text-right">Exit</th>
+              <th class="py-2.5 px-3 font-medium text-right sort-btn" data-sort="net">Net PnL <span class="sort-ind" data-col="net"></span></th>
+              <th class="py-2.5 px-3 font-medium">Note / Reason</th>
+            </tr>
+          </thead>
+          <tbody id="ledgerBody" class="divide-y divide-[var(--card-border)]"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Footer Notes -->
+    <footer class="text-xs text-[var(--muted-foreground)] border-t border-[var(--border)] pt-4 space-y-1.5 leading-relaxed">
+      <p>
+        <strong class="text-[var(--foreground)]">Source &amp; Account:</strong> IBKR Paper Trading account <span class="font-mono">DUA502317</span>, exported directly from VPS production journals (<span class="font-mono">/root/nq_ibkr_bot/journal</span> &amp; <span class="font-mono">/root/es_ibkr_bot/journal</span>) from bot inception <span class="font-mono">2026-11-09</span> through <span class="font-mono">2026-12-18</span>. Paper execution is simulated by IBKR and may differ from funded live fills.
+      </p>
+      <p>
+        <strong class="text-[var(--foreground)]">Timeline Milestones:</strong>
+        <span class="font-mono">Nov 09</span> initial NQ Combo E &amp; Combo D launch &rarr;
+        <span class="font-mono">Nov 24</span> v4.2 execution &amp; risk fixes deployed (Pre-Fix <span class="font-mono">−$6,598.24</span> vs Post-Fix <span class="font-mono">+$8,786.40</span> incl. ES) &rarr;
+        <span class="font-mono">Dec 14</span> NQ <span class="font-mono">3B-NA</span> 30m Noise-Area sleeve activated on Combo E &rarr;
+        <span class="font-mono">Dec 17</span> ES Tandem (<span class="font-mono">2 MES</span> &amp; <span class="font-mono">1 ES</span>) live paper launch &rarr;
+        <span class="font-mono">Dec 18</span> TradingView switched anonymous CME futures to <span class="font-mono">endofday</span>, blocking NQ entries until the <span class="font-mono">IBKR CME (T-10m) + TradingView CFD Proxy (0s)</span> hybrid stitch went live at <span class="font-mono">14:17 ET</span> (both ES bots caught the afternoon <span class="font-mono">3B_NoiseArea_VS</span> EOD trend hold).
+      </p>
+    </footer>
+  </div>
+
+  <!-- Shared Tooltip -->
+  <div id="tooltip" class="tooltip-box bg-[var(--card)] border border-[var(--border)] rounded-lg shadow-lg px-3 py-2 text-xs text-[var(--foreground)]"></div>
+
+  <script>
+    const RAW_TRADES = [{"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-09", "time_utc": "09:09:48", "sleeve": "v4.2", "dir": "LONG", "qty": 1, "entry": 27111.75, "exit": 27076.25, "net": -714.48, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-09", "time_utc": "09:19:03", "sleeve": "v4.2", "dir": "LONG", "qty": 1, "entry": 27118.5, "exit": 27081.25, "net": -749.48, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-11-09", "time_utc": "09:19:03", "sleeve": "v4.2", "dir": "LONG", "qty": 2, "entry": 27118.25, "exit": 27080.5, "net": -76.72, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-11-09", "time_utc": "10:13:20", "sleeve": "v4.2", "dir": "LONG", "qty": 2, "entry": 27132.5, "exit": 27119.25, "net": -27.72, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-09", "time_utc": "17:42:45", "sleeve": "v4.2", "dir": "LONG", "qty": 1, "entry": 27934.0, "exit": 27934.75, "net": 10.52, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-11-09", "time_utc": "17:42:45", "sleeve": "v4.2", "dir": "LONG", "qty": 2, "entry": 27934.0, "exit": 27936.0, "net": 2.78, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-11", "time_utc": "09:09:48", "sleeve": "v4.2", "dir": "LONG", "qty": 1, "entry": 28303.5, "exit": 28280.75, "net": -459.48, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-11", "time_utc": "09:22:04", "sleeve": "v4.2", "dir": "SHORT", "qty": 1, "entry": 28230.75, "exit": 28258.25, "net": -554.48, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-11-11", "time_utc": "09:22:04", "sleeve": "v4.2", "dir": "SHORT", "qty": 2, "entry": 28230.75, "exit": 28257.5, "net": -54.72, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-11", "time_utc": "15:43:38", "sleeve": "v4.2", "dir": "LONG", "qty": 1, "entry": 28310.75, "exit": 28432.0, "net": 2420.52, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-11-11", "time_utc": "15:43:38", "sleeve": "v4.2", "dir": "LONG", "qty": 2, "entry": 28312.0, "exit": 28432.25, "net": 239.28, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-11", "time_utc": "16:58:49", "sleeve": "v4.2", "dir": "LONG", "qty": 1, "entry": 28492.25, "exit": 28614.25, "net": 2435.52, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-11-11", "time_utc": "16:58:49", "sleeve": "v4.2", "dir": "LONG", "qty": 2, "entry": 28492.5, "exit": 28614.5, "net": 242.78, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-12", "time_utc": "10:33:58", "sleeve": "v4.2", "dir": "LONG", "qty": 1, "entry": 28298.75, "exit": 28278.75, "net": -404.48, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-12", "time_utc": "15:35:16", "sleeve": "v4.2", "dir": "SHORT", "qty": 1, "entry": 28258.75, "exit": 28299.5, "net": -819.48, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-11-12", "time_utc": "15:35:16", "sleeve": "v4.2", "dir": "SHORT", "qty": 2, "entry": 28258.5, "exit": 28299.0, "net": -82.22, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-11-12", "time_utc": "15:45:34", "sleeve": "v4.2", "dir": "LONG", "qty": 2, "entry": 28375.0, "exit": 28334.75, "net": -81.72, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-12", "time_utc": "15:48:58", "sleeve": "v4.2", "dir": "LONG", "qty": 1, "entry": 28369.25, "exit": 28329.75, "net": -794.48, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-13", "time_utc": "09:21:16", "sleeve": "v4.2", "dir": "LONG", "qty": 1, "entry": 28340.25, "exit": 28314.5, "net": -519.48, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-13", "time_utc": "09:47:59", "sleeve": "v4.2", "dir": "LONG", "qty": 1, "entry": 28327.0, "exit": 28328.25, "net": 20.52, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-13", "time_utc": "15:39:15", "sleeve": "v4.2", "dir": "SHORT", "qty": 1, "entry": 27777.25, "exit": 27776.5, "net": 10.52, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-11-13", "time_utc": "15:39:15", "sleeve": "v4.2", "dir": "SHORT", "qty": 2, "entry": 27777.0, "exit": 27776.5, "net": -0.22, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-13", "time_utc": "16:06:52", "sleeve": "v4.2", "dir": "SHORT", "qty": 1, "entry": 27774.5, "exit": 27772.75, "net": 30.52, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-11-13", "time_utc": "16:06:54", "sleeve": "v4.2", "dir": "SHORT", "qty": 2, "entry": 27776.25, "exit": 27775.0, "net": 1.28, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-11-13", "time_utc": "16:24:07", "sleeve": "v4.2", "dir": "SHORT", "qty": 2, "entry": 27735.75, "exit": 27759.0, "net": -47.72, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-13", "time_utc": "16:24:08", "sleeve": "v4.2", "dir": "SHORT", "qty": 1, "entry": 27736.0, "exit": 27761.25, "net": -509.48, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-11-13", "time_utc": "16:53:14", "sleeve": "v4.2", "dir": "SHORT", "qty": 2, "entry": 27776.5, "exit": 27816.75, "net": -81.72, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-13", "time_utc": "16:53:15", "sleeve": "v4.2", "dir": "SHORT", "qty": 1, "entry": 27778.0, "exit": 27818.5, "net": -814.48, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-16", "time_utc": "09:58:33", "sleeve": "v4.2", "dir": "SHORT", "qty": 1, "entry": 27752.25, "exit": 27778.75, "net": -534.48, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-11-16", "time_utc": "09:58:42", "sleeve": "v4.2", "dir": "SHORT", "qty": 2, "entry": 27752.75, "exit": 27780.0, "net": -111.44, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-16", "time_utc": "15:22:53", "sleeve": "v4.2", "dir": "SHORT", "qty": 1, "entry": 27406.25, "exit": 27446.5, "net": -809.48, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-16", "time_utc": "15:42:11", "sleeve": "v4.2", "dir": "SHORT", "qty": 1, "entry": 27398.0, "exit": 27438.5, "net": -814.48, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-11-16", "time_utc": "15:42:11", "sleeve": "v4.2", "dir": "SHORT", "qty": 2, "entry": 27395.0, "exit": 27435.25, "net": -155.94, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-11-16", "time_utc": "16:10:23", "sleeve": "v4.2", "dir": "LONG", "qty": 2, "entry": 27567.5, "exit": 27527.5, "net": -174.44, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-11-17", "time_utc": "15:40:32", "sleeve": "v4.2", "dir": "SHORT", "qty": 2, "entry": 27146.25, "exit": 26945.25, "net": 561.56, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-11-17", "time_utc": "17:27:01", "sleeve": "v4.2", "dir": "LONG", "qty": 2, "entry": 27094.75, "exit": 27053.75, "net": -166.44, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-11-17", "time_utc": "18:05:10", "sleeve": "v4.2", "dir": "SHORT", "qty": 2, "entry": 26948.0, "exit": 26987.5, "net": -160.44, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-17", "time_utc": "20:58:07", "sleeve": "v4.2", "dir": "SHORT", "qty": 1, "entry": 27144.75, "exit": 27025.25, "net": 2385.52, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-18", "time_utc": "09:10:13", "sleeve": "v4.2", "dir": "LONG", "qty": 1, "entry": 27380.75, "exit": 27344.25, "net": -734.48, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-11-18", "time_utc": "09:10:13", "sleeve": "v4.2", "dir": "LONG", "qty": 2, "entry": 27381.0, "exit": 27344.25, "net": -74.72, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-18", "time_utc": "09:44:33", "sleeve": "v4.2", "dir": "LONG", "qty": 1, "entry": 27386.25, "exit": 27388.75, "net": 45.52, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-11-18", "time_utc": "15:50:41", "sleeve": "v4.2", "dir": "SHORT", "qty": 2, "entry": 27039.75, "exit": 27106.0, "net": -213.44, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-18", "time_utc": "15:50:51", "sleeve": "v4.2", "dir": "SHORT", "qty": 1, "entry": 27092.0, "exit": 27089.5, "net": 45.52, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-18", "time_utc": "16:22:51", "sleeve": "v4.2", "dir": "SHORT", "qty": 1, "entry": 27003.25, "exit": 27002.75, "net": 5.52, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-11-18", "time_utc": "16:22:51", "sleeve": "v4.2", "dir": "SHORT", "qty": 2, "entry": 27003.0, "exit": 27000.75, "net": 161.56, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-18", "time_utc": "16:29:47", "sleeve": "v4.2", "dir": "SHORT", "qty": 1, "entry": 26993.5, "exit": 27033.75, "net": -809.48, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-11-18", "time_utc": "16:29:47", "sleeve": "v4.2", "dir": "SHORT", "qty": 2, "entry": 26992.25, "exit": 27032.5, "net": -163.44, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-18", "time_utc": "17:26:05", "sleeve": "v4.2", "dir": "LONG", "qty": 1, "entry": 27143.75, "exit": 27263.5, "net": 2390.52, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-11-18", "time_utc": "17:51:36", "sleeve": "v4.2", "dir": "LONG", "qty": 2, "entry": 27143.75, "exit": 27146.75, "net": 163.06, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-18", "time_utc": "20:58:09", "sleeve": "v4.2", "dir": "LONG", "qty": 1, "entry": 27143.75, "exit": 27190.5, "net": -899.48, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-19", "time_utc": "15:50:52", "sleeve": "v4.2", "dir": "SHORT", "qty": 1, "entry": 27129.25, "exit": 27169.25, "net": -804.48, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-11-19", "time_utc": "15:51:18", "sleeve": "v4.2", "dir": "SHORT", "qty": 2, "entry": 27129.75, "exit": 27169.75, "net": -162.44, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-11-19", "time_utc": "16:10:40", "sleeve": "v4.2", "dir": "SHORT", "qty": 2, "entry": 27218.0, "exit": 27258.25, "net": -160.94, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-19", "time_utc": "18:02:05", "sleeve": "v4.2", "dir": "SHORT", "qty": 1, "entry": 26886.5, "exit": 26888.5, "net": -44.48, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-11-20", "time_utc": "17:08:35", "sleeve": "v4.2", "dir": "SHORT", "qty": 2, "entry": 25616.0, "exit": 25655.5, "net": -160.44, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-20", "time_utc": "17:08:36", "sleeve": "v4.2", "dir": "SHORT", "qty": 1, "entry": 25616.25, "exit": 25656.75, "net": -814.48, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-20", "time_utc": "17:15:00", "sleeve": "v4.2", "dir": "SHORT", "qty": 1, "entry": 25589.0, "exit": 25632.75, "net": -879.48, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-11-20", "time_utc": "17:15:01", "sleeve": "v4.2", "dir": "SHORT", "qty": 2, "entry": 25588.5, "exit": 25633.25, "net": -183.44, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-23", "time_utc": "17:18:09", "sleeve": "v4.2", "dir": "LONG", "qty": 1, "entry": 26893.5, "exit": 26852.75, "net": -819.48, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-11-23", "time_utc": "17:18:11", "sleeve": "v4.2", "dir": "LONG", "qty": 2, "entry": 26892.75, "exit": 26852.5, "net": -163.94, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-23", "time_utc": "17:38:11", "sleeve": "v4.2", "dir": "LONG", "qty": 1, "entry": 26885.75, "exit": 26846.0, "net": -799.48, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-11-23", "time_utc": "17:38:12", "sleeve": "v4.2", "dir": "LONG", "qty": 2, "entry": 26885.25, "exit": 26845.0, "net": -163.44, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-24", "time_utc": "17:45:10", "sleeve": "v4.2", "dir": "LONG", "qty": 1, "entry": 26274.75, "exit": 26394.75, "net": 2395.52, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-11-24", "time_utc": "17:52:44", "sleeve": "v4.2", "dir": "LONG", "qty": 2, "entry": 26275.25, "exit": 26277.25, "net": 161.56, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-11-24", "time_utc": "18:03:02", "sleeve": "v4.2", "dir": "LONG", "qty": 2, "entry": 26361.75, "exit": 26322.0, "net": -161.44, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-24", "time_utc": "18:03:06", "sleeve": "v4.2", "dir": "LONG", "qty": 1, "entry": 26360.75, "exit": 26321.5, "net": -789.48, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-24", "time_utc": "20:06:57", "sleeve": "v4.2", "dir": "SHORT", "qty": 1, "entry": 26182.5, "exit": 26180.75, "net": 30.52, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-11-24", "time_utc": "20:06:57", "sleeve": "v4.2", "dir": "SHORT", "qty": 2, "entry": 26182.75, "exit": 26180.5, "net": 5.06, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-25", "time_utc": "16:20:50", "sleeve": "v4.2", "dir": "SHORT", "qty": 1, "entry": 25075.75, "exit": 25123.0, "net": -949.48, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-11-25", "time_utc": "16:20:50", "sleeve": "v4.2", "dir": "SHORT", "qty": 2, "entry": 25074.75, "exit": 25122.5, "net": -204.44, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-25", "time_utc": "17:45:31", "sleeve": "v4.2", "dir": "LONG", "qty": 1, "entry": 25656.0, "exit": 25660.25, "net": 80.52, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-25", "time_utc": "18:38:39", "sleeve": "v4.2", "dir": "LONG", "qty": 1, "entry": 25792.75, "exit": 25936.75, "net": 2875.52, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-11-25", "time_utc": "18:46:39", "sleeve": "v4.2", "dir": "LONG", "qty": 2, "entry": 25794.75, "exit": 26034.75, "net": 669.56, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-11-25", "time_utc": "19:14:20", "sleeve": "v4.2", "dir": "LONG", "qty": 2, "entry": 26016.5, "exit": 26018.5, "net": 192.56, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-25", "time_utc": "19:24:50", "sleeve": "v4.2", "dir": "LONG", "qty": 1, "entry": 26127.0, "exit": 26079.5, "net": -954.48, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-11-25", "time_utc": "19:24:51", "sleeve": "v4.2", "dir": "LONG", "qty": 2, "entry": 26127.5, "exit": 26078.0, "net": -200.94, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-26", "time_utc": "15:31:58", "sleeve": "v4.2", "dir": "LONG", "qty": 1, "entry": 26303.0, "exit": 26271.5, "net": -634.48, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-11-26", "time_utc": "15:32:42", "sleeve": "v4.2", "dir": "LONG", "qty": 2, "entry": 26302.75, "exit": 26270.25, "net": -132.44, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-26", "time_utc": "16:18:08", "sleeve": "v4.2", "dir": "LONG", "qty": 1, "entry": 26287.75, "exit": 26289.5, "net": 30.52, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-11-26", "time_utc": "16:18:13", "sleeve": "v4.2", "dir": "LONG", "qty": 2, "entry": 26286.5, "exit": 26288.5, "net": 5.56, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-27", "time_utc": "15:21:29", "sleeve": "v4.2", "dir": "LONG", "qty": 1, "entry": 26402.5, "exit": 26352.5, "net": -1004.48, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-27", "time_utc": "15:46:49", "sleeve": "v4.2", "dir": "LONG", "qty": 1, "entry": 26481.75, "exit": 26601.75, "net": 2395.52, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-27", "time_utc": "16:11:19", "sleeve": "v4.2", "dir": "LONG", "qty": 1, "entry": 26567.0, "exit": 26525.0, "net": -844.48, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-27", "time_utc": "16:39:16", "sleeve": "v4.2", "dir": "LONG", "qty": 1, "entry": 26571.75, "exit": 26573.0, "net": 20.52, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-11-27", "time_utc": "16:50:56", "sleeve": "v4.2", "dir": "LONG", "qty": 2, "entry": 26420.0, "exit": 26660.0, "net": 669.56, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-11-27", "time_utc": "17:02:45", "sleeve": "v4.2", "dir": "LONG", "qty": 2, "entry": 26632.0, "exit": 26592.5, "net": -160.94, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-30", "time_utc": "15:58:40", "sleeve": "v4.2", "dir": "LONG", "qty": 1, "entry": 27042.0, "exit": 27043.75, "net": 30.52, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-11-30", "time_utc": "15:58:41", "sleeve": "v4.2", "dir": "LONG", "qty": 2, "entry": 27039.75, "exit": 27041.25, "net": 4.06, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-30", "time_utc": "16:26:12", "sleeve": "v4.2", "dir": "LONG", "qty": 1, "entry": 27046.25, "exit": 27049.0, "net": 50.52, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-11-30", "time_utc": "16:26:13", "sleeve": "v4.2", "dir": "LONG", "qty": 2, "entry": 27046.25, "exit": 27047.0, "net": 159.06, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-11-30", "time_utc": "17:54:12", "sleeve": "v4.2", "dir": "LONG", "qty": 1, "entry": 27071.0, "exit": 27191.0, "net": 2395.52, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-11-30", "time_utc": "20:12:56", "sleeve": "v4.2", "dir": "LONG", "qty": 2, "entry": 27071.0, "exit": 27073.25, "net": 162.06, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-12-01", "time_utc": "16:18:11", "sleeve": "v4.2", "dir": "LONG", "qty": 2, "entry": 27454.5, "exit": 27411.5, "net": -119.94, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-12-01", "time_utc": "16:18:12", "sleeve": "v4.2", "dir": "LONG", "qty": 1, "entry": 27454.25, "exit": 27437.25, "net": -344.48, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-12-01", "time_utc": "16:31:05", "sleeve": "v4.2", "dir": "LONG", "qty": 2, "entry": 27473.0, "exit": 27434.25, "net": -158.94, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-12-01", "time_utc": "16:36:20", "sleeve": "v4.2", "dir": "LONG", "qty": 1, "entry": 27473.0, "exit": 27431.0, "net": -844.48, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-12-02", "time_utc": "15:42:48", "sleeve": "v4.2", "dir": "SHORT", "qty": 2, "entry": 27295.5, "exit": 27335.25, "net": -163.44, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-12-02", "time_utc": "15:42:49", "sleeve": "v4.2", "dir": "SHORT", "qty": 1, "entry": 27297.5, "exit": 27338.25, "net": -819.48, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-12-02", "time_utc": "17:39:45", "sleeve": "v4.2", "dir": "LONG", "qty": 1, "entry": 27418.5, "exit": 27506.25, "net": 1750.52, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-12-02", "time_utc": "20:58:04", "sleeve": "v4.2", "dir": "LONG", "qty": 2, "entry": 27418.5, "exit": 27420.5, "net": 119.56, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-12-03", "time_utc": "16:03:01", "sleeve": "v4.2", "dir": "LONG", "qty": 1, "entry": 27580.5, "exit": 27700.5, "net": 2395.52, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-12-03", "time_utc": "16:32:28", "sleeve": "v4.2", "dir": "LONG", "qty": 1, "entry": 27686.0, "exit": 27688.5, "net": 45.52, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-12-03", "time_utc": "17:50:05", "sleeve": "v4.2", "dir": "LONG", "qty": 2, "entry": 27579.75, "exit": 27779.75, "net": 557.56, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-12-03", "time_utc": "17:57:06", "sleeve": "v4.2", "dir": "LONG", "qty": 2, "entry": 27768.25, "exit": 27739.25, "net": -118.44, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-12-03", "time_utc": "17:57:19", "sleeve": "v4.2", "dir": "LONG", "qty": 1, "entry": 27731.5, "exit": 27734.25, "net": 50.52, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-12-03", "time_utc": "19:52:09", "sleeve": "v4.2", "dir": "SHORT", "qty": 2, "entry": 27552.25, "exit": 27581.25, "net": -118.44, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-12-04", "time_utc": "15:36:35", "sleeve": "v4.2", "dir": "SHORT", "qty": 1, "entry": 26919.25, "exit": 26967.25, "net": -964.48, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-12-04", "time_utc": "15:36:36", "sleeve": "v4.2", "dir": "SHORT", "qty": 2, "entry": 26919.75, "exit": 26967.75, "net": -197.94, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-12-04", "time_utc": "15:51:55", "sleeve": "v4.2", "dir": "SHORT", "qty": 1, "entry": 26933.0, "exit": 26983.0, "net": -1004.48, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-12-04", "time_utc": "15:51:55", "sleeve": "v4.2", "dir": "SHORT", "qty": 2, "entry": 26934.75, "exit": 26983.75, "net": -197.94, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-12-07", "time_utc": "15:54:23", "sleeve": "v4.2", "dir": "SHORT", "qty": 2, "entry": 26547.75, "exit": 26546.0, "net": -3.44, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-12-07", "time_utc": "15:54:24", "sleeve": "v4.2", "dir": "SHORT", "qty": 1, "entry": 26548.0, "exit": 26546.5, "net": 25.52, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-12-07", "time_utc": "16:06:26", "sleeve": "v4.2", "dir": "SHORT", "qty": 2, "entry": 26477.25, "exit": 26517.25, "net": -162.44, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-12-07", "time_utc": "16:16:15", "sleeve": "v4.2", "dir": "SHORT", "qty": 1, "entry": 26479.0, "exit": 26519.0, "net": -804.48, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-12-07", "time_utc": "16:48:01", "sleeve": "v4.2", "dir": "SHORT", "qty": 1, "entry": 26455.0, "exit": 26473.25, "net": -369.48, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-12-08", "time_utc": "16:07:12", "sleeve": "v4.2", "dir": "SHORT", "qty": 1, "entry": 26545.25, "exit": 26544.25, "net": 15.52, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-12-08", "time_utc": "16:07:12", "sleeve": "v4.2", "dir": "SHORT", "qty": 2, "entry": 26545.0, "exit": 26544.25, "net": 0.56, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-12-08", "time_utc": "16:36:10", "sleeve": "v4.2", "dir": "SHORT", "qty": 2, "entry": 26515.5, "exit": 26532.5, "net": -80.94, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-12-08", "time_utc": "16:36:11", "sleeve": "v4.2", "dir": "SHORT", "qty": 1, "entry": 26514.25, "exit": 26531.25, "net": -344.48, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-12-08", "time_utc": "17:04:45", "sleeve": "v4.2", "dir": "LONG", "qty": 1, "entry": 26632.5, "exit": 26594.25, "net": -769.48, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-12-08", "time_utc": "17:04:45", "sleeve": "v4.2", "dir": "LONG", "qty": 2, "entry": 26632.75, "exit": 26594.5, "net": -155.44, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-12-09", "time_utc": "15:59:03", "sleeve": "v4.2", "dir": "LONG", "qty": 2, "entry": 26890.25, "exit": 26851.0, "net": -159.94, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-12-09", "time_utc": "16:14:21", "sleeve": "v4.2", "dir": "LONG", "qty": 1, "entry": 26890.5, "exit": 26874.5, "net": -324.48, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-12-09", "time_utc": "16:15:05", "sleeve": "v4.2", "dir": "LONG", "qty": 2, "entry": 26904.5, "exit": 26864.25, "net": -163.94, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-12-09", "time_utc": "17:22:05", "sleeve": "v4.2", "dir": "SHORT", "qty": 1, "entry": 26750.0, "exit": 26782.5, "net": -654.48, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-12-10", "time_utc": "15:53:20", "sleeve": "v4.2", "dir": "SHORT", "qty": 1, "entry": 26522.0, "exit": 26570.75, "net": -979.48, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-12-10", "time_utc": "15:53:20", "sleeve": "v4.2", "dir": "SHORT", "qty": 2, "entry": 26520.5, "exit": 26568.5, "net": -194.44, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-12-10", "time_utc": "16:11:16", "sleeve": "v4.2", "dir": "SHORT", "qty": 1, "entry": 26434.25, "exit": 26433.5, "net": 10.52, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-12-10", "time_utc": "16:11:16", "sleeve": "v4.2", "dir": "SHORT", "qty": 2, "entry": 26434.25, "exit": 26432.75, "net": 192.56, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-12-10", "time_utc": "17:31:44", "sleeve": "v4.2", "dir": "SHORT", "qty": 1, "entry": 26316.5, "exit": 26314.5, "net": 35.52, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-12-10", "time_utc": "17:31:44", "sleeve": "v4.2", "dir": "SHORT", "qty": 2, "entry": 26316.75, "exit": 26314.0, "net": 8.56, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-12-10", "time_utc": "18:01:00", "sleeve": "v4.2", "dir": "SHORT", "qty": 2, "entry": 26257.75, "exit": 26177.75, "net": 158.78, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-12-10", "time_utc": "18:05:23", "sleeve": "v4.2", "dir": "SHORT", "qty": 1, "entry": 26257.5, "exit": 26137.5, "net": 2395.52, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-12-11", "time_utc": "15:43:16", "sleeve": "v4.2", "dir": "LONG", "qty": 2, "entry": 26258.75, "exit": 26211.75, "net": -190.44, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-12-11", "time_utc": "15:43:17", "sleeve": "v4.2", "dir": "LONG", "qty": 1, "entry": 26258.25, "exit": 26209.75, "net": -974.48, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-12-11", "time_utc": "16:24:08", "sleeve": "v4.2", "dir": "LONG", "qty": 1, "entry": 26324.5, "exit": 26444.5, "net": 2395.52, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-12-11", "time_utc": "17:16:26", "sleeve": "v4.2", "dir": "LONG", "qty": 1, "entry": 26463.75, "exit": 26423.25, "net": -814.48, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-12-11", "time_utc": "18:16:00", "sleeve": "v4.2", "dir": "LONG", "qty": 1, "entry": 26459.25, "exit": 26444.75, "net": -294.48, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-12-11", "time_utc": "20:01:16", "sleeve": "v4.2", "dir": "LONG", "qty": 2, "entry": 26326.0, "exit": 26328.75, "net": 163.06, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-12-14", "time_utc": "16:00:10", "sleeve": "3B-NA", "dir": "LONG", "qty": 2, "entry": 26921.0, "exit": 26805.25, "net": -519.44, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-12-14", "time_utc": "16:04:16", "sleeve": "v4.2", "dir": "SHORT", "qty": 2, "entry": 26776.25, "exit": 26815.25, "net": -155.44, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-12-14", "time_utc": "16:05:36", "sleeve": "v4.2", "dir": "SHORT", "qty": 1, "entry": 26827.5, "exit": 26826.0, "net": 25.52, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-12-14", "time_utc": "18:14:06", "sleeve": "v4.2", "dir": "SHORT", "qty": 2, "entry": 26420.5, "exit": 26460.25, "net": -161.44, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-12-15", "time_utc": "15:40:11", "sleeve": "v4.2", "dir": "SHORT", "qty": 1, "entry": 26266.5, "exit": 26265.25, "net": 20.52, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-12-15", "time_utc": "15:48:40", "sleeve": "v4.2", "dir": "SHORT", "qty": 2, "entry": 26264.5, "exit": 26289.0, "net": -47.94, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-12-15", "time_utc": "15:49:05", "sleeve": "v4.2", "dir": "SHORT", "qty": 1, "entry": 26240.75, "exit": 26281.75, "net": -824.48, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-12-15", "time_utc": "16:04:59", "sleeve": "v4.2", "dir": "SHORT", "qty": 2, "entry": 26225.75, "exit": 26265.25, "net": -153.44, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-12-15", "time_utc": "16:05:37", "sleeve": "v4.2", "dir": "SHORT", "qty": 1, "entry": 26229.75, "exit": 26269.75, "net": -804.48, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-12-16", "time_utc": "20:28:13", "sleeve": "v4.2", "dir": "LONG", "qty": 1, "entry": 26551.5, "exit": 26644.5, "net": 1855.52, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-12-16", "time_utc": "20:55:04", "sleeve": "v4.2", "dir": "LONG", "qty": 2, "entry": 26549.75, "exit": 26638.25, "net": 299.56, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-12-17", "time_utc": "16:21:38", "sleeve": "v4.2", "dir": "LONG", "qty": 1, "entry": 27337.75, "exit": 27457.75, "net": 2395.52, "reason": ""}, {"bot": "combo_d", "bot_label": "NQ Combo D (1 NQ)", "inst": "NQ", "day": "2026-12-17", "time_utc": "17:10:28", "sleeve": "v4.2", "dir": "LONG", "qty": 1, "entry": 27563.25, "exit": 27534.25, "net": -584.48, "reason": ""}, {"bot": "combo_e", "bot_label": "NQ Combo E (2 MNQ)", "inst": "MNQ", "day": "2026-12-17", "time_utc": "20:55:10", "sleeve": "3B-NA", "dir": "LONG", "qty": 2, "entry": 27275.5, "exit": 27622.75, "net": 1332.06, "reason": ""}, {"bot": "es_mes", "bot_label": "ES Tandem (2 MES)", "inst": "MES", "day": "2026-12-17", "time_utc": "21:00:03", "sleeve": "3B_NoiseArea_VS", "dir": "LONG", "qty": 2, "entry": 7246.0, "exit": 7268.0, "net": 217.52, "reason": "EOD Flatten"}, {"bot": "es_es", "bot_label": "ES Tandem (1 ES)", "inst": "ES", "day": "2026-12-17", "time_utc": "21:00:05", "sleeve": "3B_NoiseArea_VS", "dir": "LONG", "qty": 1, "entry": 7246.0, "exit": 7268.0, "net": 1095.8, "reason": "EOD Flatten"}, {"bot": "es_mes", "bot_label": "ES Tandem (2 MES)", "inst": "MES", "day": "2026-12-18", "time_utc": "21:00:09", "sleeve": "3B_NoiseArea_VS", "dir": "LONG", "qty": 2, "entry": 7360.0, "exit": 7371.5, "net": 112.52, "reason": "EOD Flatten"}, {"bot": "es_es", "bot_label": "ES Tandem (1 ES)", "inst": "ES", "day": "2026-12-18", "time_utc": "21:00:11", "sleeve": "3B_NoiseArea_VS", "dir": "LONG", "qty": 1, "entry": 7360.25, "exit": 7371.5, "net": 558.3, "reason": "EOD Flatten"}];
+
+    const ALL_DAYS = [
+      "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13",
+      "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20",
+      "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27",
+      "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04",
+      "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11",
+      "2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18"
+    ];
+
+    const ERAS = {
+      all:       { label: "Full Inception (Nov 09–Dec 18)", start: "2026-11-09", end: "2026-12-18" },
+      post_fix:  { label: "Post-v4.2 Fix (Nov 24–Dec 18)",  start: "2026-11-24", end: "2026-12-18" },
+      last_3w:   { label: "Last 3 Weeks (Nov 30–Dec 18)",   start: "2026-11-30", end: "2026-12-18" },
+      combo_era: { label: "3B-NA + ES Era (Dec 14–18)",     start: "2026-12-14", end: "2026-12-18" },
+      pre_fix:   { label: "Pre-Fix Legacy (Nov 09–23)",     start: "2026-11-09", end: "2026-11-23" },
+    };
+
+    const WEEKS = [
+      { id: "W1", label: "W1 · Nov 09–13",     start: "2026-11-09", end: "2026-11-13" },
+      { id: "W2", label: "W2 · Nov 16–20",     start: "2026-11-16", end: "2026-11-20" },
+      { id: "W3", label: "W3 · Nov 23–27",     start: "2026-11-23", end: "2026-11-27" },
+      { id: "W4", label: "W4 · Nov 30–Dec 04", start: "2026-11-30", end: "2026-12-04" },
+      { id: "W5", label: "W5 · Dec 07–11",     start: "2026-12-07", end: "2026-12-11" },
+      { id: "W6", label: "W6 · Dec 14–18",     start: "2026-12-14", end: "2026-12-18" },
+    ];
+
+    const MILESTONES = [
+      { day: "2026-11-24", label: "v4.2 Fix", varName: "--warning" },
+      { day: "2026-12-14", label: "3B-NA",    varName: "--chart-1" },
+      { day: "2026-12-17", label: "ES Live",  varName: "--chart-3" },
+    ];
+
+    const BOT_META = [
+      { id: "combo_e", label: "NQ Combo E (2 MNQ)", short: "Combo E",  varName: "--chart-1" },
+      { id: "combo_d", label: "NQ Combo D (1 NQ)",  short: "Combo D",  varName: "--chart-2" },
+      { id: "es_mes",  label: "ES Tandem (2 MES)",  short: "ES 2×MES", varName: "--chart-3" },
+      { id: "es_es",   label: "ES Tandem (1 ES)",   short: "ES 1×ES",  varName: "--chart-4" },
+    ];
+
+    const state = {
+      era: "all",
+      bot: "all",
+      week: "all",
+      sleeve: "all",
+      dir: "all",
+      day: null,
+      outcome: "all",
+      search: "",
+      sortCol: "day",
+      sortDir: "asc",
+      eqMode: "combined",
+    };
+
+    let eqHitPoints = [];
+    let dailyHitBars = [];
+
+    function getWeekId(day) {
+      for (const w of WEEKS) {
+        if (day >= w.start && day <= w.end) return w.id;
+      }
+      return "W6";
+    }
+
+    function cssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#888888";
+    }
+
+    function withAlpha(color, alpha) {
+      const c = (color || "").trim();
+      if (c.startsWith("#")) {
+        let hex = c.slice(1);
+        if (hex.length === 3) hex = hex.split("").map(ch => ch + ch).join("");
+        const r = parseInt(hex.slice(0, 2), 16);
+        const g = parseInt(hex.slice(2, 4), 16);
+        const b = parseInt(hex.slice(4, 6), 16);
+        if (Number.isFinite(r) && Number.isFinite(g) && Number.isFinite(b)) {
+          return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        }
+      }
+      const rgbMatch = c.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      if (rgbMatch) return `rgba(${rgbMatch[1]}, ${rgbMatch[2]}, ${rgbMatch[3]}, ${alpha})`;
+      return `color-mix(in srgb, ${c} ${Math.round(alpha * 100)}%, transparent)`;
+    }
+
+    function fmtUsd(val, showSign = true) {
+      const abs = Math.abs(val);
+      const num = abs.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (val < 0) return `−$${num}`;
+      if (val > 0 && showSign) return `+$${num}`;
+      return `$${num}`;
+    }
+
+    function fmtUsdShort(val) {
+      const abs = Math.abs(val);
+      const sign = val < 0 ? "−" : (val > 0 ? "+" : "");
+      if (abs >= 1000) return `${sign}$${(abs / 1000).toFixed(1)}k`;
+      return `${sign}$${Math.round(abs)}`;
+    }
+
+    function fmtPrice(v) {
+      if (v === null || v === undefined || Number.isNaN(Number(v))) return "—";
+      return Number(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function matchesBot(t, botFilter) {
+      if (botFilter === "all") return true;
+      if (botFilter === "nq_combined") return t.bot === "combo_e" || t.bot === "combo_d";
+      if (botFilter === "es_tandem") return t.bot === "es_mes" || t.bot === "es_es";
+      if (botFilter === "micro_combo") return t.bot === "combo_e" || t.bot === "es_mes";
+      if (botFilter === "full_combo") return t.bot === "combo_d" || t.bot === "es_es";
+      return t.bot === botFilter;
+    }
+
+    function inEra(day, eraId) {
+      const e = ERAS[eraId] || ERAS.all;
+      return day >= e.start && day <= e.end;
+    }
+
+    function calcStats(list) {
+      const n = list.length;
+      if (n === 0) {
+        return { n: 0, wins: 0, losses: 0, wr: 0, net: 0, gp: 0, gl: 0, pf: 0, maxDD: 0, peak: 0, exp: 0, best: null, worst: null };
+      }
+      let net = 0, gp = 0, gl = 0, wins = 0, losses = 0, eq = 0, peak = 0, maxDD = 0;
+      let best = list[0], worst = list[0];
+      for (const t of list) {
+        net += t.net;
+        eq += t.net;
+        if (eq > peak) peak = eq;
+        const dd = eq - peak;
+        if (dd < maxDD) maxDD = dd;
+        if (t.net > 0) { wins++; gp += t.net; }
+        else if (t.net < 0) { losses++; gl += Math.abs(t.net); }
+        if (t.net > best.net) best = t;
+        if (t.net < worst.net) worst = t;
+      }
+      const pf = gl > 0 ? gp / gl : (gp > 0 ? Infinity : 0);
+      return { n, wins, losses, wr: (wins / n) * 100, net, gp, gl, pf, maxDD, peak, exp: net / n, best, worst };
+    }
+
+    function getFilteredTrades({ ignoreEra = false, ignoreWeek = false, ignoreBot = false, ignoreSleeve = false, ignoreDay = false, ignoreOutcome = false, ignoreSearch = false } = {}) {
+      const q = state.search.trim().toLowerCase();
+      return RAW_TRADES.filter(t => {
+        if (!ignoreEra && !inEra(t.day, state.era)) return false;
+        if (!ignoreBot && !matchesBot(t, state.bot)) return false;
+        if (!ignoreWeek && state.week !== "all" && getWeekId(t.day) !== state.week) return false;
+        if (!ignoreSleeve && state.sleeve !== "all" && t.sleeve !== state.sleeve) return false;
+        if (state.dir !== "all" && t.dir !== state.dir) return false;
+        if (!ignoreDay && state.day && t.day !== state.day) return false;
+        if (!ignoreOutcome && state.outcome === "win" && t.net <= 0) return false;
+        if (!ignoreOutcome && state.outcome === "loss" && t.net >= 0) return false;
+        if (!ignoreSearch && q) {
+          const hay = `${t.day} ${t.time_utc} ${t.bot_label} ${t.sleeve} ${t.dir} ${t.reason} ${t.inst}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function pnlColorClass(v) {
+      if (v > 0) return "text-[var(--success)]";
+      if (v < 0) return "text-[var(--error)]";
+      return "text-[var(--muted-foreground)]";
+    }
+
+    function setPillActive(el, active) {
+      el.classList.remove(
+        "bg-[var(--primary)]", "text-[var(--primary-foreground)]", "border-[var(--primary)]",
+        "bg-[var(--background)]", "text-[var(--muted-foreground)]", "border-[var(--border)]", "hover:text-[var(--foreground)]"
+      );
+      if (active) {
+        el.classList.add("bg-[var(--primary)]", "text-[var(--primary-foreground)]", "border-[var(--primary)]");
+      } else {
+        el.classList.add("bg-[var(--background)]", "text-[var(--muted-foreground)]", "border-[var(--border)]", "hover:text-[var(--foreground)]");
+      }
+    }
+
+    function updateFilterUI() {
+      document.querySelectorAll(".pill-era").forEach(b => setPillActive(b, b.dataset.era === state.era));
+      document.querySelectorAll(".pill-bot").forEach(b => setPillActive(b, b.dataset.bot === state.bot));
+      document.querySelectorAll(".pill-dir").forEach(b => setPillActive(b, b.dataset.dir === state.dir));
+      document.querySelectorAll(".pill-outcome").forEach(b => {
+        const active = b.dataset.outcome === state.outcome;
+        b.classList.toggle("bg-[var(--primary)]", active);
+        b.classList.toggle("text-[var(--primary-foreground)]", active);
+        b.classList.toggle("text-[var(--muted-foreground)]", !active);
+      });
+
+      const modes = [
+        ["eqModeCombined", "combined"],
+        ["eqModeNqEs", "nq_es"],
+        ["eqModeOverlay", "overlay"],
+      ];
+      for (const [id, key] of modes) {
+        const el = document.getElementById(id);
+        const active = state.eqMode === key;
+        el.classList.toggle("bg-[var(--primary)]", active);
+        el.classList.toggle("text-[var(--primary-foreground)]", active);
+        el.classList.toggle("text-[var(--muted-foreground)]", !active);
+      }
+
+      const dayPill = document.getElementById("activeDayPill");
+      if (state.day) {
+        dayPill.classList.remove("hidden");
+        dayPill.classList.add("inline-flex");
+        document.getElementById("activeDayText").textContent = `Day: ${state.day}`;
+      } else {
+        dayPill.classList.add("hidden");
+        dayPill.classList.remove("inline-flex");
+      }
+      document.getElementById("weekSelect").value = state.week;
+      document.getElementById("sleeveSelect").value = state.sleeve;
+    }
+
+    function renderKPIs(trades) {
+      const s = calcStats(trades);
+      document.getElementById("filterSummaryBadge").textContent = `${s.n} trade${s.n === 1 ? "" : "s"} shown`;
+
+      const netEl = document.getElementById("kpiNetPnl");
+      netEl.textContent = fmtUsd(s.net);
+      netEl.className = `text-xl font-semibold font-mono tabular-nums ${pnlColorClass(s.net)}`;
+      document.getElementById("kpiNetSub").textContent = s.n ? `Avg/trade ${fmtUsd(s.exp)}` : "No matching trades";
+
+      document.getElementById("kpiTrades").textContent = String(s.n);
+      document.getElementById("kpiWL").textContent = `${s.wins}W / ${s.losses}L`;
+
+      document.getElementById("kpiWinRate").textContent = `${s.wr.toFixed(1)}%`;
+      const avgWin = s.wins ? s.gp / s.wins : 0;
+      const avgLoss = s.losses ? -s.gl / s.losses : 0;
+      document.getElementById("kpiExpectancy").textContent = `Avg W/L ${fmtUsdShort(avgWin)} / ${fmtUsdShort(avgLoss)}`;
+
+      document.getElementById("kpiPF").textContent = s.pf === Infinity ? "∞" : s.pf.toFixed(2);
+      document.getElementById("kpiGross").textContent = `${fmtUsdShort(s.gp)} / ${fmtUsdShort(-s.gl)}`;
+
+      const ddEl = document.getElementById("kpiMaxDD");
+      ddEl.textContent = s.maxDD < 0 ? fmtUsd(s.maxDD, false) : "$0.00";
+      ddEl.className = `text-xl font-semibold font-mono tabular-nums ${s.maxDD < 0 ? "text-[var(--error)]" : "text-[var(--muted-foreground)]"}`;
+      document.getElementById("kpiPeakEq").textContent = `Peak: ${fmtUsd(s.peak)}`;
+
+      const bestEl = document.getElementById("kpiBest");
+      const worstEl = document.getElementById("kpiWorst");
+      if (s.best) {
+        bestEl.textContent = `${fmtUsd(s.best.net)} (${s.best.day.slice(5)})`;
+        bestEl.className = `text-base font-semibold font-mono tabular-nums leading-tight ${pnlColorClass(s.best.net)}`;
+        worstEl.textContent = `Worst: ${fmtUsd(s.worst.net)} (${s.worst.day.slice(5)})`;
+        worstEl.className = `text-xs font-mono tabular-nums ${pnlColorClass(s.worst.net)}`;
+      } else {
+        bestEl.textContent = "—";
+        bestEl.className = "text-base font-semibold font-mono tabular-nums leading-tight text-[var(--muted-foreground)]";
+        worstEl.textContent = "—";
+        worstEl.className = "text-xs font-mono tabular-nums text-[var(--muted-foreground)]";
+      }
+    }
+
+    function renderBreakdownTables() {
+      // Weekly table always shows W1–W6 across all bots (respecting Sleeve & Direction) so progression is clear
+      const wBase = getFilteredTrades({ ignoreEra: true, ignoreWeek: true, ignoreBot: true, ignoreDay: true, ignoreOutcome: true, ignoreSearch: true });
+      const wBody = document.getElementById("weeklyTableBody");
+      wBody.innerHTML = "";
+
+      for (const w of WEEKS) {
+        const wt = wBase.filter(t => t.day >= w.start && t.day <= w.end);
+        const ce = wt.filter(t => t.bot === "combo_e").reduce((a, t) => a + t.net, 0);
+        const cd = wt.filter(t => t.bot === "combo_d").reduce((a, t) => a + t.net, 0);
+        const es = wt.filter(t => t.bot === "es_mes" || t.bot === "es_es").reduce((a, t) => a + t.net, 0);
+        const tot = ce + cd + es;
+        const tr = document.createElement("tr");
+        const isSel = state.week === w.id;
+        tr.className = `cursor-pointer transition-colors ${isSel ? "bg-[var(--secondary)]" : "hover:bg-[var(--background)]"}`;
+        tr.title = `Click to filter to ${w.label}`;
+        tr.addEventListener("click", () => {
+          state.era = "all";
+          state.week = state.week === w.id ? "all" : w.id;
+          state.day = null;
+          renderAll();
+        });
+        tr.innerHTML = `
+          <td class="py-2 pr-3 font-sans font-medium text-[var(--foreground)]">${w.label}</td>
+          <td class="py-2 px-2 text-right">${wt.length}</td>
+          <td class="py-2 px-2 text-right ${pnlColorClass(ce)}">${fmtUsdShort(ce)}</td>
+          <td class="py-2 px-2 text-right ${pnlColorClass(cd)}">${fmtUsdShort(cd)}</td>
+          <td class="py-2 px-2 text-right ${es === 0 ? "text-[var(--muted-foreground)]" : pnlColorClass(es)}">${es === 0 ? "—" : fmtUsdShort(es)}</td>
+          <td class="py-2 pl-2 text-right font-semibold ${pnlColorClass(tot)}">${fmtUsd(tot)}</td>
+        `;
+        wBody.appendChild(tr);
+      }
+
+      const ceAll = wBase.filter(t => t.bot === "combo_e").reduce((a, t) => a + t.net, 0);
+      const cdAll = wBase.filter(t => t.bot === "combo_d").reduce((a, t) => a + t.net, 0);
+      const esAll = wBase.filter(t => t.bot === "es_mes" || t.bot === "es_es").reduce((a, t) => a + t.net, 0);
+      const totAll = ceAll + cdAll + esAll;
+      const totTr = document.createElement("tr");
+      totTr.className = "border-t border-[var(--border)] bg-[var(--background)] font-semibold";
+      totTr.innerHTML = `
+        <td class="py-2 pr-3 font-sans">6-Week Total</td>
+        <td class="py-2 px-2 text-right">${wBase.length}</td>
+        <td class="py-2 px-2 text-right ${pnlColorClass(ceAll)}">${fmtUsdShort(ceAll)}</td>
+        <td class="py-2 px-2 text-right ${pnlColorClass(cdAll)}">${fmtUsdShort(cdAll)}</td>
+        <td class="py-2 px-2 text-right ${esAll === 0 ? "text-[var(--muted-foreground)]" : pnlColorClass(esAll)}">${esAll === 0 ? "—" : fmtUsdShort(esAll)}</td>
+        <td class="py-2 pl-2 text-right ${pnlColorClass(totAll)}">${fmtUsd(totAll)}</td>
+      `;
+      wBody.appendChild(totTr);
+
+      // Portfolio & Sleeve summary respects Era, Week, Direction, Day
+      const scopeLabel = state.day ? state.day : (state.week !== "all" ? state.week : ERAS[state.era].label.split(" (")[0]);
+      document.getElementById("portScopeSub").textContent = scopeLabel;
+      const pBase = getFilteredTrades({ ignoreBot: true, ignoreSleeve: true, ignoreOutcome: true, ignoreSearch: true });
+      const bBody = document.getElementById("botSleeveTableBody");
+      bBody.innerHTML = "";
+
+      const rows = [
+        { label: "NQ Combo E (2 MNQ)", color: cssVar("--chart-1"), trades: pBase.filter(t => t.bot === "combo_e") },
+        { label: "└ v4.2 Trend/ORB", sub: true, trades: pBase.filter(t => t.bot === "combo_e" && t.sleeve === "v4.2") },
+        { label: "└ 3B-NA (live Dec 14)", sub: true, trades: pBase.filter(t => t.bot === "combo_e" && t.sleeve === "3B-NA") },
+        { label: "NQ Combo D (1 NQ)",  color: cssVar("--chart-2"), trades: pBase.filter(t => t.bot === "combo_d") },
+        { label: "ES Tandem (2 MES)",  color: cssVar("--chart-3"), trades: pBase.filter(t => t.bot === "es_mes") },
+        { label: "ES Tandem (1 ES)",   color: cssVar("--chart-4"), trades: pBase.filter(t => t.bot === "es_es") },
+        { label: "Micro Combo (2 MNQ + 2 MES)", highlight: true, trades: pBase.filter(t => t.bot === "combo_e" || t.bot === "es_mes") },
+        { label: "Full-Size Combo (1 NQ + 1 ES)", highlight: true, trades: pBase.filter(t => t.bot === "combo_d" || t.bot === "es_es") },
+      ];
+
+      for (const r of rows) {
+        const s = calcStats(r.trades);
+        const tr = document.createElement("tr");
+        if (r.highlight) tr.className = "bg-[var(--background)] font-semibold border-t border-[var(--border)]";
+        else if (r.sub) tr.className = "text-[var(--muted-foreground)]";
+        else tr.className = "hover:bg-[var(--background)]";
+        const dot = r.color ? `<span class="inline-block w-2.5 h-2.5 rounded-full mr-2 align-middle" style="background:${r.color}"></span>` : "";
+        tr.innerHTML = `
+          <td class="py-2 pr-3 font-sans ${r.sub ? "pl-4" : "font-medium text-[var(--foreground)]"}">${dot}${r.label}</td>
+          <td class="py-2 px-2 text-right">${s.n}</td>
+          <td class="py-2 px-2 text-right">${s.n ? s.wr.toFixed(1) + "%" : "—"}</td>
+          <td class="py-2 px-2 text-right">${s.n ? (s.pf === Infinity ? "∞" : s.pf.toFixed(2)) : "—"}</td>
+          <td class="py-2 px-2 text-right ${s.maxDD < 0 ? "text-[var(--error)]" : ""}">${s.n ? (s.maxDD < 0 ? fmtUsd(s.maxDD, false) : "$0.00") : "—"}</td>
+          <td class="py-2 pl-2 text-right font-semibold ${pnlColorClass(s.net)}">${fmtUsd(s.net)}</td>
+        `;
+        bBody.appendChild(tr);
+      }
+    }
+
+    function setupCanvas(canvas, cssHeight) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const width = Math.max(260, Math.floor(rect.width));
+      canvas.width = width * dpr;
+      canvas.height = cssHeight * dpr;
+      canvas.style.height = cssHeight + "px";
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, width, height: cssHeight };
+    }
+
+    function drawMilestones(ctx, trades, xOf, topY, bottomY) {
+      ctx.save();
+      ctx.font = "12px system-ui, -apple-system, sans-serif";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      let lastX = -999;
+      for (const m of MILESTONES) {
+        const firstIdx = trades.findIndex(t => t.day >= m.day);
+        if (firstIdx <= 0 || firstIdx >= trades.length) continue;
+        // Skip milestone if the very first trade is after it by > 3 days (outside era)
+        if (trades[0].day >= m.day) continue;
+        const x = xOf(firstIdx + 1);
+        const col = cssVar(m.varName);
+        ctx.strokeStyle = withAlpha(col, 0.75);
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(x, topY);
+        ctx.lineTo(x, bottomY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        if (x - lastX > 52) {
+          ctx.fillStyle = col;
+          const labelX = x + 4 > (ctx.canvas.clientWidth - 60) ? x - 48 : x + 4;
+          ctx.fillText(m.label, labelX, topY + 2);
+          lastX = x;
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawEquityChart(trades) {
+      const canvas = document.getElementById("equityCanvas");
+      const { ctx, width, height } = setupCanvas(canvas, 285);
+      const legend = document.getElementById("eqLegend");
+      eqHitPoints = [];
+
+      const muted = cssVar("--muted-foreground");
+      const border = cssVar("--card-border");
+      const success = cssVar("--success");
+      const error = cssVar("--error");
+      const primary = cssVar("--primary");
+
+      ctx.clearRect(0, 0, width, height);
+
+      if (trades.length === 0) {
+        legend.innerHTML = "";
+        ctx.fillStyle = muted;
+        ctx.font = "12px system-ui, -apple-system, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("No trades match the current filters.", width / 2, height / 2);
+        return;
+      }
+
+      const padL = 62, padR = 14, padT = 18, padB = 28;
+      const plotW = width - padL - padR;
+
+      if (state.eqMode === "combined") {
+        const gap = 16;
+        const availH = height - padT - padB - gap;
+        const eqH = Math.floor(availH * 0.72);
+        const ddTop = padT + eqH + gap;
+        const ddH = availH - eqH;
+
+        let eq = 0, peak = 0;
+        const pts = [{ idx: 0, eq: 0, dd: 0, trade: null }];
+        trades.forEach((t, i) => {
+          eq += t.net;
+          if (eq > peak) peak = eq;
+          pts.push({ idx: i + 1, eq, dd: eq - peak, trade: t });
+        });
+
+        let minE = Math.min(0, ...pts.map(p => p.eq));
+        let maxE = Math.max(0, ...pts.map(p => p.eq));
+        if (maxE - minE < 200) { maxE += 100; minE -= 100; }
+        const spanE = maxE - minE;
+        minE -= spanE * 0.08;
+        maxE += spanE * 0.14;
+        const minD = Math.min(-100, ...pts.map(p => p.dd));
+
+        const xOf = i => padL + (i / Math.max(1, pts.length - 1)) * plotW;
+        const yEq = v => padT + ((maxE - v) / (maxE - minE)) * eqH;
+        const yDd = v => ddTop + (v / minD) * ddH;
+
+        ctx.font = "12px ui-monospace, SFMono-Regular, monospace";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        for (let k = 0; k <= 4; k++) {
+          const val = minE + ((maxE - minE) * k) / 4;
+          const y = yEq(val);
+          ctx.strokeStyle = border;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(width - padR, y);
+          ctx.stroke();
+          ctx.fillStyle = muted;
+          ctx.fillText(fmtUsdShort(val), padL - 6, y);
+        }
+
+        const y0 = yEq(0);
+        ctx.strokeStyle = withAlpha(muted, 0.55);
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(padL, y0);
+        ctx.lineTo(width - padR, y0);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        drawMilestones(ctx, trades, xOf, padT, ddTop + ddH);
+
+        const lineCol = eq >= 0 ? success : error;
+        const baseClipY = Math.min(padT + eqH, Math.max(padT, y0));
+        ctx.beginPath();
+        pts.forEach((p, i) => {
+          const x = xOf(i), y = yEq(p.eq);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.lineTo(xOf(pts.length - 1), baseClipY);
+        ctx.lineTo(xOf(0), baseClipY);
+        ctx.closePath();
+        ctx.fillStyle = withAlpha(lineCol, 0.14);
+        ctx.fill();
+
+        ctx.beginPath();
+        pts.forEach((p, i) => {
+          const x = xOf(i), y = yEq(p.eq);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = lineCol;
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        // Drawdown panel
+        ctx.strokeStyle = border;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padL, ddTop); ctx.lineTo(width - padR, ddTop);
+        ctx.moveTo(padL, ddTop + ddH); ctx.lineTo(width - padR, ddTop + ddH);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(xOf(0), ddTop);
+        pts.forEach((p, i) => ctx.lineTo(xOf(i), yDd(p.dd)));
+        ctx.lineTo(xOf(pts.length - 1), ddTop);
+        ctx.closePath();
+        ctx.fillStyle = withAlpha(error, 0.22);
+        ctx.fill();
+
+        ctx.beginPath();
+        pts.forEach((p, i) => {
+          const x = xOf(i), y = yDd(p.dd);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = error;
+        ctx.lineWidth = 1.25;
+        ctx.stroke();
+
+        ctx.fillStyle = muted;
+        ctx.font = "12px ui-monospace, SFMono-Regular, monospace";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "top";
+        ctx.fillText("DD", padL - 6, ddTop - 2);
+        ctx.textBaseline = "bottom";
+        ctx.fillText(fmtUsdShort(minD), padL - 6, ddTop + ddH + 2);
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        [1, Math.ceil(trades.length / 2), trades.length].filter((v, i, a) => v >= 1 && a.indexOf(v) === i).forEach(idx => {
+          const p = pts[idx];
+          if (p && p.trade) ctx.fillText(p.trade.day.slice(5), xOf(idx), height - padB + 8);
+        });
+
+        pts.slice(1).forEach((p, k) => {
+          const idx = k + 1;
+          eqHitPoints.push({ x: xOf(idx), y: yEq(p.eq), eq: p.eq, dd: p.dd, num: idx, trade: p.trade, color: lineCol });
+        });
+
+        const lastP = eqHitPoints[eqHitPoints.length - 1];
+        if (lastP) {
+          ctx.beginPath();
+          ctx.arc(lastP.x, lastP.y, 4, 0, Math.PI * 2);
+          ctx.fillStyle = lineCol;
+          ctx.fill();
+        }
+
+        const maxDdVal = Math.min(...pts.map(p => p.dd));
+        legend.innerHTML = `
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 inline-block" style="background:${lineCol}"></span>Combined Equity (${fmtUsd(eq)})</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-2 inline-block rounded-sm" style="background:${withAlpha(error, 0.35)}"></span>Drawdown (Max ${maxDdVal < 0 ? fmtUsd(maxDdVal, false) : "$0.00"})</span>
+        `;
+      } else {
+        // Multi-line overlay: either NQ vs ES or Per-Bot
+        const plotH = height - padT - padB;
+        const groups = state.eqMode === "nq_es"
+          ? [
+              { id: "nq", label: "NQ Combined (E+D)", col: cssVar("--chart-2"), match: t => t.bot === "combo_e" || t.bot === "combo_d" },
+              { id: "es", label: "ES Tandem (MES+ES)", col: cssVar("--chart-3"), match: t => t.bot === "es_mes" || t.bot === "es_es" },
+            ]
+          : BOT_META.map(m => ({ id: m.id, label: m.short, col: cssVar(m.varName), match: t => t.bot === m.id }));
+
+        const activeGroups = groups.filter(g => trades.some(g.match));
+        const seriesMap = {};
+        let minE = 0, maxE = 0;
+
+        activeGroups.forEach(g => {
+          let running = 0;
+          const arr = [0];
+          trades.forEach(t => {
+            if (g.match(t)) running += t.net;
+            arr.push(running);
+            if (running < minE) minE = running;
+            if (running > maxE) maxE = running;
+          });
+          seriesMap[g.id] = arr;
+        });
+
+        if (maxE - minE < 200) { maxE += 100; minE -= 100; }
+        const spanE = maxE - minE;
+        minE -= spanE * 0.08;
+        maxE += spanE * 0.14;
+
+        const xOf = i => padL + (i / Math.max(1, trades.length)) * plotW;
+        const yEq = v => padT + ((maxE - v) / (maxE - minE)) * plotH;
+
+        ctx.font = "12px ui-monospace, SFMono-Regular, monospace";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        for (let k = 0; k <= 4; k++) {
+          const val = minE + ((maxE - minE) * k) / 4;
+          const y = yEq(val);
+          ctx.strokeStyle = border;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(width - padR, y);
+          ctx.stroke();
+          ctx.fillStyle = muted;
+          ctx.fillText(fmtUsdShort(val), padL - 6, y);
+        }
+
+        const y0 = yEq(0);
+        ctx.strokeStyle = withAlpha(muted, 0.55);
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(padL, y0);
+        ctx.lineTo(width - padR, y0);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        drawMilestones(ctx, trades, xOf, padT, padT + plotH);
+
+        const legParts = [];
+        activeGroups.forEach(g => {
+          const arr = seriesMap[g.id];
+          ctx.beginPath();
+          arr.forEach((v, i) => {
+            const x = xOf(i), y = yEq(v);
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          });
+          ctx.strokeStyle = g.col;
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+
+          const endVal = arr[arr.length - 1];
+          ctx.beginPath();
+          ctx.arc(xOf(arr.length - 1), yEq(endVal), 3.5, 0, Math.PI * 2);
+          ctx.fillStyle = g.col;
+          ctx.fill();
+
+          legParts.push(`<span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${g.col}"></span>${g.label} (${fmtUsd(endVal)})</span>`);
+        });
+        legend.innerHTML = legParts.join("");
+
+        ctx.fillStyle = muted;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        [1, Math.ceil(trades.length / 2), trades.length].filter((v, i, a) => v >= 1 && a.indexOf(v) === i).forEach(idx => {
+          const t = trades[idx - 1];
+          if (t) ctx.fillText(t.day.slice(5), xOf(idx), height - padB + 8);
+        });
+
+        trades.forEach((t, i) => {
+          const idx = i + 1;
+          const g = activeGroups.find(gr => gr.match(t)) || activeGroups[0];
+          const val = g ? seriesMap[g.id][idx] : 0;
+          eqHitPoints.push({ x: xOf(idx), y: yEq(val), eq: val, dd: null, num: idx, trade: t, color: g ? g.col : primary });
+        });
+      }
+    }
+
+    function drawDailyChart() {
+      const canvas = document.getElementById("dailyCanvas");
+      const { ctx, width, height } = setupCanvas(canvas, 309);
+      dailyHitBars = [];
+
+      const muted = cssVar("--muted-foreground");
+      const border = cssVar("--card-border");
+      const success = cssVar("--success");
+      const error = cssVar("--error");
+      const fg = cssVar("--foreground");
+
+      const baseTrades = getFilteredTrades({ ignoreDay: true, ignoreOutcome: true, ignoreSearch: true });
+      const visibleDays = ALL_DAYS.filter(d => {
+        if (!inEra(d, state.era)) return false;
+        if (state.week !== "all" && getWeekId(d) !== state.week) return false;
+        return true;
+      });
+
+      const dayData = visibleDays.map(d => {
+        const dt = baseTrades.filter(t => t.day === d);
+        const s = calcStats(dt);
+        const nq = dt.filter(t => t.bot === "combo_e" || t.bot === "combo_d").reduce((a, t) => a + t.net, 0);
+        const es = dt.filter(t => t.bot === "es_mes" || t.bot === "es_es").reduce((a, t) => a + t.net, 0);
+        return { day: d, net: s.net, n: s.n, wins: s.wins, losses: s.losses, nq, es };
+      });
+
+      const greenDays = dayData.filter(d => d.net > 0).length;
+      const activeDays = dayData.filter(d => d.n > 0).length;
+      document.getElementById("greenDaysBadge").textContent = `${greenDays}/${activeDays} green days`;
+      document.getElementById("dailySub").textContent = `${visibleDays.length} weekday sessions (click bar to isolate)`;
+
+      ctx.clearRect(0, 0, width, height);
+
+      const padL = 56, padR = 10, padT = 16, padB = 40;
+      const plotW = width - padL - padR;
+      const plotH = height - padT - padB;
+
+      let minV = Math.min(0, ...dayData.map(d => d.net));
+      let maxV = Math.max(0, ...dayData.map(d => d.net));
+      if (maxV - minV < 200) { maxV += 150; minV -= 150; }
+      const span = maxV - minV;
+      minV -= span * 0.1;
+      maxV += span * 0.1;
+
+      const yOf = v => padT + ((maxV - v) / (maxV - minV)) * plotH;
+      const y0 = yOf(0);
+
+      ctx.font = "12px ui-monospace, SFMono-Regular, monospace";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      for (let k = 0; k <= 4; k++) {
+        const val = minV + ((maxV - minV) * k) / 4;
+        const y = yOf(val);
+        ctx.strokeStyle = border;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(width - padR, y);
+        ctx.stroke();
+        ctx.fillStyle = muted;
+        ctx.fillText(fmtUsdShort(val), padL - 6, y);
+      }
+
+      ctx.strokeStyle = withAlpha(muted, 0.7);
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(padL, y0);
+      ctx.lineTo(width - padR, y0);
+      ctx.stroke();
+
+      const slotW = plotW / Math.max(1, dayData.length);
+      const barW = Math.max(4, Math.min(32, slotW * 0.7));
+
+      const labelStep = dayData.length <= 6 ? 1 : (dayData.length <= 15 ? (width < 420 ? 3 : 2) : (width < 420 ? 7 : 5));
+
+      dayData.forEach((d, i) => {
+        const cx = padL + slotW * i + slotW / 2;
+        const x = cx - barW / 2;
+        const isSel = state.day === d.day;
+
+        if (d.n === 0) {
+          ctx.fillStyle = withAlpha(muted, 0.35);
+          ctx.fillRect(x, y0 - 1.5, barW, 3);
+        } else {
+          const yVal = yOf(d.net);
+          const top = Math.min(y0, yVal);
+          const h = Math.max(2, Math.abs(yVal - y0));
+          const col = d.net >= 0 ? success : error;
+          ctx.fillStyle = isSel ? col : withAlpha(col, state.day ? 0.32 : 0.88);
+          ctx.fillRect(x, top, barW, h);
+          if (isSel) {
+            ctx.strokeStyle = fg;
+            ctx.lineWidth = 1.8;
+            ctx.strokeRect(x - 1, top - 1, barW + 2, h + 2);
+          }
+        }
+
+        if (i % labelStep === 0 || i === dayData.length - 1) {
+          ctx.fillStyle = isSel ? fg : muted;
+          ctx.font = "12px ui-monospace, SFMono-Regular, monospace";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "top";
+          ctx.fillText(d.day.slice(5), cx, height - padB + 8);
+        }
+
+        dailyHitBars.push({ x: padL + slotW * i, w: slotW, data: d });
+      });
+    }
+
+    function sleeveBadge(sleeve) {
+      if (sleeve === "3B-NA" || sleeve === "3B_NoiseArea_VS") {
+        return `<span class="px-1.5 py-0.5 rounded text-xs font-mono bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)]">${sleeve}</span>`;
+      }
+      return `<span class="px-1.5 py-0.5 rounded text-xs font-mono bg-[var(--background)] text-[var(--muted-foreground)] border border-[var(--card-border)]">${sleeve}</span>`;
+    }
+
+    function dirBadge(dir) {
+      if (dir === "LONG") {
+        return `<span class="px-1.5 py-0.5 rounded text-xs font-semibold text-[var(--success)] bg-[var(--background)] border border-[var(--card-border)]">LONG</span>`;
+      }
+      return `<span class="px-1.5 py-0.5 rounded text-xs font-semibold text-[var(--error)] bg-[var(--background)] border border-[var(--card-border)]">SHORT</span>`;
+    }
+
+    function renderLedger() {
+      const trades = getFilteredTrades();
+      const totalInScope = getFilteredTrades({ ignoreOutcome: true, ignoreSearch: true }).length;
+      document.getElementById("ledgerCountSub").textContent = `Showing ${trades.length} of ${totalInScope} in scope (${RAW_TRADES.length} total from inception)`;
+
+      const col = state.sortCol;
+      const mult = state.sortDir === "asc" ? 1 : -1;
+      const sorted = [...trades].sort((a, b) => {
+        if (col === "day") {
+          return `${a.day} ${a.time_utc} ${a.bot}`.localeCompare(`${b.day} ${b.time_utc} ${b.bot}`) * mult;
+        }
+        if (col === "net" || col === "qty") return (a[col] - b[col]) * mult;
+        return String(a[col] || "").localeCompare(String(b[col] || "")) * mult;
+      });
+
+      document.querySelectorAll(".sort-ind").forEach(el => {
+        el.textContent = el.dataset.col === state.sortCol ? (state.sortDir === "asc" ? "▲" : "▼") : "";
+      });
+
+      const body = document.getElementById("ledgerBody");
+      if (sorted.length === 0) {
+        body.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-xs text-[var(--muted-foreground)]">No trades match the current filters.</td></tr>`;
+        return;
+      }
+
+      body.innerHTML = sorted.map(t => {
+        const bMeta = BOT_META.find(m => m.id === t.bot);
+        const dotCol = bMeta ? cssVar(bMeta.varName) : cssVar("--muted-foreground");
+        const noteText = t.reason || (t.sleeve === "v4.2" && t.net >= 2380 ? "TP / Trend Hit" : "");
+        return `
+          <tr class="hover:bg-[var(--background)] transition-colors">
+            <td class="py-2 px-3 font-mono tabular-nums">${t.day}</td>
+            <td class="py-2 px-3 font-mono tabular-nums text-[var(--muted-foreground)]">${t.time_utc}</td>
+            <td class="py-2 px-3"><span class="inline-block w-2 h-2 rounded-full mr-1.5 align-middle" style="background:${dotCol}"></span>${bMeta ? bMeta.short : t.bot_label}</td>
+            <td class="py-2 px-3">${sleeveBadge(t.sleeve)}</td>
+            <td class="py-2 px-3">${dirBadge(t.dir)}</td>
+            <td class="py-2 px-3 text-right font-mono tabular-nums">${t.qty}</td>
+            <td class="py-2 px-3 text-right font-mono tabular-nums text-[var(--muted-foreground)]">${fmtPrice(t.entry)}</td>
+            <td class="py-2 px-3 text-right font-mono tabular-nums text-[var(--muted-foreground)]">${fmtPrice(t.exit)}</td>
+            <td class="py-2 px-3 text-right font-mono font-semibold tabular-nums ${pnlColorClass(t.net)}">${fmtUsd(t.net)}</td>
+            <td class="py-2 px-3 text-[var(--muted-foreground)]">${noteText || "—"}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function drawAllCharts() {
+      const tradesForCharts = getFilteredTrades({ ignoreOutcome: true, ignoreSearch: true });
+      drawEquityChart(tradesForCharts);
+      drawDailyChart();
+    }
+
+    function renderAll() {
+      updateFilterUI();
+      const tradesForKPI = getFilteredTrades({ ignoreOutcome: true, ignoreSearch: true });
+      renderKPIs(tradesForKPI);
+      renderBreakdownTables();
+      drawAllCharts();
+      renderLedger();
+    }
+
+    // Tooltip helper
+    const tooltip = document.getElementById("tooltip");
+    function showTooltip(e, html) {
+      tooltip.innerHTML = html;
+      tooltip.style.opacity = "1";
+      const pad = 12;
+      let left = e.clientX + pad;
+      let top = e.clientY + pad;
+      const rect = tooltip.getBoundingClientRect();
+      if (left + rect.width > window.innerWidth - 8) left = e.clientX - rect.width - pad;
+      if (top + rect.height > window.innerHeight - 8) top = e.clientY - rect.height - pad;
+      tooltip.style.left = Math.max(8, left) + "px";
+      tooltip.style.top = Math.max(8, top) + "px";
+    }
+    function hideTooltip() { tooltip.style.opacity = "0"; }
+
+    // Bind Events
+    document.querySelectorAll(".pill-era").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.era = btn.dataset.era;
+        state.week = "all";
+        state.day = null;
+        renderAll();
+      });
+    });
+    document.querySelectorAll(".pill-bot").forEach(btn => {
+      btn.addEventListener("click", () => { state.bot = btn.dataset.bot; renderAll(); });
+    });
+    document.querySelectorAll(".pill-dir").forEach(btn => {
+      btn.addEventListener("click", () => { state.dir = btn.dataset.dir; renderAll(); });
+    });
+    document.querySelectorAll(".pill-outcome").forEach(btn => {
+      btn.addEventListener("click", () => { state.outcome = btn.dataset.outcome; renderAll(); });
+    });
+    document.getElementById("weekSelect").addEventListener("change", e => {
+      state.week = e.target.value;
+      if (state.week !== "all") state.era = "all";
+      state.day = null;
+      renderAll();
+    });
+    document.getElementById("sleeveSelect").addEventListener("change", e => {
+      state.sleeve = e.target.value; renderAll();
+    });
+    document.getElementById("searchInput").addEventListener("input", e => {
+      state.search = e.target.value; renderLedger();
+    });
+    document.getElementById("clearDayBtn").addEventListener("click", () => {
+      state.day = null; renderAll();
+    });
+    document.getElementById("eqModeCombined").addEventListener("click", () => {
+      state.eqMode = "combined"; updateFilterUI(); drawEquityChart(getFilteredTrades({ ignoreOutcome: true, ignoreSearch: true }));
+    });
+    document.getElementById("eqModeNqEs").addEventListener("click", () => {
+      state.eqMode = "nq_es"; updateFilterUI(); drawEquityChart(getFilteredTrades({ ignoreOutcome: true, ignoreSearch: true }));
+    });
+    document.getElementById("eqModeOverlay").addEventListener("click", () => {
+      state.eqMode = "overlay"; updateFilterUI(); drawEquityChart(getFilteredTrades({ ignoreOutcome: true, ignoreSearch: true }));
+    });
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      state.era = "all"; state.bot = "all"; state.week = "all"; state.sleeve = "all"; state.dir = "all";
+      state.day = null; state.outcome = "all"; state.search = "";
+      document.getElementById("searchInput").value = "";
+      renderAll();
+    });
+    document.querySelectorAll(".sort-btn").forEach(th => {
+      th.addEventListener("click", () => {
+        const c = th.dataset.sort;
+        if (state.sortCol === c) state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
+        else { state.sortCol = c; state.sortDir = c === "net" ? "desc" : "asc"; }
+        renderLedger();
+      });
+    });
+
+    // Equity Canvas Hover
+    const eqCanvas = document.getElementById("equityCanvas");
+    eqCanvas.addEventListener("mousemove", e => {
+      if (!eqHitPoints.length) return;
+      const rect = eqCanvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      let best = eqHitPoints[0], bestDist = Infinity;
+      for (const p of eqHitPoints) {
+        const d = Math.abs(p.x - mx);
+        if (d < bestDist) { bestDist = d; best = p; }
+      }
+      const t = best.trade;
+      const ddLine = best.dd !== null
+        ? `<div class="text-[var(--error)]">Drawdown: ${best.dd < 0 ? fmtUsd(best.dd, false) : "$0.00"}</div>`
+        : "";
+      showTooltip(e, `
+        <div class="font-semibold mb-1">#${best.num} · ${t.day} <span class="font-mono text-[var(--muted-foreground)]">${t.time_utc}</span></div>
+        <div class="flex items-center gap-1.5 mb-1"><span class="w-2 h-2 rounded-full" style="background:${best.color}"></span><span>${t.bot_label} · ${t.sleeve} (${t.dir})</span></div>
+        <div class="font-mono ${pnlColorClass(t.net)}">Trade: ${fmtUsd(t.net)}</div>
+        <div class="font-mono">Series Equity: ${fmtUsd(best.eq)}</div>
+        ${ddLine}
+      `);
+    });
+    eqCanvas.addEventListener("mouseleave", hideTooltip);
+
+    // Daily Canvas Hover & Click
+    const dailyCanvas = document.getElementById("dailyCanvas");
+    dailyCanvas.style.cursor = "pointer";
+    dailyCanvas.addEventListener("mousemove", e => {
+      const rect = dailyCanvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const hit = dailyHitBars.find(b => mx >= b.x && mx <= b.x + b.w);
+      if (!hit) { hideTooltip(); return; }
+      const d = hit.data;
+      const split = d.n > 0
+        ? `<div class="text-[var(--muted-foreground)] font-mono mt-1">NQ: ${fmtUsdShort(d.nq)} · ES: ${d.es === 0 ? "—" : fmtUsdShort(d.es)}</div>`
+        : "";
+      showTooltip(e, `
+        <div class="font-semibold font-mono mb-1">${d.day} (${getWeekId(d.day)})</div>
+        <div class="font-mono font-semibold ${pnlColorClass(d.net)}">${fmtUsd(d.net)}</div>
+        <div class="text-[var(--muted-foreground)] font-mono">${d.n} trades (${d.wins}W / ${d.losses}L)</div>
+        ${split}
+        <div class="text-[var(--muted-foreground)] mt-1">${state.day === d.day ? "Click to clear day filter" : "Click to isolate this day"}</div>
+      `);
+    });
+    dailyCanvas.addEventListener("mouseleave", hideTooltip);
+    dailyCanvas.addEventListener("click", e => {
+      const rect = dailyCanvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const hit = dailyHitBars.find(b => mx >= b.x && mx <= b.x + b.w);
+      if (!hit) return;
+      state.day = state.day === hit.data.day ? null : hit.data.day;
+      renderAll();
+    });
+
+    // Resize & Live Theme Sync
+    let resizeTimer = null;
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(drawAllCharts, 80);
+    });
+    window.addEventListener("themechange", () => {
+      drawAllCharts();
+      renderBreakdownTables();
+      renderLedger();
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>

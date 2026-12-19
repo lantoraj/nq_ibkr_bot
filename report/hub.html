@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quant Hub · NQ/MNQ &amp; ES/MES Paper Portfolio</title>
+<style>
+:root {
+  --bg: #0b0f17;
+  --panel: #121826;
+  --panel2: #182032;
+  --border: #243049;
+  --text: #e6ebf5;
+  --muted: #8a96b0;
+  --green: #22c55e;
+  --red: #ef4444;
+  --amber: #f59e0b;
+  --blue: #3b82f6;
+  --cyan: #06b6d4;
+  --violet: #8b5cf6;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app-shell {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Sticky Top Nav */
+.topbar {
+  height: 54px;
+  min-height: 54px;
+  background: rgba(18, 24, 38, 0.96);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  gap: 12px;
+  z-index: 40;
+}
+
+.brand-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.brand {
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  color: #f8fafc;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 10px rgba(34, 197, 94, 0.7);
+}
+
+.pill {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  background: rgba(34, 197, 94, 0.1);
+  color: #86efac;
+  white-space: nowrap;
+}
+
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 0;
+}
+.tabs::-webkit-scrollbar { display: none; }
+
+.tab-btn {
+  appearance: none;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+.tab-btn:hover {
+  color: var(--text);
+  background: var(--panel2);
+}
+.tab-btn.active {
+  color: #ffffff;
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.22), rgba(6, 182, 212, 0.16));
+  border-color: rgba(59, 130, 246, 0.45);
+}
+
+.kbd {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+  background: rgba(11, 15, 23, 0.7);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+.tab-btn.active .kbd {
+  color: #93c5fd;
+  border-color: rgba(59, 130, 246, 0.4);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.lang-toggle {
+  display: none;
+  align-items: center;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 2px;
+}
+.lang-toggle.visible {
+  display: inline-flex;
+}
+.lang-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.lang-btn.active {
+  background: var(--blue);
+  color: #fff;
+}
+
+.open-ext {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #93c5fd;
+  text-decoration: none;
+  border: 1px solid var(--border);
+  background: var(--panel2);
+  padding: 5px 10px;
+  border-radius: 7px;
+  white-space: nowrap;
+  transition: border-color 0.15s ease;
+}
+.open-ext:hover {
+  border-color: var(--blue);
+  color: #fff;
+}
+.open-ext.hidden { display: none; }
+
+.clocks {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  padding: 5px 10px;
+  border-radius: 7px;
+  white-space: nowrap;
+}
+.clocks strong { color: var(--text); font-weight: 700; }
+
+/* Stage */
+.stage {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.overview-view {
+  height: 100%;
+  overflow-y: auto;
+  padding: 20px 24px 36px;
+}
+.overview-view.hidden { display: none; }
+
+.container {
+  max-width: 1440px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.hero-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.hero-title {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.hero-sub {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.hero-badges {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.chip {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+.chip b { color: var(--text); }
+
+.section-title {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Live Paper KPI Strip */
+.paper-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.pkpi {
+  background: linear-gradient(135deg, rgba(18, 24, 38, 0.98), rgba(24, 32, 50, 0.85));
+  border: 1px solid rgba(34, 197, 94, 0.28);
+  border-radius: 10px;
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+.pkpi:hover {
+  transform: translateY(-1px);
+  border-color: var(--green);
+}
+.pkpi.cyan { border-color: rgba(6, 182, 212, 0.35); }
+.pkpi.cyan:hover { border-color: var(--cyan); }
+.pkpi-lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 600; }
+.pkpi-val { font-family: var(--mono); font-size: 20px; font-weight: 800; color: var(--green); margin-top: 3px; }
+.pkpi.cyan .pkpi-val { color: #67e8f9; }
+.pkpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; font-family: var(--mono); }
+
+/* Bot Cards */
+.bot-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.bot-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 15px 16px;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.bot-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--blue);
+  background: var(--panel2);
+}
+.bot-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.bot-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+.bot-cid {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: rgba(59, 130, 246, 0.14);
+  color: #93c5fd;
+  border: 1px solid rgba(59, 130, 246, 0.3);
+}
+.bot-cid.es {
+  background: rgba(6, 182, 212, 0.14);
+  color: #67e8f9;
+  border-color: rgba(6, 182, 212, 0.3);
+}
+.bot-strat {
+  font-size: 12px;
+  color: var(--muted);
+}
+.bot-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(36, 48, 73, 0.8);
+  font-size: 12px;
+}
+.kv-label { color: var(--muted); font-size: 11px; }
+.kv-val { font-family: var(--mono); font-weight: 700; color: var(--text); margin-top: 2px; }
+.kv-val.neg { color: #fca5a5; }
+.bot-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: var(--blue);
+  font-weight: 600;
+}
+
+/* Panels */
+.split-grid {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 16px;
+}
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  overflow: hidden;
+}
+.panel-hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.panel-hdr h2 {
+  font-size: 15px;
+  font-weight: 700;
+}
+.panel-hdr span {
+  font-size: 11px;
+  color: var(--muted);
+  font-family: var(--mono);
+}
+
+.table-wrap { overflow-x: auto; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+th, td {
+  text-align: left;
+  padding: 9px 10px;
+  border-bottom: 1px solid rgba(36, 48, 73, 0.8);
+  white-space: nowrap;
+}
+th {
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 700;
+}
+td.num, th.num { text-align: right; font-family: var(--mono); }
+tr.highlight { background: rgba(34, 197, 94, 0.06); }
+.pos { color: var(--green); font-weight: 700; }
+.warn { color: var(--amber); font-weight: 700; }
+
+/* Calendar */
+.cal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 310px;
+  overflow-y: auto;
+}
+.cal-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 11px;
+  font-size: 12px;
+}
+.cal-title { font-weight: 600; color: var(--text); }
+.cal-time { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 2px; }
+.tier-badge {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 7px;
+  border-radius: 5px;
+  flex-shrink: 0;
+}
+.tier-1 { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+.tier-2 { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.35); }
+.tier-0 { background: rgba(148, 163, 184, 0.12); color: var(--muted); border: 1px solid var(--border); }
+
+/* Quick Nav Cards */
+.nav-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+}
+.nav-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 13px 15px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.nav-card:hover {
+  border-color: var(--cyan);
+  background: var(--panel2);
+}
+.nav-card-title { font-size: 13.5px; font-weight: 700; color: #f8fafc; }
+.nav-card-desc { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+
+/* Iframes */
+.frame-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.frame-container.hidden { display: none; }
+.sub-frame {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: var(--bg);
+  display: none;
+}
+.sub-frame.active { display: block; }
+
+.loader-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(11, 15, 23, 0.92);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  z-index: 20;
+  font-size: 13px;
+  color: var(--muted);
+}
+.loader-overlay.visible { display: flex; }
+.spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--border);
+  border-top-color: var(--blue);
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 1180px) {
+  .bot-grid, .nav-grid, .paper-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .split-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 820px) {
+  .clocks { display: none; }
+  .pill { display: none; }
+  .bot-grid, .nav-grid, .paper-strip { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand-wrap">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>QUANT HUB</span>
+      </div>
+      <span class="pill">PAPER · DUA502317</span>
+    </div>
+
+    <nav class="tabs" aria-label="Hlavní přepínač dashboardů">
+      <button class="tab-btn active" data-tab="overview">Přehled Portfolia <span class="kbd">1</span></button>
+      <button class="tab-btn" data-tab="nq">NQ / MNQ <span class="kbd">2</span></button>
+      <button class="tab-btn" data-tab="nq-analysis">NQ Analýza <span class="kbd">3</span></button>
+      <button class="tab-btn" data-tab="es-dashboard">ES / MES <span class="kbd">4</span></button>
+      <button class="tab-btn" data-tab="es-audit">ES Quant Audit <span class="kbd">5</span></button>
+      <button class="tab-btn" data-tab="paper">Paper Live (6T) <span class="kbd">6</span></button>
+    </nav>
+
+    <div class="controls">
+      <div class="lang-toggle" id="nqLangToggle" title="Přepnout jazyk NQ dashboardu">
+        <button class="lang-btn active" data-lang="cz">CZ</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+      </div>
+      <a class="open-ext hidden" id="openExtBtn" href="/cz.html" target="_blank" rel="noopener">Otevřít ↗</a>
+      <div class="clocks">
+        <span>NY <strong id="clockNY">--:--:--</strong></span>
+        <span>CET <strong id="clockCET">--:--:--</strong></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage">
+    <!-- TAB 1: PORTFOLIO OVERVIEW -->
+    <section class="overview-view" id="overviewView">
+      <div class="container">
+        <div class="hero-row">
+          <div>
+            <h1 class="hero-title">Centrální Quant Hub · NQ/MNQ &amp; ES/MES Paper Portfolio</h1>
+            <p class="hero-sub">Jednotný HTTPS rozcestník pro živě běžící Paper boty na IBKR Gateway (účet <code>DUA502317</code>) a 5leté kvantitativní benchmarky.</p>
+          </div>
+          <div class="hero-badges">
+            <span class="chip">Commit: <b>b311261 · 56/56 testů</b></span>
+            <span class="chip">Feed: <b>IBKR CME + TV Proxy (0s)</b></span>
+            <span class="chip">Klávesové zkratky: <b>1–6</b></span>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-title">
+            <span>Živý Paper výsledkový souhrn (9. 11. – 18. 12. 2026 · NQ + ES)</span>
+            <span>Kliknutím otevřete interaktivní Paper Live report (Tab 6) →</span>
+          </div>
+          <div class="paper-strip">
+            <div class="pkpi" data-jump="paper">
+              <div class="pkpi-lbl">Post-Fix (24. 11. – 18. 12.)</div>
+              <div class="pkpi-val">+$8,786.40</div>
+              <div class="pkpi-sub">95 obchodů · E +$777 · D +$6,025 · ES +$1,984</div>
+            </div>
+            <div class="pkpi" data-jump="paper">
+              <div class="pkpi-lbl">Inception (9. 11. – 18. 12.)</div>
+              <div class="pkpi-val">+$2,188.16</div>
+              <div class="pkpi-sub">157 obchodů · NQ +$204 · ES +$1,984</div>
+            </div>
+            <div class="pkpi" data-jump="paper">
+              <div class="pkpi-lbl">Týden W6 (14. – 18. 12.)</div>
+              <div class="pkpi-val">+$4,661.70</div>
+              <div class="pkpi-sub">18 obchodů · 3B-NA +$1,332 · ES +$1,984</div>
+            </div>
+            <div class="pkpi cyan" data-jump="paper">
+              <div class="pkpi-lbl">ES Tandem (live od 17. 12.)</div>
+              <div class="pkpi-val">+$1,984.14</div>
+              <div class="pkpi-sub">4 / 4 ziskové (100% WR) · 2 MES + 1 ES</div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-title">
+            <span>Nasazené IBKR Paper instance (4 paralelní boti)</span>
+            <span>Kliknutím na kartu otevřete detailní dashboard</span>
+          </div>
+          <div class="bot-grid">
+            <div class="bot-card" data-jump="nq">
+              <div class="bot-head">
+                <div>
+                  <div class="bot-name">NQ Combo E (2× MNQ)</div>
+                  <div class="bot-strat">v4.2 (Full 3.0R) + MR-B + 3B-NA</div>
+                </div>
+                <span class="bot-cid">CID 101</span>
+              </div>
+              <div class="bot-meta">
+                <div><div class="kv-label">Kontrakt</div><div class="kv-val">MNQH7</div></div>
+                <div><div class="kv-label">Denní stop</div><div class="kv-val neg">-$1,000</div></div>
+              </div>
+              <div class="bot-foot"><span>Otevřít NQ / MNQ Dashboard →</span></div>
+            </div>
+
+            <div class="bot-card" data-jump="nq">
+              <div class="bot-head">
+                <div>
+                  <div class="bot-name">NQ Combo D (1× NQ)</div>
+                  <div class="bot-strat">v4.2 Trend Engine</div>
+                </div>
+                <span class="bot-cid">CID 102</span>
+              </div>
+              <div class="bot-meta">
+                <div><div class="kv-label">Kontrakt</div><div class="kv-val">NQH7</div></div>
+                <div><div class="kv-label">Denní stop</div><div class="kv-val neg">-$2,500</div></div>
+              </div>
+              <div class="bot-foot"><span>Otevřít NQ / MNQ Dashboard →</span></div>
+            </div>
+
+            <div class="bot-card" data-jump="es-dashboard">
+              <div class="bot-head">
+                <div>
+                  <div class="bot-name">ES Tandem (2× MES)</div>
+                  <div class="bot-strat">1B2 GapFade + 3B NoiseArea</div>
+                </div>
+                <span class="bot-cid es">CID 201</span>
+              </div>
+              <div class="bot-meta">
+                <div><div class="kv-label">Kontrakt ($10/pt)</div><div class="kv-val">MESH7</div></div>
+                <div><div class="kv-label">Denní stop</div><div class="kv-val neg">-$900</div></div>
+              </div>
+              <div class="bot-foot"><span>Otevřít ES / MES Dashboard →</span></div>
+            </div>
+
+            <div class="bot-card" data-jump="es-dashboard">
+              <div class="bot-head">
+                <div>
+                  <div class="bot-name">ES Tandem (1× ES)</div>
+                  <div class="bot-strat">1B2 GapFade + 3B NoiseArea</div>
+                </div>
+                <span class="bot-cid es">CID 202</span>
+              </div>
+              <div class="bot-meta">
+                <div><div class="kv-label">Kontrakt ($50/pt)</div><div class="kv-val">ESH7</div></div>
+                <div><div class="kv-label">Denní stop</div><div class="kv-val neg">-$4,500</div></div>
+              </div>
+              <div class="bot-foot"><span>Otevřít ES / MES Dashboard →</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="split-grid">
+          <div class="panel">
+            <div class="panel-hdr">
+              <h2>Ověřené 5leté výsledky &amp; synergie portfolia (2021-11 – 2026-11)</h2>
+              <span>Zdroj: Phase 3 Audit &amp; Multi-Profile Replay</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Strategie / Profil</th>
+                    <th class="num">Obchody</th>
+                    <th class="num">PF</th>
+                    <th class="num">5Y Net PnL</th>
+                    <th class="num">Max DD</th>
+                    <th class="num">ShD</th>
+                    <th class="num">Poznámka / OOS</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="highlight">
+                    <td><b>NQ Combo E (3-Sleeve · Full 3.0R ★ Live)</b></td>
+                    <td class="num">2,276</td>
+                    <td class="num">1.29</td>
+                    <td class="num pos">+$56,314</td>
+                    <td class="num">$4,975</td>
+                    <td class="num pos">1.52</td>
+                    <td class="num">DSR 0.995 · 6/6 let+ · b311261</td>
+                  </tr>
+                  <tr>
+                    <td>NQ Combo E (2-Sleeve · Legacy)</td>
+                    <td class="num">1,654</td>
+                    <td class="num">—</td>
+                    <td class="num pos">+$30,632.58</td>
+                    <td class="num">$4,282.76</td>
+                    <td class="num">1.61</td>
+                    <td class="num">OOS +$5,951.84 (ShD 0.73)</td>
+                  </tr>
+                  <tr>
+                    <td>ES Tandem · 1–3 MES (1/σ)</td>
+                    <td class="num">1,004</td>
+                    <td class="num">1.16</td>
+                    <td class="num pos">+$5,841.50</td>
+                    <td class="num">$2,266.38</td>
+                    <td class="num">+0.67</td>
+                    <td class="num">HAR-RV 1/σ Sizing</td>
+                  </tr>
+                  <tr>
+                    <td>ES Tandem · 2× MES (Fixní)</td>
+                    <td class="num">1,004</td>
+                    <td class="num">1.16</td>
+                    <td class="num pos">+$11,522.58</td>
+                    <td class="num">$3,905.44</td>
+                    <td class="num">+0.66</td>
+                    <td class="num">Živý profil CID 201</td>
+                  </tr>
+                  <tr>
+                    <td>ES Tandem · 1× ES (Fixní)</td>
+                    <td class="num">1,004</td>
+                    <td class="num">1.18</td>
+                    <td class="num pos">+$65,845.70</td>
+                    <td class="num">$17,657.60</td>
+                    <td class="num">+0.76</td>
+                    <td class="num">Živý profil CID 202</td>
+                  </tr>
+                  <tr class="highlight">
+                    <td><b>NQ Combo E + ES 3B (1–3 MES)</b></td>
+                    <td class="num">—</td>
+                    <td class="num">—</td>
+                    <td class="num pos">+$35,179.01</td>
+                    <td class="num pos">$3,875.36 (-9.5%)</td>
+                    <td class="num pos">1.64</td>
+                    <td class="num">OOS +$9,008.33 (+51.4%), r = 0.099</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-hdr">
+              <h2>USD Makro Kalendář (tento týden)</h2>
+              <span id="calStatus">Načítám /ff_calendar.json...</span>
+            </div>
+            <div class="cal-list" id="calList">
+              <div class="cal-item">
+                <div>
+                  <div class="cal-title">Načítám aktuální USD ekonomická data...</div>
+                  <div class="cal-time">Zdroj: /ff_calendar.json</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-title">
+            <span>Rychlá navigace do detailních dashboardů</span>
+          </div>
+          <div class="nav-grid">
+            <div class="nav-card" data-jump="nq">
+              <div class="nav-card-title">NQ / MNQ Live &amp; Forensic</div>
+              <div class="nav-card-desc">2m svíčky, 5Y trade replay (`data_dual_5y.json`), Combo E/D/v4.0 přepínač a CZ/EN režim.</div>
+            </div>
+            <div class="nav-card" data-jump="nq-analysis">
+              <div class="nav-card-title">NQ Kompletní Analýza</div>
+              <div class="nav-card-desc">Algoritmický rozbor Oct 28 – Dec 19, 2026 (<code>b311261</code> · Full 3.0R + Hybrid Feed).</div>
+            </div>
+            <div class="nav-card" data-jump="es-dashboard">
+              <div class="nav-card-title">ES / MES Inkubační Dashboard</div>
+              <div class="nav-card-desc">Srovnání profilů `2× MES`, `1× ES`, `1–3 MES (1/σ)`, ekvitní křivky, roční rozpad a scorecard.</div>
+            </div>
+            <div class="nav-card" data-jump="es-audit">
+              <div class="nav-card-title">ES Phase 3 Quant Audit</div>
+              <div class="nav-card-desc">8-Gate institucionální brána, Paretova hranice `NSGA-II`, `CPCV PBO`, `DSR` a korelace s `NQ`.</div>
+            </div>
+            <div class="nav-card" data-jump="paper" style="border-color:rgba(34,197,94,0.45)">
+              <div class="nav-card-title">Paper Live Portfolio (6T)</div>
+              <div class="nav-card-desc">Interaktivní report 157 živých Paper obchodů (NQ + ES, 9. 11. – 18. 12. 2026) s filtry a denním PnL.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- IFRAME STAGE -->
+    <div class="frame-container hidden" id="frameContainer">
+      <div class="loader-overlay" id="loaderOverlay">
+        <div class="spinner"></div>
+        <div id="loaderLabel">Načítám dashboard...</div>
+      </div>
+      <iframe class="sub-frame" id="frame-nq" title="NQ / MNQ Dashboard"></iframe>
+      <iframe class="sub-frame" id="frame-nq-analysis" title="NQ Analýza"></iframe>
+      <iframe class="sub-frame" id="frame-es-dashboard" title="ES / MES Dashboard"></iframe>
+      <iframe class="sub-frame" id="frame-es-audit" title="ES Quant Audit"></iframe>
+      <iframe class="sub-frame" id="frame-paper" title="Paper Live Portfolio (6T)"></iframe>
+    </div>
+  </main>
+</div>
+
+<script>
+(function () {
+  const ROUTES = {
+    overview: { hash: "#overview", ext: null },
+    nq: {
+      frameId: "frame-nq",
+      urls: { cz: "/cz.html", en: "/nq.html" },
+      hashes: { cz: "#nq-cz", en: "#nq-en" },
+      label: "NQ / MNQ Live & Forensic Dashboard"
+    },
+    "nq-analysis": {
+      frameId: "frame-nq-analysis",
+      url: "/analysis.html",
+      hash: "#nq-analysis",
+      label: "NQ Kompletní Analýza"
+    },
+    "es-dashboard": {
+      frameId: "frame-es-dashboard",
+      url: "/es/es_incubation_dashboard.html",
+      hash: "#es-dashboard",
+      label: "ES / MES Inkubační Dashboard"
+    },
+    "es-audit": {
+      frameId: "frame-es-audit",
+      url: "/es/es_phase3_quant_audit.html",
+      hash: "#es-audit",
+      label: "ES Phase 3 Quant Audit"
+    },
+    paper: {
+      frameId: "frame-paper",
+      url: "/paper.html",
+      hash: "#paper",
+      label: "Paper Live Portfolio (6T)"
+    }
+  };
+
+  let activeTab = "overview";
+  let nqLang = "cz";
+  const loadedFrames = new Set();
+
+  const tabBtns = document.querySelectorAll(".tab-btn");
+  const overviewView = document.getElementById("overviewView");
+  const frameContainer = document.getElementById("frameContainer");
+  const loaderOverlay = document.getElementById("loaderOverlay");
+  const loaderLabel = document.getElementById("loaderLabel");
+  const nqLangToggle = document.getElementById("nqLangToggle");
+  const langBtns = nqLangToggle.querySelectorAll(".lang-btn");
+  const openExtBtn = document.getElementById("openExtBtn");
+  const allFrames = document.querySelectorAll(".sub-frame");
+
+  function getTargetUrl(tabKey) {
+    const r = ROUTES[tabKey];
+    if (!r) return null;
+    return r.urls ? r.urls[nqLang] : r.url;
+  }
+
+  function updateControls(tabKey) {
+    nqLangToggle.classList.toggle("visible", tabKey === "nq");
+    langBtns.forEach((b) => b.classList.toggle("active", b.dataset.lang === nqLang));
+    const url = getTargetUrl(tabKey);
+    if (url) {
+      openExtBtn.href = url;
+      openExtBtn.classList.remove("hidden");
+    } else {
+      openExtBtn.classList.add("hidden");
+    }
+  }
+
+  function showTab(tabKey, pushHash) {
+    if (!ROUTES[tabKey]) tabKey = "overview";
+    activeTab = tabKey;
+
+    tabBtns.forEach((b) => b.classList.toggle("active", b.dataset.tab === tabKey));
+    updateControls(tabKey);
+
+    if (tabKey === "overview") {
+      overviewView.classList.remove("hidden");
+      frameContainer.classList.add("hidden");
+      loaderOverlay.classList.remove("visible");
+      if (pushHash) history.replaceState(null, "", ROUTES.overview.hash);
+      return;
+    }
+
+    overviewView.classList.add("hidden");
+    frameContainer.classList.remove("hidden");
+
+    const route = ROUTES[tabKey];
+    const targetUrl = getTargetUrl(tabKey);
+    const frame = document.getElementById(route.frameId);
+
+    allFrames.forEach((f) => f.classList.remove("active"));
+    frame.classList.add("active");
+
+    const loadedKey = route.frameId + ":" + targetUrl;
+    if (frame.dataset.loadedUrl !== targetUrl) {
+      loaderLabel.textContent = "Načítám " + route.label + "...";
+      loaderOverlay.classList.add("visible");
+      frame.onload = () => {
+        frame.dataset.loadedUrl = targetUrl;
+        loadedFrames.add(loadedKey);
+        if (activeTab === tabKey) {
+          loaderOverlay.classList.remove("visible");
+        }
+      };
+      frame.src = targetUrl;
+    } else {
+      loaderOverlay.classList.remove("visible");
+    }
+
+    if (pushHash) {
+      const h = route.hashes ? route.hashes[nqLang] : route.hash;
+      history.replaceState(null, "", h);
+    }
+  }
+
+  function applyHash() {
+    const h = (location.hash || "#overview").toLowerCase();
+    if (h === "#nq-en") {
+      nqLang = "en";
+      showTab("nq", false);
+    } else if (h === "#nq-cz" || h === "#nq") {
+      nqLang = "cz";
+      showTab("nq", false);
+    } else if (h === "#nq-analysis") {
+      showTab("nq-analysis", false);
+    } else if (h === "#es-dashboard" || h === "#es") {
+      showTab("es-dashboard", false);
+    } else if (h === "#es-audit") {
+      showTab("es-audit", false);
+    } else if (h === "#paper" || h === "#paper-live") {
+      showTab("paper", false);
+    } else {
+      showTab("overview", false);
+    }
+  }
+
+  tabBtns.forEach((btn) => {
+    btn.addEventListener("click", () => showTab(btn.dataset.tab, true));
+  });
+
+  document.querySelectorAll("[data-jump]").forEach((el) => {
+    el.addEventListener("click", () => showTab(el.dataset.jump, true));
+  });
+
+  langBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (nqLang === btn.dataset.lang) return;
+      nqLang = btn.dataset.lang;
+      showTab("nq", true);
+    });
+  });
+
+  window.addEventListener("hashchange", applyHash);
+
+  window.addEventListener("keydown", (e) => {
+    if (e.target && ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const map = { "1": "overview", "2": "nq", "3": "nq-analysis", "4": "es-dashboard", "5": "es-audit", "6": "paper" };
+    if (map[e.key]) {
+      showTab(map[e.key], true);
+    }
+  });
+
+  function updateClocks() {
+    const now = new Date();
+    const fmt = (tz) =>
+      new Intl.DateTimeFormat("cs-CZ", {
+        timeZone: tz,
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      }).format(now);
+    document.getElementById("clockNY").textContent = fmt("America/New_York");
+    document.getElementById("clockCET").textContent = fmt("Europe/Prague");
+  }
+  updateClocks();
+  setInterval(updateClocks, 1000);
+
+  async function loadCalendar() {
+    const listEl = document.getElementById("calList");
+    const statusEl = document.getElementById("calStatus");
+    try {
+      const resp = await fetch("/ff_calendar.json?t=" + Date.now(), { cache: "no-store" });
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      const data = await resp.json();
+      const events = (data.events || []).filter(
+        (ev) => String(ev.country || "").toUpperCase() === "USD" && (ev.tier >= 1 || ["High", "Medium"].includes(ev.impact))
+      );
+      statusEl.textContent = "USD události: " + events.length;
+      if (!events.length) {
+        listEl.innerHTML = '<div class="cal-item"><div><div class="cal-title">Tento týden bez USD High/Medium událostí.</div></div></div>';
+        return;
+      }
+      listEl.innerHTML = events.slice(0, 14).map((ev) => {
+        const tier = Number(ev.tier || 0);
+        const cls = tier === 1 ? "tier-1" : tier === 2 ? "tier-2" : "tier-0";
+        const badge = tier > 0 ? "TIER " + tier : (ev.impact || "USD");
+        const meta = [ev.date_cet && ev.time_cet ? `${ev.date_cet} ${ev.time_cet} CET` : "", ev.time_et ? `${ev.time_et} ET` : "", ev.forecast ? `Fcst: ${ev.forecast}` : "", ev.previous ? `Prev: ${ev.previous}` : ""].filter(Boolean).join(" · ");
+        return `<div class="cal-item"><div><div class="cal-title">${escapeHtml(ev.title || "USD Event")}</div><div class="cal-time">${escapeHtml(meta)}</div></div><span class="tier-badge ${cls}">${escapeHtml(badge)}</span></div>`;
+      }).join("");
+    } catch (err) {
+      statusEl.textContent = "Kalendář nedostupný (" + err.message + ")";
+      listEl.innerHTML = '<div class="cal-item"><div><div class="cal-title">Nepodařilo se načíst /ff_calendar.json</div><div class="cal-time">Zobrazuje se pouze při servírování z live NQ web serveru.</div></div></div>';
+    }
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  applyHash();
+  loadCalendar();
+})();
+</script>
+</body>
+</html>
