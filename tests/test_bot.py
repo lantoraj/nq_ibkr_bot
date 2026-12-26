@@ -3036,3 +3036,107 @@ def test_ibkr_cme_tv_proxy_hybrid_stitch_and_cache() -> None:
     assert len(out2) == 20
 
 
+def test_candidate_b1_max_short_atr_pct_filter(monkeypatch) -> None:
+    """Verify Candidate B1 scale-invariant SHORT ATR% ceiling leaves LONG untouched and parses CLI flag."""
+    import sys
+    import main as bot_main
+
+    def _make_trend_df(direction: str, atr_val: float, close_val: float = 25000.0, include_atr_pct: bool = True) -> pd.DataFrame:
+        n_bars = 60
+        ts = pd.date_range("2026-10-20 09:30:00", periods=n_bars, freq="2min", tz="America/New_York").tz_convert("UTC")
+        if direction == "SHORT":
+            opens = [close_val + 10.0] * (n_bars - 1) + [close_val + 12.0]
+            highs = [close_val + 15.0] * (n_bars - 1) + [close_val + 20.0]
+            lows = [close_val + 5.0] * (n_bars - 1) + [close_val - 2.0]
+            closes = [close_val + 8.0] * (n_bars - 1) + [close_val]
+            ema_f = [close_val + 14.0] * n_bars
+            ema_s = [close_val + 28.0] * n_bars
+            ema_t = [close_val + 80.0] * n_bars
+            vwap = [close_val + 60.0] * n_bars
+            vwap_z = [-1.10] * n_bars
+            slope_atr = [-0.25] * n_bars
+            rsi = [42.0] * n_bars
+            pdh = [close_val + 300.0] * n_bars
+            pdl = [close_val - 300.0] * n_bars
+        else:
+            opens = [close_val - 10.0] * (n_bars - 1) + [close_val - 12.0]
+            highs = [close_val - 5.0] * (n_bars - 1) + [close_val + 2.0]
+            lows = [close_val - 15.0] * (n_bars - 1) + [close_val - 20.0]
+            closes = [close_val - 8.0] * (n_bars - 1) + [close_val]
+            ema_f = [close_val - 14.0] * n_bars
+            ema_s = [close_val - 28.0] * n_bars
+            ema_t = [close_val - 80.0] * n_bars
+            vwap = [close_val - 60.0] * n_bars
+            vwap_z = [1.10] * n_bars
+            slope_atr = [0.25] * n_bars
+            rsi = [58.0] * n_bars
+            pdh = [close_val + 300.0] * n_bars
+            pdl = [close_val - 300.0] * n_bars
+
+        data = {
+            "timestamp": ts,
+            "open": opens,
+            "high": highs,
+            "low": lows,
+            "close": closes,
+            "volume": [1200.0] * n_bars,
+            "atr": [atr_val] * n_bars,
+            "rsi": rsi,
+            "vol_ratio": [1.2] * n_bars,
+            "ema_spread_atr": [0.25] * n_bars,
+            "slow_slope_atr": slope_atr,
+            "body_ratio": [0.60] * n_bars,
+            "upper_wick_ratio": [0.15] * n_bars,
+            "lower_wick_ratio": [0.15] * n_bars,
+            "vwap": vwap,
+            "vwap_z": vwap_z,
+            "kalman_vel_atr": [-0.30 if direction == "SHORT" else 0.30] * n_bars,
+            "hurst": [0.58] * n_bars,
+            "prev_3_high": highs,
+            "prev_3_low": lows,
+            "orb_high": [float("nan")] * n_bars,
+            "orb_low": [float("nan")] * n_bars,
+            "pdh": pdh,
+            "pdl": pdl,
+            "ema_fast": ema_f,
+            "ema_slow": ema_s,
+            "ema_trend": ema_t,
+        }
+        if include_atr_pct:
+            data["atr_pct"] = [(atr_val / close_val) * 100.0] * n_bars
+        return pd.DataFrame(data)
+
+    # 1. Default max_short_atr_pct == 0.0 allows SHORT at ATR% = 0.20% (50 / 25000)
+    cfg_off = BotConfig()
+    assert cfg_off.strategy.max_short_atr_pct == 0.0
+    strat_off = NQIntradayStrategy(cfg_off.strategy, cfg_off.risk, cfg_off.contract)
+    sig_off = strat_off.evaluate_bar(_make_trend_df("SHORT", atr_val=50.0), idx=-1)
+    assert sig_off is not None and sig_off.direction == "SHORT"
+
+    # 2. Enabled max_short_atr_pct = 0.16 blocks exact boundary 0.160% (40 / 25000) and 0.200% (50 / 25000)
+    cfg_b1 = BotConfig()
+    cfg_b1.strategy.max_short_atr_pct = 0.16
+    strat_b1 = NQIntradayStrategy(cfg_b1.strategy, cfg_b1.risk, cfg_b1.contract)
+    assert strat_b1.evaluate_bar(_make_trend_df("SHORT", atr_val=40.0), idx=-1) is None
+    assert strat_b1.evaluate_bar(_make_trend_df("SHORT", atr_val=50.0), idx=-1) is None
+
+    # 3. Fallback when atr_pct column is absent computes atr / close * 100 dynamically
+    assert strat_b1.evaluate_bar(_make_trend_df("SHORT", atr_val=40.0, include_atr_pct=False), idx=-1) is None
+    sig_ok_no_col = strat_b1.evaluate_bar(_make_trend_df("SHORT", atr_val=39.75, include_atr_pct=False), idx=-1)
+    assert sig_ok_no_col is not None and sig_ok_no_col.direction == "SHORT"  # 0.159% < 0.16%
+
+    # 4. ATR% = 0.159% (39.75 / 25000) passes
+    sig_ok = strat_b1.evaluate_bar(_make_trend_df("SHORT", atr_val=39.75), idx=-1)
+    assert sig_ok is not None and sig_ok.direction == "SHORT"
+
+    # 5. LONG is completely untouched even at ATR% = 0.220% (55 / 25000)
+    sig_long = strat_b1.evaluate_bar(_make_trend_df("LONG", atr_val=55.0), idx=-1)
+    assert sig_long is not None and sig_long.direction == "LONG"
+
+    # 6. CLI flag parsing via main.parse_args()
+    monkeypatch.setattr(sys, "argv", ["main.py", "--mode", "paper", "--max-short-atr-pct", "0.16"])
+    parsed = bot_main.parse_args()
+    assert parsed.max_short_atr_pct == 0.16
+
+
+

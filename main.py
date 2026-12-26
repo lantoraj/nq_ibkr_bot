@@ -176,6 +176,12 @@ def parse_args() -> argparse.Namespace:
         help="3B-NA Noise Band multiplier (default: 1.25)",
     )
     parser.add_argument(
+        "--max-short-atr-pct",
+        type=float,
+        default=0.0,
+        help="Candidate B1 regime filter: block v4.2 SHORT entries when ATR(14)/Close*100 >= threshold (e.g. 0.16; 0.0 = disabled)",
+    )
+    parser.add_argument(
         "--instant-fill-backtest",
         action="store_true",
         help="Use simplified instant-fill execution in backtest instead of production P1 StopLimit execution",
@@ -204,6 +210,7 @@ def main() -> int:
     cfg.strategy.enable_noise_area = bool(args.enable_noise_area)
     cfg.risk.noise_area_contracts = int(args.noise_area_contracts)
     cfg.strategy.noise_area_band_mult = float(args.noise_area_band_mult)
+    cfg.strategy.max_short_atr_pct = max(0.0, float(args.max_short_atr_pct))
     cfg.ibkr.host = args.host
     cfg.ibkr.client_id = args.client_id
     if args.discord_webhook:

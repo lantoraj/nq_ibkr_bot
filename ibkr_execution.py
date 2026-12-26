@@ -4159,12 +4159,19 @@ class IBKRNQBotRunner:
                     f"SL=max({self.cfg.strategy.noise_area_sl_min_pts:.0f}, {self.cfg.strategy.noise_area_sl_har_mult:.2f}*HAR) | "
                     f"warmed={self.noise_area.sessions_warmed}d | HAR-RV={self.noise_area.today_har_rv:.2f}% | HOLD 3B)`"
                 )
+            b1_short_cfg = float(getattr(self.cfg.strategy, "max_short_atr_pct", 0.0) or 0.0)
+            b1_short_str = f" | Short ATR% < {b1_short_cfg:.2f}% (B1)" if b1_short_cfg > 0.0 else ""
+            if b1_short_cfg > 0.0:
+                logger.info(
+                    "Candidate B1 active: blocking v4.2 SHORT when ATR%% >= %.2f%%",
+                    b1_short_cfg,
+                )
             self._send_discord_alert(
                 title=f"🤖 {bot_name} Online — {self.contract.localSymbol} ({self.mode.upper()})",
                 description=(
                     f"**Profile:** `{bot_name}`\n"
                     f"**Contract:** `{self.contract.localSymbol}` (Expiry `{self.contract.lastTradeDateOrContractMonth}` | `${self.cfg.contract.point_value:.0f}/pt`)\n"
-                    f"**ATR Window:** `RTH {self.cfg.strategy.min_atr_points:.0f}–{self.cfg.strategy.max_atr_points:.0f} pts`\n"
+                    f"**ATR Window:** `RTH {self.cfg.strategy.min_atr_points:.0f}–{self.cfg.strategy.max_atr_points:.0f} pts{b1_short_str}`\n"
                     f"**SL Cap:** `{self.cfg.risk.max_stop_points:.0f} pts ({hv_max_stop:.0f} pts if ATR > {hv_atr_thresh:.0f})`\n"
                     f"**Entry Guard:** `±{slip_pts_cfg:.2f}pt LMT | Cancel {cancel_bars_cfg}b / {cancel_sec_cfg:.0f}s / +{runaway_cfg:.0f}pt`\n"
                     f"**Stop & TP Rules:** `{tp_rule_str} | {self.cfg.risk.time_decay_bars}b → -{self.cfg.risk.time_decay_stop_r:.2f}R Decay`\n"

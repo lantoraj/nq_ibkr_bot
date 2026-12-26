@@ -86,6 +86,7 @@ class StrategyConfig:
     min_atr_points: float = 22.0          # Minimum 2-min ATR(14) in RTH to avoid dead low-volatility chop (validated on 2-Year data)
     premarket_min_atr_points: float = 16.0  # Minimum 2-min ATR(14) in European Pre-Market (04:00-06:00 ET)
     max_atr_points: float = 72.0          # Cap 2-min ATR(14) at 72.0 pts (2-Year RTH-Only optimum: Sharpe 3.12 / PF 1.35 on Combo E; Sharpe 3.08 / PF 1.34 on Combo D) while blocking >=75 panic whipsaws
+    max_short_atr_pct: float = 0.0        # Candidate B1 scale-invariant SHORT volatility ceiling: block v4.2 SHORT when ATR(14)/Close*100 >= threshold (0.0 = disabled; 0.16 = 5Y validation-gate optimum)
     rsi_period: int = 14
     rsi_long_min: float = 45.0
     rsi_overbought: float = 70.0          # Do not enter new longs above this RSI

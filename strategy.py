@@ -288,6 +288,17 @@ class NQIntradayStrategy:
         if signal_dir is None:
             return None
 
+        max_short_atr_pct = float(getattr(self.s_cfg, "max_short_atr_pct", 0.0) or 0.0)
+        if signal_dir == "SHORT" and max_short_atr_pct > 0.0 and close_p > 0.0:
+            raw_atr_pct = curr.get("atr_pct", np.nan)
+            atr_pct = (
+                float(raw_atr_pct)
+                if pd.notna(raw_atr_pct)
+                else (atr / close_p) * 100.0
+            )
+            if atr_pct >= max_short_atr_pct:
+                return None
+
         meta_prob = self.compute_meta_probability(
             signal_dir, kalman_vel_atr, hurst, body_ratio, vwap_z
         )
