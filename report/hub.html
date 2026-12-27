@@ -126,6 +126,35 @@ html, body {
   background: linear-gradient(135deg, rgba(59, 130, 246, 0.22), rgba(6, 182, 212, 0.16));
   border-color: rgba(59, 130, 246, 0.45);
 }
+.tab-sep {
+  width: 1px;
+  height: 20px;
+  background: var(--border);
+  flex-shrink: 0;
+  margin: 0 2px;
+}
+.tab-link {
+  appearance: none;
+  text-decoration: none;
+  color: #67e8f9;
+  border: 1px solid rgba(6, 182, 212, 0.3);
+  background: rgba(6, 182, 212, 0.08);
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+.tab-link:hover {
+  color: #ffffff;
+  border-color: var(--cyan);
+  background: rgba(6, 182, 212, 0.18);
+}
 
 .kbd {
   font-family: var(--mono);
@@ -555,6 +584,10 @@ tr.highlight { background: rgba(34, 197, 94, 0.06); }
       <button class="tab-btn" data-tab="es-dashboard"><span data-i18n="tab_es">ES / MES</span> <span class="kbd">4</span></button>
       <button class="tab-btn" data-tab="es-audit"><span data-i18n="tab_es_audit">ES Quant Audit</span> <span class="kbd">5</span></button>
       <button class="tab-btn" data-tab="paper"><span data-i18n="tab_paper">Paper Live (7T)</span> <span class="kbd">6</span></button>
+      <span class="tab-sep" aria-hidden="true"></span>
+      <a class="tab-link" href="https://quant-es-nq-dashboard.pages.dev/" target="_blank" rel="noopener noreferrer" data-i18n-title="tab_ext_quant_title" title="Otevřít projekt quant-es-nq — Research &amp; Paper Dashboard (nová karta)">
+        <span data-i18n="tab_ext_quant">quant-es-nq</span> <span aria-hidden="true">↗</span>
+      </a>
     </nav>
 
     <div class="controls">
@@ -854,6 +887,8 @@ tr.highlight { background: rgba(34, 197, 94, 0.06); }
       tab_es: "ES / MES",
       tab_es_audit: "ES Quant Audit",
       tab_paper: "Paper Live (7T)",
+      tab_ext_quant: "quant-es-nq",
+      tab_ext_quant_title: "Otevřít projekt quant-es-nq — Research & Paper Dashboard (nová karta)",
       open_ext: "Otevřít ↗",
       hero_title: "Centrální Quant Hub · NQ/MNQ & ES/MES Paper Portfolio",
       hero_sub: "Jednotný HTTPS rozcestník pro živě běžící Paper boty na IBKR Gateway (účet <code>DUA502317</code>) a 5leté kvantitativní benchmarky.",
@@ -917,6 +952,8 @@ tr.highlight { background: rgba(34, 197, 94, 0.06); }
       tab_es: "ES / MES",
       tab_es_audit: "ES Quant Audit",
       tab_paper: "Paper Live (7W)",
+      tab_ext_quant: "quant-es-nq",
+      tab_ext_quant_title: "Open quant-es-nq — Research & Paper Dashboard (new tab)",
       open_ext: "Open ↗",
       hero_title: "Central Quant Hub · NQ/MNQ & ES/MES Paper Portfolio",
       hero_sub: "Unified HTTPS hub for live Paper bots on IBKR Gateway (account <code>DUA502317</code>) and 5-year quantitative benchmarks.",
@@ -1126,6 +1163,9 @@ tr.highlight { background: rgba(34, 197, 94, 0.06); }
     });
     document.querySelectorAll("[data-i18n-html]").forEach((el) => {
       el.innerHTML = t(el.dataset.i18nHtml);
+    });
+    document.querySelectorAll("[data-i18n-title]").forEach((el) => {
+      el.title = t(el.dataset.i18nTitle);
     });
     updateControls(activeTab);
     renderCalendar();
