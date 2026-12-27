@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Paper Live Portfolio (7T · 171 Trades) — NQ + ES · Nov 09 – Dec 24, 2026</title>
+  <title>Paper Live Portfolio (7W · 171 Trades) — NQ + ES · Nov 09 – Dec 24, 2026</title>
   <style>
 :root {
   --background: #0b0f17;
@@ -238,20 +238,24 @@ canvas { display: block; width: 100%; }
           <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">
             PAPER TRADING · DUA502317
           </span>
-          <span class="text-xs text-[var(--muted-foreground)] font-mono">Nov 09 – Dec 24, 2026 (7 weeks · 34 weekdays)</span>
+          <span class="text-xs text-[var(--muted-foreground)] font-mono" data-i18n="date_range">Nov 09 – Dec 24, 2026 (7 weeks · 34 weekdays)</span>
         </div>
-        <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--foreground)]">
+        <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--foreground)]" data-i18n="h1_title">
           Full Inception Performance — NQ + ES Combined Portfolio
         </h1>
-        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]" data-i18n="h1_sub">
           Complete forward paper track record from bot launch through Dec 24, 2026 across NQ Combo E (2 MNQ), NQ Combo D (1 NQ), and ES Tandem (2 MES &amp; 1 ES).
         </p>
       </div>
       <div class="flex items-center gap-2 shrink-0">
+        <div id="langToggle" role="group" aria-label="Language switch" class="inline-flex items-center bg-[var(--card)] border border-[var(--border)] rounded-lg p-0.5">
+          <button type="button" data-lang="cz" aria-pressed="false" class="px-2 py-1 rounded-md text-xs font-bold font-mono cursor-pointer text-[var(--muted-foreground)]" style="border:none">CZ</button>
+          <button type="button" data-lang="en" aria-pressed="true" class="px-2 py-1 rounded-md text-xs font-bold font-mono cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]" style="border:none">EN</button>
+        </div>
         <span id="filterSummaryBadge" class="text-xs font-mono text-[var(--muted-foreground)] bg-[var(--card)] border border-[var(--border)] rounded-lg px-3 py-1.5">
           171 trades shown
         </span>
-        <button id="resetBtn" type="button" class="text-xs font-medium px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition-colors cursor-pointer">
+        <button id="resetBtn" type="button" data-i18n="reset_btn" class="text-xs font-medium px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition-colors cursor-pointer">
           Reset Filters
         </button>
       </div>
@@ -261,19 +265,19 @@ canvas { display: block; width: 100%; }
     <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:p-4 space-y-3">
       <!-- Era Presets -->
       <div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap pb-1" id="eraFilters">
-        <span class="text-xs text-[var(--muted-foreground)] mr-1 shrink-0 font-medium">Era:</span>
-        <button data-era="all" class="pill-era px-3 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer">Full Inception (Nov 09–Dec 24)</button>
-        <button data-era="post_fix" class="pill-era px-3 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer">Post-v4.2 Fix (Nov 24–Dec 24)</button>
-        <button data-era="last_3w" class="pill-era px-3 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer">Last 3 Weeks (Dec 07–Dec 24)</button>
-        <button data-era="combo_era" class="pill-era px-3 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer">3B-NA + ES Era (Dec 14–24)</button>
-        <button data-era="pre_fix" class="pill-era px-3 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer">Pre-Fix Legacy (Nov 09–23)</button>
+        <span class="text-xs text-[var(--muted-foreground)] mr-1 shrink-0 font-medium" data-i18n="lbl_era">Era:</span>
+        <button data-era="all" data-i18n="era_all" class="pill-era px-3 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer">Full Inception (Nov 09–Dec 24)</button>
+        <button data-era="post_fix" data-i18n="era_post_fix" class="pill-era px-3 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer">Post-v4.2 Fix (Nov 24–Dec 24)</button>
+        <button data-era="last_3w" data-i18n="era_last_3w" class="pill-era px-3 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer">Last 3 Weeks (Dec 07–Dec 24)</button>
+        <button data-era="combo_era" data-i18n="era_combo_era" class="pill-era px-3 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer">3B-NA + ES Era (Dec 14–24)</button>
+        <button data-era="pre_fix" data-i18n="era_pre_fix" class="pill-era px-3 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer">Pre-Fix Legacy (Nov 09–23)</button>
       </div>
 
       <!-- Portfolio / Bot Selector -->
       <div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap pt-2 border-t border-[var(--card-border)] pb-1" id="botFilters">
-        <span class="text-xs text-[var(--muted-foreground)] mr-1 shrink-0 font-medium">Portfolio:</span>
-        <button data-bot="all" class="pill-bot px-3 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer">All 4 Bots (NQ+ES)</button>
-        <button data-bot="nq_combined" class="pill-bot px-3 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer">NQ Combined (E+D)</button>
+        <span class="text-xs text-[var(--muted-foreground)] mr-1 shrink-0 font-medium" data-i18n="lbl_portfolio">Portfolio:</span>
+        <button data-bot="all" data-i18n="bot_all" class="pill-bot px-3 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer">All 4 Bots (NQ+ES)</button>
+        <button data-bot="nq_combined" data-i18n="bot_nq_comb" class="pill-bot px-3 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer">NQ Combined (E+D)</button>
         <button data-bot="combo_e" class="pill-bot px-3 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer">Combo E (2 MNQ)</button>
         <button data-bot="combo_d" class="pill-bot px-3 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer">Combo D (1 NQ)</button>
         <button data-bot="es_tandem" class="pill-bot px-3 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer">ES Tandem (MES+ES)</button>
@@ -284,9 +288,9 @@ canvas { display: block; width: 100%; }
       <!-- Week, Sleeve, Direction -->
       <div class="flex flex-wrap items-center gap-3 pt-2 border-t border-[var(--card-border)]">
         <label class="flex items-center gap-2 text-xs text-[var(--muted-foreground)]">
-          Week
+          <span data-i18n="lbl_week">Week</span>
           <select id="weekSelect" class="text-xs bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-1 focus:outline-none focus:ring-1 focus:ring-[var(--primary)]">
-            <option value="all">All Weeks in Era</option>
+            <option value="all" data-i18n="opt_all_weeks">All Weeks in Era</option>
             <option value="W1">W1 · Nov 09–13</option>
             <option value="W2">W2 · Nov 16–20</option>
             <option value="W3">W3 · Nov 23–27</option>
@@ -298,9 +302,9 @@ canvas { display: block; width: 100%; }
         </label>
 
         <label class="flex items-center gap-2 text-xs text-[var(--muted-foreground)]">
-          Sleeve
+          <span data-i18n="lbl_sleeve">Sleeve</span>
           <select id="sleeveSelect" class="text-xs bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-1 focus:outline-none focus:ring-1 focus:ring-[var(--primary)]">
-            <option value="all">All Sleeves</option>
+            <option value="all" data-i18n="opt_all_sleeves">All Sleeves</option>
             <option value="v4.2">v4.2 (Trend/ORB)</option>
             <option value="MR-B">MR-B (NQ Mean Reversion)</option>
             <option value="3B-NA">3B-NA (NQ Noise Area)</option>
@@ -310,8 +314,8 @@ canvas { display: block; width: 100%; }
         </label>
 
         <div class="flex items-center gap-1.5" id="dirFilters">
-          <span class="text-xs text-[var(--muted-foreground)]">Direction:</span>
-          <button data-dir="all" class="pill-dir px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer">All</button>
+          <span class="text-xs text-[var(--muted-foreground)]" data-i18n="lbl_dir">Direction:</span>
+          <button data-dir="all" data-i18n="opt_all" class="pill-dir px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer">All</button>
           <button data-dir="LONG" class="pill-dir px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer">LONG</button>
           <button data-dir="SHORT" class="pill-dir px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer">SHORT</button>
         </div>
@@ -321,7 +325,7 @@ canvas { display: block; width: 100%; }
           <button id="clearDayBtn" type="button" class="ml-1 font-bold hover:opacity-80 cursor-pointer" aria-label="Clear day filter">&times;</button>
         </div>
 
-        <span class="text-xs text-[var(--muted-foreground)] ml-auto hidden xl:inline">
+        <span class="text-xs text-[var(--muted-foreground)] ml-auto hidden xl:inline" data-i18n="hint_bar">
           Click any Daily PnL bar to isolate that day.
         </span>
       </div>
@@ -330,32 +334,32 @@ canvas { display: block; width: 100%; }
     <!-- KPI Strip -->
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1">
-        <div class="text-xs text-[var(--muted-foreground)]">Net PnL</div>
+        <div class="text-xs text-[var(--muted-foreground)]" data-i18n="kpi_net">Net PnL</div>
         <div id="kpiNetPnl" class="text-xl font-semibold font-mono tabular-nums">$0.00</div>
         <div id="kpiNetSub" class="text-xs text-[var(--muted-foreground)] font-mono">—</div>
       </div>
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1">
-        <div class="text-xs text-[var(--muted-foreground)]">Trades (W / L)</div>
+        <div class="text-xs text-[var(--muted-foreground)]" data-i18n="kpi_trades">Trades (W / L)</div>
         <div id="kpiTrades" class="text-xl font-semibold font-mono tabular-nums">0</div>
         <div id="kpiWL" class="text-xs text-[var(--muted-foreground)] font-mono">0W / 0L</div>
       </div>
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1">
-        <div class="text-xs text-[var(--muted-foreground)]">Win Rate</div>
+        <div class="text-xs text-[var(--muted-foreground)]" data-i18n="kpi_wr">Win Rate</div>
         <div id="kpiWinRate" class="text-xl font-semibold font-mono tabular-nums">0.0%</div>
         <div id="kpiExpectancy" class="text-xs text-[var(--muted-foreground)] font-mono">Avg W/L: —</div>
       </div>
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1">
-        <div class="text-xs text-[var(--muted-foreground)]">Profit Factor</div>
+        <div class="text-xs text-[var(--muted-foreground)]" data-i18n="kpi_pf">Profit Factor</div>
         <div id="kpiPF" class="text-xl font-semibold font-mono tabular-nums">0.00</div>
         <div id="kpiGross" class="text-xs text-[var(--muted-foreground)] font-mono">GP/GL: —</div>
       </div>
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1">
-        <div class="text-xs text-[var(--muted-foreground)]">Max Drawdown</div>
+        <div class="text-xs text-[var(--muted-foreground)]" data-i18n="kpi_dd">Max Drawdown</div>
         <div id="kpiMaxDD" class="text-xl font-semibold font-mono tabular-nums">$0.00</div>
         <div id="kpiPeakEq" class="text-xs text-[var(--muted-foreground)] font-mono">Peak: —</div>
       </div>
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1">
-        <div class="text-xs text-[var(--muted-foreground)]">Best / Worst Trade</div>
+        <div class="text-xs text-[var(--muted-foreground)]" data-i18n="kpi_bw">Best / Worst Trade</div>
         <div id="kpiBest" class="text-base font-semibold font-mono tabular-nums leading-tight">—</div>
         <div id="kpiWorst" class="text-xs font-mono tabular-nums">—</div>
       </div>
@@ -367,13 +371,13 @@ canvas { display: block; width: 100%; }
       <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm font-semibold text-[var(--foreground)]">Cumulative Equity &amp; Milestones</h2>
-            <p class="text-xs text-[var(--muted-foreground)]">Dashed lines mark v4.2 Fix (Nov 24), 3B-NA (Dec 14), ES Live (Dec 17), and Full 3.0R (Dec 21)</p>
+            <h2 class="text-sm font-semibold text-[var(--foreground)]" data-i18n="ch_eq_title">Cumulative Equity &amp; Milestones</h2>
+            <p class="text-xs text-[var(--muted-foreground)]" data-i18n="ch_eq_sub">Dashed lines mark v4.2 Fix (Nov 24), 3B-NA (Dec 14), ES Live (Dec 17), and Full 3.0R (Dec 21)</p>
           </div>
           <div class="flex items-center gap-1 bg-[var(--background)] border border-[var(--border)] rounded-lg p-0.5 text-xs shrink-0">
-            <button id="eqModeCombined" type="button" class="px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer">Combined</button>
+            <button id="eqModeCombined" type="button" data-i18n="mode_combined" class="px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer">Combined</button>
             <button id="eqModeNqEs" type="button" class="px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer">NQ vs ES</button>
-            <button id="eqModeOverlay" type="button" class="px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer">Per-Bot</button>
+            <button id="eqModeOverlay" type="button" data-i18n="mode_overlay" class="px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer">Per-Bot</button>
           </div>
         </div>
         <div id="eqLegend" class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--muted-foreground)]"></div>
@@ -386,7 +390,7 @@ canvas { display: block; width: 100%; }
       <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm font-semibold text-[var(--foreground)]">Daily Net PnL</h2>
+            <h2 class="text-sm font-semibold text-[var(--foreground)]" data-i18n="ch_daily_title">Daily Net PnL</h2>
             <p id="dailySub" class="text-xs text-[var(--muted-foreground)]">All sessions in selected era (click to isolate)</p>
           </div>
           <span id="greenDaysBadge" class="text-xs font-mono text-[var(--muted-foreground)] bg-[var(--background)] border border-[var(--border)] rounded-lg px-2 py-0.5">
@@ -404,19 +408,19 @@ canvas { display: block; width: 100%; }
       <!-- Weekly Progression W1–W7 -->
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
         <div class="flex items-center justify-between gap-2">
-          <h2 class="text-sm font-semibold text-[var(--foreground)]">Weekly Progression (W1–W7)</h2>
-          <span class="text-xs text-[var(--muted-foreground)]">Click a week row to filter</span>
+          <h2 class="text-sm font-semibold text-[var(--foreground)]" data-i18n="tbl_wk_title">Weekly Progression (W1–W7)</h2>
+          <span class="text-xs text-[var(--muted-foreground)]" data-i18n="tbl_wk_hint">Click a week row to filter</span>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-xs text-left border-collapse whitespace-nowrap">
             <thead>
               <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
-                <th class="py-2 pr-3 font-medium">Week</th>
-                <th class="py-2 px-2 font-medium text-right">Trades</th>
+                <th class="py-2 pr-3 font-medium" data-i18n="th_week">Week</th>
+                <th class="py-2 px-2 font-medium text-right" data-i18n="th_trades">Trades</th>
                 <th class="py-2 px-2 font-medium text-right">Combo E</th>
                 <th class="py-2 px-2 font-medium text-right">Combo D</th>
                 <th class="py-2 px-2 font-medium text-right">ES Tandem</th>
-                <th class="py-2 pl-2 font-medium text-right">Combined</th>
+                <th class="py-2 pl-2 font-medium text-right" data-i18n="th_combined">Combined</th>
               </tr>
             </thead>
             <tbody id="weeklyTableBody" class="divide-y divide-[var(--card-border)] font-mono tabular-nums"></tbody>
@@ -427,15 +431,15 @@ canvas { display: block; width: 100%; }
       <!-- Portfolio & Sleeve Summary -->
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
         <div class="flex items-center justify-between gap-2">
-          <h2 class="text-sm font-semibold text-[var(--foreground)]">Portfolio &amp; Sleeve Summary</h2>
+          <h2 class="text-sm font-semibold text-[var(--foreground)]" data-i18n="tbl_ps_title">Portfolio &amp; Sleeve Summary</h2>
           <span id="portScopeSub" class="text-xs text-[var(--muted-foreground)]">Selected Era / Week / Dir</span>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-xs text-left border-collapse whitespace-nowrap">
             <thead>
               <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
-                <th class="py-2 pr-3 font-medium">Bot / Combo / Sleeve</th>
-                <th class="py-2 px-2 font-medium text-right">Trades</th>
+                <th class="py-2 pr-3 font-medium" data-i18n="th_bcs">Bot / Combo / Sleeve</th>
+                <th class="py-2 px-2 font-medium text-right" data-i18n="th_trades">Trades</th>
                 <th class="py-2 px-2 font-medium text-right">WR</th>
                 <th class="py-2 px-2 font-medium text-right">PF</th>
                 <th class="py-2 px-2 font-medium text-right">Max DD</th>
@@ -452,16 +456,16 @@ canvas { display: block; width: 100%; }
     <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div>
-          <h2 class="text-sm font-semibold text-[var(--foreground)]">Trade Ledger</h2>
+          <h2 class="text-sm font-semibold text-[var(--foreground)]" data-i18n="ledger_title">Trade Ledger</h2>
           <p id="ledgerCountSub" class="text-xs text-[var(--muted-foreground)]">Showing 171 of 171 trades</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <div class="flex items-center gap-1 bg-[var(--background)] border border-[var(--border)] rounded-lg p-0.5 text-xs" id="outcomeFilters">
-            <button data-outcome="all" class="pill-outcome px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer">All</button>
-            <button data-outcome="win" class="pill-outcome px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer">Winners</button>
-            <button data-outcome="loss" class="pill-outcome px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer">Losers</button>
+            <button data-outcome="all" data-i18n="opt_all" class="pill-outcome px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer">All</button>
+            <button data-outcome="win" data-i18n="opt_win" class="pill-outcome px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer">Winners</button>
+            <button data-outcome="loss" data-i18n="opt_loss" class="pill-outcome px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer">Losers</button>
           </div>
-          <input id="searchInput" type="search" placeholder="Search date, bot, sleeve, note..." class="text-xs bg-[var(--background)] text-[var(--foreground)] placeholder-[var(--placeholder)] border border-[var(--border)] rounded-lg px-3 py-1.5 w-full sm:w-56 focus:outline-none focus:ring-1 focus:ring-[var(--primary)]" />
+          <input id="searchInput" type="search" data-i18n-ph="search_ph" placeholder="Search date, bot, sleeve, note..." class="text-xs bg-[var(--background)] text-[var(--foreground)] placeholder-[var(--placeholder)] border border-[var(--border)] rounded-lg px-3 py-1.5 w-full sm:w-56 focus:outline-none focus:ring-1 focus:ring-[var(--primary)]" />
         </div>
       </div>
 
@@ -469,16 +473,16 @@ canvas { display: block; width: 100%; }
         <table class="w-full text-xs text-left border-collapse whitespace-nowrap">
           <thead class="bg-[var(--background)] border-b border-[var(--border)] text-[var(--muted-foreground)]">
             <tr>
-              <th class="py-2.5 px-3 font-medium sort-btn" data-sort="day">Date <span class="sort-ind" data-col="day"></span></th>
-              <th class="py-2.5 px-3 font-medium">Time (UTC)</th>
+              <th class="py-2.5 px-3 font-medium sort-btn" data-sort="day"><span data-i18n="th_date">Date</span> <span class="sort-ind" data-col="day"></span></th>
+              <th class="py-2.5 px-3 font-medium" data-i18n="th_time">Time (UTC)</th>
               <th class="py-2.5 px-3 font-medium sort-btn" data-sort="bot_label">Bot <span class="sort-ind" data-col="bot_label"></span></th>
-              <th class="py-2.5 px-3 font-medium sort-btn" data-sort="sleeve">Sleeve <span class="sort-ind" data-col="sleeve"></span></th>
-              <th class="py-2.5 px-3 font-medium">Dir</th>
-              <th class="py-2.5 px-3 font-medium text-right sort-btn" data-sort="qty">Qty <span class="sort-ind" data-col="qty"></span></th>
-              <th class="py-2.5 px-3 font-medium text-right">Entry</th>
-              <th class="py-2.5 px-3 font-medium text-right">Exit</th>
+              <th class="py-2.5 px-3 font-medium sort-btn" data-sort="sleeve"><span data-i18n="lbl_sleeve">Sleeve</span> <span class="sort-ind" data-col="sleeve"></span></th>
+              <th class="py-2.5 px-3 font-medium" data-i18n="th_dir">Dir</th>
+              <th class="py-2.5 px-3 font-medium text-right sort-btn" data-sort="qty"><span data-i18n="th_qty">Qty</span> <span class="sort-ind" data-col="qty"></span></th>
+              <th class="py-2.5 px-3 font-medium text-right" data-i18n="th_entry">Entry</th>
+              <th class="py-2.5 px-3 font-medium text-right" data-i18n="th_exit">Exit</th>
               <th class="py-2.5 px-3 font-medium text-right sort-btn" data-sort="net">Net PnL <span class="sort-ind" data-col="net"></span></th>
-              <th class="py-2.5 px-3 font-medium">Note / Reason</th>
+              <th class="py-2.5 px-3 font-medium" data-i18n="th_note">Note / Reason</th>
             </tr>
           </thead>
           <tbody id="ledgerBody" class="divide-y divide-[var(--card-border)]"></tbody>
@@ -488,10 +492,10 @@ canvas { display: block; width: 100%; }
 
     <!-- Footer Notes -->
     <footer class="text-xs text-[var(--muted-foreground)] border-t border-[var(--border)] pt-4 space-y-1.5 leading-relaxed">
-      <p>
+      <p data-i18n-html="footer_src">
         <strong class="text-[var(--foreground)]">Source &amp; Account:</strong> IBKR Paper Trading account <span class="font-mono">DUA502317</span>, exported directly from VPS production journals (<span class="font-mono">/root/nq_ibkr_bot/journal</span> &amp; <span class="font-mono">/root/es_ibkr_bot/journal</span>) from bot inception <span class="font-mono">2026-11-09</span> through <span class="font-mono">2026-12-24</span>. Paper execution is simulated by IBKR and may differ from funded live fills.
       </p>
-      <p>
+      <p data-i18n-html="footer_ms">
         <strong class="text-[var(--foreground)]">Timeline Milestones:</strong>
         <span class="font-mono">Nov 09</span> initial NQ Combo E &amp; Combo D launch &rarr;
         <span class="font-mono">Nov 24</span> v4.2 execution &amp; risk fixes deployed (Pre-Fix <span class="font-mono">−$6,598.24</span> vs Post-Fix <span class="font-mono">+$5,627.24</span> incl. ES) &rarr;
@@ -565,7 +569,98 @@ canvas { display: block; width: 100%; }
       sortCol: "day",
       sortDir: "asc",
       eqMode: "combined",
+      lang: "en",
     };
+
+    const I18N = {
+      en: {
+        page_title: "Paper Live Portfolio (7W · 171 Trades) — NQ + ES · Nov 09 – Dec 24, 2026",
+        date_range: "Nov 09 – Dec 24, 2026 (7 weeks · 34 weekdays)",
+        h1_title: "Full Inception Performance — NQ + ES Combined Portfolio",
+        h1_sub: "Complete forward paper track record from bot launch through Dec 24, 2026 across NQ Combo E (2 MNQ), NQ Combo D (1 NQ), and ES Tandem (2 MES & 1 ES).",
+        reset_btn: "Reset Filters",
+        lbl_era: "Era:", era_all: "Full Inception (Nov 09–Dec 24)", era_post_fix: "Post-v4.2 Fix (Nov 24–Dec 24)",
+        era_last_3w: "Last 3 Weeks (Dec 07–Dec 24)", era_combo_era: "3B-NA + ES Era (Dec 14–24)", era_pre_fix: "Pre-Fix Legacy (Nov 09–23)",
+        lbl_portfolio: "Portfolio:", bot_all: "All 4 Bots (NQ+ES)", bot_nq_comb: "NQ Combined (E+D)",
+        lbl_week: "Week", opt_all_weeks: "All Weeks in Era", lbl_sleeve: "Sleeve", opt_all_sleeves: "All Sleeves",
+        lbl_dir: "Direction:", opt_all: "All", opt_win: "Winners", opt_loss: "Losers",
+        hint_bar: "Click any Daily PnL bar to isolate that day.",
+        kpi_net: "Net PnL", kpi_trades: "Trades (W / L)", kpi_wr: "Win Rate", kpi_pf: "Profit Factor", kpi_dd: "Max Drawdown", kpi_bw: "Best / Worst Trade",
+        ch_eq_title: "Cumulative Equity & Milestones",
+        ch_eq_sub: "Dashed lines mark v4.2 Fix (Nov 24), 3B-NA (Dec 14), ES Live (Dec 17), and Full 3.0R (Dec 21)",
+        mode_combined: "Combined", mode_overlay: "Per-Bot",
+        ch_daily_title: "Daily Net PnL",
+        tbl_wk_title: "Weekly Progression (W1–W7)", tbl_wk_hint: "Click a week row to filter",
+        th_week: "Week", th_trades: "Trades", th_combined: "Combined",
+        tbl_ps_title: "Portfolio & Sleeve Summary", th_bcs: "Bot / Combo / Sleeve",
+        ledger_title: "Trade Ledger", search_ph: "Search date, bot, sleeve, note...",
+        th_date: "Date", th_time: "Time (UTC)", th_dir: "Dir", th_qty: "Qty", th_entry: "Entry", th_exit: "Exit", th_note: "Note / Reason",
+        footer_src: '<strong class="text-[var(--foreground)]">Source &amp; Account:</strong> IBKR Paper Trading account <span class="font-mono">DUA502317</span>, exported directly from VPS production journals (<span class="font-mono">/root/nq_ibkr_bot/journal</span> &amp; <span class="font-mono">/root/es_ibkr_bot/journal</span>) from bot inception <span class="font-mono">2026-11-09</span> through <span class="font-mono">2026-12-24</span>. Paper execution is simulated by IBKR and may differ from funded live fills.',
+        footer_ms: '<strong class="text-[var(--foreground)]">Timeline Milestones:</strong> <span class="font-mono">Nov 09</span> initial NQ Combo E &amp; Combo D launch &rarr; <span class="font-mono">Nov 24</span> v4.2 execution &amp; risk fixes deployed (Pre-Fix <span class="font-mono">−$6,598.24</span> vs Post-Fix <span class="font-mono">+$5,627.24</span> incl. ES) &rarr; <span class="font-mono">Dec 14</span> NQ <span class="font-mono">3B-NA</span> 30m Noise-Area sleeve activated on Combo E &rarr; <span class="font-mono">Dec 17</span> ES Tandem (<span class="font-mono">2 MES</span> &amp; <span class="font-mono">1 ES</span>) live paper launch &rarr; <span class="font-mono">Dec 18</span> <span class="font-mono">IBKR CME (T-10m) + TV CFD Proxy (0s)</span> hybrid stitch &rarr; <span class="font-mono">Dec 21</span> Combo E Full <span class="font-mono">3.0R</span> (<span class="font-mono">--no-partial-tp</span>) live &rarr; <span class="font-mono">Dec 24</span> Christmas Eve half-day (<span class="font-mono">12:30 ET</span> cutoff) &rarr; <span class="font-mono">Dec 26</span> <strong>Candidate B1</strong> (<span class="font-mono">--max-short-atr-pct 0.16</span>, commit <span class="font-mono">3b10bbc</span>) deployed live on both NQ bots after passing 5Y <span class="font-mono">validation_gate.py</span>.',
+        day_lbl: "Day: ", avg_trade: "Avg/trade ", no_match: "No matching trades", avg_wl: "Avg W/L ",
+        peak_lbl: "Peak: ", worst_lbl: "Worst: ", total_7w: "7-Week Total",
+        click_filter_wk: "Click to filter to ", no_chart_trades: "No trades match the current filters.",
+        leg_comb: "Combined Equity", green_days: "green days", sessions_hint: "weekday sessions (click bar to isolate)",
+        click_clear_day: "Click to clear day filter", click_iso_day: "Click to isolate this day",
+        series_eq: "Series Equity: ", trade_lbl: "Trade: ", trades_word: "trades",
+        sub_v42: "└ v4.2 Trend/ORB", sub_3bna: "└ 3B-NA (live Dec 14)",
+        comb_micro: "Micro Combo (2 MNQ + 2 MES)", comb_full: "Full-Size Combo (1 NQ + 1 ES)"
+      },
+      cz: {
+        page_title: "Paper Live Portfolio (7T · 171 obchodů) — NQ + ES · 9. 11. – 24. 12. 2026",
+        date_range: "9. 11. – 24. 12. 2026 (7 týdnů · 34 obchodních dnů)",
+        h1_title: "Výkonnost od začátku — kombinované portfolio NQ + ES",
+        h1_sub: "Kompletní dopředný Paper záznam od spuštění botů do 24. 12. 2026 napříč NQ Combo E (2 MNQ), NQ Combo D (1 NQ) a ES Tandem (2 MES & 1 ES).",
+        reset_btn: "Reset filtrů",
+        lbl_era: "Období:", era_all: "Od začátku (9. 11.–24. 12.)", era_post_fix: "Po fixu v4.2 (24. 11.–24. 12.)",
+        era_last_3w: "Poslední 3 týdny (7. 12.–24. 12.)", era_combo_era: "Éra 3B-NA + ES (14.–24. 12.)", era_pre_fix: "Před fixem (9.–23. 11.)",
+        lbl_portfolio: "Portfolio:", bot_all: "Všichni 4 boti (NQ+ES)", bot_nq_comb: "NQ Kombinovaně (E+D)",
+        lbl_week: "Týden", opt_all_weeks: "Všechny týdny v období", lbl_sleeve: "Větev", opt_all_sleeves: "Všechny větve",
+        lbl_dir: "Směr:", opt_all: "Vše", opt_win: "Ziskové", opt_loss: "Ztrátové",
+        hint_bar: "Kliknutím na sloupec denního PnL vyfiltrujete daný den.",
+        kpi_net: "Čisté PnL", kpi_trades: "Obchody (W / L)", kpi_wr: "Úspěšnost (WR)", kpi_pf: "Profit Factor", kpi_dd: "Max Drawdown", kpi_bw: "Nejlepší / Nejhorší",
+        ch_eq_title: "Kumulativní Equity & milníky",
+        ch_eq_sub: "Přerušované čáry značí v4.2 Fix (24. 11.), 3B-NA (14. 12.), ES Live (17. 12.) a Full 3.0R (21. 12.)",
+        mode_combined: "Kombinovaně", mode_overlay: "Po botech",
+        ch_daily_title: "Denní čisté PnL",
+        tbl_wk_title: "Týdenní vývoj (W1–W7)", tbl_wk_hint: "Kliknutím na řádek vyfiltrujete týden",
+        th_week: "Týden", th_trades: "Obchody", th_combined: "Celkem",
+        tbl_ps_title: "Souhrn portfolia & větví", th_bcs: "Bot / Combo / Větev",
+        ledger_title: "Seznam obchodů", search_ph: "Hledat datum, bota, větev, pozn...",
+        th_date: "Datum", th_time: "Čas (UTC)", th_dir: "Směr", th_qty: "Ks", th_entry: "Vstup", th_exit: "Výstup", th_note: "Poznámka / Důvod",
+        footer_src: '<strong class="text-[var(--foreground)]">Zdroj &amp; Účet:</strong> IBKR Paper Trading účet <span class="font-mono">DUA502317</span>, exportováno přímo z produkčních deníků na VPS (<span class="font-mono">/root/nq_ibkr_bot/journal</span> &amp; <span class="font-mono">/root/es_ibkr_bot/journal</span>) od spuštění <span class="font-mono">2026-11-09</span> do <span class="font-mono">2026-12-24</span>. Paper exekuce je simulovaná ze strany IBKR a může se lišit od reálného live plnění.',
+        footer_ms: '<strong class="text-[var(--foreground)]">Milníky:</strong> <span class="font-mono">9. 11.</span> spuštění NQ Combo E &amp; D &rarr; <span class="font-mono">24. 11.</span> nasazení oprav exekuce a rizika v4.2 (Před fixem <span class="font-mono">−$6,598.24</span> vs. po fixu <span class="font-mono">+$5,627.24</span> vč. ES) &rarr; <span class="font-mono">14. 12.</span> aktivace větve NQ <span class="font-mono">3B-NA</span> na Combo E &rarr; <span class="font-mono">17. 12.</span> spuštění ES Tandem (<span class="font-mono">2 MES</span> &amp; <span class="font-mono">1 ES</span>) &rarr; <span class="font-mono">18. 12.</span> hybridní feed <span class="font-mono">IBKR CME (T-10m) + TV CFD Proxy (0s)</span> &rarr; <span class="font-mono">21. 12.</span> Combo E Full <span class="font-mono">3.0R</span> (<span class="font-mono">--no-partial-tp</span>) &rarr; <span class="font-mono">24. 12.</span> zkrácená seance (<span class="font-mono">12:30 ET</span>) &rarr; <span class="font-mono">26. 12.</span> nasazení <strong>Candidate B1</strong> (<span class="font-mono">--max-short-atr-pct 0.16</span>, commit <span class="font-mono">3b10bbc</span>) na obou NQ botech po úspěšném 5Y <span class="font-mono">validation_gate.py</span>.',
+        day_lbl: "Den: ", avg_trade: "Prům/obch ", no_match: "Žádné vyhovující obchody", avg_wl: "Prům W/L ",
+        peak_lbl: "Vrchol: ", worst_lbl: "Nejhorší: ", total_7w: "Celkem 7 týdnů",
+        click_filter_wk: "Kliknutím vyfiltrujete ", no_chart_trades: "Aktuálním filtrům neodpovídají žádné obchody.",
+        leg_comb: "Kombinovaná Equity", green_days: "ziskových dnů", sessions_hint: "obchodních dnů (kliknutím vyfiltrujete)",
+        click_clear_day: "Kliknutím zrušíte filtr dne", click_iso_day: "Kliknutím vyfiltrujete tento den",
+        series_eq: "Equity řady: ", trade_lbl: "Obchod: ", trades_word: "obchodů",
+        sub_v42: "└ v4.2 Trend/ORB", sub_3bna: "└ 3B-NA (live 14. 12.)",
+        comb_micro: "Micro Combo (2 MNQ + 2 MES)", comb_full: "Full-Size Combo (1 NQ + 1 ES)"
+      }
+    };
+
+    const t = (k) => (I18N[state.lang] && I18N[state.lang][k]) || I18N.en[k] || k;
+
+    function isSameOriginEvent(ev) {
+      try {
+        if ("Origin" in globalThis) {
+          let sender;
+          try { sender = Origin.from(ev); } catch (_) { sender = Origin.from(ev.origin); }
+          return sender.isSameOrigin(Origin.from(self));
+        }
+        const c = new URL(ev.origin), u = new URL(window.location.href);
+        return c.origin !== "null" && c.origin === u.origin;
+      } catch (_) {
+        return window.location.protocol === "file:" && ev.origin === "null";
+      }
+    }
+
+    if (window.self !== window.top) {
+      const lt = document.getElementById("langToggle");
+      if (lt) lt.style.display = "none";
+    }
 
     let eqHitPoints = [];
     let dailyHitBars = [];
@@ -719,7 +814,7 @@ canvas { display: block; width: 100%; }
       if (state.day) {
         dayPill.classList.remove("hidden");
         dayPill.classList.add("inline-flex");
-        document.getElementById("activeDayText").textContent = `Day: ${state.day}`;
+        document.getElementById("activeDayText").textContent = `${t("day_lbl")}${state.day}`;
       } else {
         dayPill.classList.add("hidden");
         dayPill.classList.remove("inline-flex");
@@ -730,12 +825,14 @@ canvas { display: block; width: 100%; }
 
     function renderKPIs(trades) {
       const s = calcStats(trades);
-      document.getElementById("filterSummaryBadge").textContent = `${s.n} trade${s.n === 1 ? "" : "s"} shown`;
+      document.getElementById("filterSummaryBadge").textContent = state.lang === "cz"
+        ? `Zobrazeno ${s.n} obchodů`
+        : `${s.n} trade${s.n === 1 ? "" : "s"} shown`;
 
       const netEl = document.getElementById("kpiNetPnl");
       netEl.textContent = fmtUsd(s.net);
       netEl.className = `text-xl font-semibold font-mono tabular-nums ${pnlColorClass(s.net)}`;
-      document.getElementById("kpiNetSub").textContent = s.n ? `Avg/trade ${fmtUsd(s.exp)}` : "No matching trades";
+      document.getElementById("kpiNetSub").textContent = s.n ? `${t("avg_trade")}${fmtUsd(s.exp)}` : t("no_match");
 
       document.getElementById("kpiTrades").textContent = String(s.n);
       document.getElementById("kpiWL").textContent = `${s.wins}W / ${s.losses}L`;
@@ -743,7 +840,7 @@ canvas { display: block; width: 100%; }
       document.getElementById("kpiWinRate").textContent = `${s.wr.toFixed(1)}%`;
       const avgWin = s.wins ? s.gp / s.wins : 0;
       const avgLoss = s.losses ? -s.gl / s.losses : 0;
-      document.getElementById("kpiExpectancy").textContent = `Avg W/L ${fmtUsdShort(avgWin)} / ${fmtUsdShort(avgLoss)}`;
+      document.getElementById("kpiExpectancy").textContent = `${t("avg_wl")}${fmtUsdShort(avgWin)} / ${fmtUsdShort(avgLoss)}`;
 
       document.getElementById("kpiPF").textContent = s.pf === Infinity ? "∞" : s.pf.toFixed(2);
       document.getElementById("kpiGross").textContent = `${fmtUsdShort(s.gp)} / ${fmtUsdShort(-s.gl)}`;
@@ -751,14 +848,14 @@ canvas { display: block; width: 100%; }
       const ddEl = document.getElementById("kpiMaxDD");
       ddEl.textContent = s.maxDD < 0 ? fmtUsd(s.maxDD, false) : "$0.00";
       ddEl.className = `text-xl font-semibold font-mono tabular-nums ${s.maxDD < 0 ? "text-[var(--error)]" : "text-[var(--muted-foreground)]"}`;
-      document.getElementById("kpiPeakEq").textContent = `Peak: ${fmtUsd(s.peak)}`;
+      document.getElementById("kpiPeakEq").textContent = `${t("peak_lbl")}${fmtUsd(s.peak)}`;
 
       const bestEl = document.getElementById("kpiBest");
       const worstEl = document.getElementById("kpiWorst");
       if (s.best) {
         bestEl.textContent = `${fmtUsd(s.best.net)} (${s.best.day.slice(5)})`;
         bestEl.className = `text-base font-semibold font-mono tabular-nums leading-tight ${pnlColorClass(s.best.net)}`;
-        worstEl.textContent = `Worst: ${fmtUsd(s.worst.net)} (${s.worst.day.slice(5)})`;
+        worstEl.textContent = `${t("worst_lbl")}${fmtUsd(s.worst.net)} (${s.worst.day.slice(5)})`;
         worstEl.className = `text-xs font-mono tabular-nums ${pnlColorClass(s.worst.net)}`;
       } else {
         bestEl.textContent = "—";
@@ -783,7 +880,7 @@ canvas { display: block; width: 100%; }
         const tr = document.createElement("tr");
         const isSel = state.week === w.id;
         tr.className = `cursor-pointer transition-colors ${isSel ? "bg-[var(--secondary)]" : "hover:bg-[var(--background)]"}`;
-        tr.title = `Click to filter to ${w.label}`;
+        tr.title = `${t("click_filter_wk")}${w.label}`;
         tr.addEventListener("click", () => {
           state.era = "all";
           state.week = state.week === w.id ? "all" : w.id;
@@ -808,7 +905,7 @@ canvas { display: block; width: 100%; }
       const totTr = document.createElement("tr");
       totTr.className = "border-t border-[var(--border)] bg-[var(--background)] font-semibold";
       totTr.innerHTML = `
-        <td class="py-2 pr-3 font-sans">6-Week Total</td>
+        <td class="py-2 pr-3 font-sans">${t("total_7w")}</td>
         <td class="py-2 px-2 text-right">${wBase.length}</td>
         <td class="py-2 px-2 text-right ${pnlColorClass(ceAll)}">${fmtUsdShort(ceAll)}</td>
         <td class="py-2 px-2 text-right ${pnlColorClass(cdAll)}">${fmtUsdShort(cdAll)}</td>
@@ -826,13 +923,13 @@ canvas { display: block; width: 100%; }
 
       const rows = [
         { label: "NQ Combo E (2 MNQ)", color: cssVar("--chart-1"), trades: pBase.filter(t => t.bot === "combo_e") },
-        { label: "└ v4.2 Trend/ORB", sub: true, trades: pBase.filter(t => t.bot === "combo_e" && t.sleeve === "v4.2") },
-        { label: "└ 3B-NA (live Dec 14)", sub: true, trades: pBase.filter(t => t.bot === "combo_e" && t.sleeve === "3B-NA") },
+        { label: t("sub_v42"), sub: true, trades: pBase.filter(t => t.bot === "combo_e" && t.sleeve === "v4.2") },
+        { label: t("sub_3bna"), sub: true, trades: pBase.filter(t => t.bot === "combo_e" && t.sleeve === "3B-NA") },
         { label: "NQ Combo D (1 NQ)",  color: cssVar("--chart-2"), trades: pBase.filter(t => t.bot === "combo_d") },
         { label: "ES Tandem (2 MES)",  color: cssVar("--chart-3"), trades: pBase.filter(t => t.bot === "es_mes") },
         { label: "ES Tandem (1 ES)",   color: cssVar("--chart-4"), trades: pBase.filter(t => t.bot === "es_es") },
-        { label: "Micro Combo (2 MNQ + 2 MES)", highlight: true, trades: pBase.filter(t => t.bot === "combo_e" || t.bot === "es_mes") },
-        { label: "Full-Size Combo (1 NQ + 1 ES)", highlight: true, trades: pBase.filter(t => t.bot === "combo_d" || t.bot === "es_es") },
+        { label: t("comb_micro"), highlight: true, trades: pBase.filter(t => t.bot === "combo_e" || t.bot === "es_mes") },
+        { label: t("comb_full"), highlight: true, trades: pBase.filter(t => t.bot === "combo_d" || t.bot === "es_es") },
       ];
 
       for (const r of rows) {
@@ -916,7 +1013,7 @@ canvas { display: block; width: 100%; }
         ctx.fillStyle = muted;
         ctx.font = "12px system-ui, -apple-system, sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText("No trades match the current filters.", width / 2, height / 2);
+        ctx.fillText(t("no_chart_trades"), width / 2, height / 2);
         return;
       }
 
@@ -1054,7 +1151,7 @@ canvas { display: block; width: 100%; }
 
         const maxDdVal = Math.min(...pts.map(p => p.dd));
         legend.innerHTML = `
-          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 inline-block" style="background:${lineCol}"></span>Combined Equity (${fmtUsd(eq)})</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 inline-block" style="background:${lineCol}"></span>${t("leg_comb")} (${fmtUsd(eq)})</span>
           <span class="inline-flex items-center gap-1.5"><span class="w-3 h-2 inline-block rounded-sm" style="background:${withAlpha(error, 0.35)}"></span>Drawdown (Max ${maxDdVal < 0 ? fmtUsd(maxDdVal, false) : "$0.00"})</span>
         `;
       } else {
@@ -1185,8 +1282,8 @@ canvas { display: block; width: 100%; }
 
       const greenDays = dayData.filter(d => d.net > 0).length;
       const activeDays = dayData.filter(d => d.n > 0).length;
-      document.getElementById("greenDaysBadge").textContent = `${greenDays}/${activeDays} green days`;
-      document.getElementById("dailySub").textContent = `${visibleDays.length} weekday sessions (click bar to isolate)`;
+      document.getElementById("greenDaysBadge").textContent = `${greenDays}/${activeDays} ${t("green_days")}`;
+      document.getElementById("dailySub").textContent = `${visibleDays.length} ${t("sessions_hint")}`;
 
       ctx.clearRect(0, 0, width, height);
 
@@ -1283,7 +1380,9 @@ canvas { display: block; width: 100%; }
     function renderLedger() {
       const trades = getFilteredTrades();
       const totalInScope = getFilteredTrades({ ignoreOutcome: true, ignoreSearch: true }).length;
-      document.getElementById("ledgerCountSub").textContent = `Showing ${trades.length} of ${totalInScope} in scope (${RAW_TRADES.length} total from inception)`;
+      document.getElementById("ledgerCountSub").textContent = state.lang === "cz"
+        ? `Zobrazeno ${trades.length} z ${totalInScope} ve výběru (${RAW_TRADES.length} celkem od začátku)`
+        : `Showing ${trades.length} of ${totalInScope} in scope (${RAW_TRADES.length} total from inception)`;
 
       const col = state.sortCol;
       const mult = state.sortDir === "asc" ? 1 : -1;
@@ -1301,7 +1400,7 @@ canvas { display: block; width: 100%; }
 
       const body = document.getElementById("ledgerBody");
       if (sorted.length === 0) {
-        body.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-xs text-[var(--muted-foreground)]">No trades match the current filters.</td></tr>`;
+        body.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-xs text-[var(--muted-foreground)]">${t("no_chart_trades")}</td></tr>`;
         return;
       }
 
@@ -1425,15 +1524,15 @@ canvas { display: block; width: 100%; }
         const d = Math.abs(p.x - mx);
         if (d < bestDist) { bestDist = d; best = p; }
       }
-      const t = best.trade;
+      const tr = best.trade;
       const ddLine = best.dd !== null
         ? `<div class="text-[var(--error)]">Drawdown: ${best.dd < 0 ? fmtUsd(best.dd, false) : "$0.00"}</div>`
         : "";
       showTooltip(e, `
-        <div class="font-semibold mb-1">#${best.num} · ${t.day} <span class="font-mono text-[var(--muted-foreground)]">${t.time_utc}</span></div>
-        <div class="flex items-center gap-1.5 mb-1"><span class="w-2 h-2 rounded-full" style="background:${best.color}"></span><span>${t.bot_label} · ${t.sleeve} (${t.dir})</span></div>
-        <div class="font-mono ${pnlColorClass(t.net)}">Trade: ${fmtUsd(t.net)}</div>
-        <div class="font-mono">Series Equity: ${fmtUsd(best.eq)}</div>
+        <div class="font-semibold mb-1">#${best.num} · ${tr.day} <span class="font-mono text-[var(--muted-foreground)]">${tr.time_utc}</span></div>
+        <div class="flex items-center gap-1.5 mb-1"><span class="w-2 h-2 rounded-full" style="background:${best.color}"></span><span>${tr.bot_label} · ${tr.sleeve} (${tr.dir})</span></div>
+        <div class="font-mono ${pnlColorClass(tr.net)}">${t("trade_lbl")}${fmtUsd(tr.net)}</div>
+        <div class="font-mono">${t("series_eq")}${fmtUsd(best.eq)}</div>
         ${ddLine}
       `);
     });
@@ -1454,9 +1553,9 @@ canvas { display: block; width: 100%; }
       showTooltip(e, `
         <div class="font-semibold font-mono mb-1">${d.day} (${getWeekId(d.day)})</div>
         <div class="font-mono font-semibold ${pnlColorClass(d.net)}">${fmtUsd(d.net)}</div>
-        <div class="text-[var(--muted-foreground)] font-mono">${d.n} trades (${d.wins}W / ${d.losses}L)</div>
+        <div class="text-[var(--muted-foreground)] font-mono">${d.n} ${t("trades_word")} (${d.wins}W / ${d.losses}L)</div>
         ${split}
-        <div class="text-[var(--muted-foreground)] mt-1">${state.day === d.day ? "Click to clear day filter" : "Click to isolate this day"}</div>
+        <div class="text-[var(--muted-foreground)] mt-1">${state.day === d.day ? t("click_clear_day") : t("click_iso_day")}</div>
       `);
     });
     dailyCanvas.addEventListener("mouseleave", hideTooltip);
@@ -1481,7 +1580,56 @@ canvas { display: block; width: 100%; }
       renderLedger();
     });
 
-    renderAll();
+    function applyLang(newLang, { persist = true } = {}) {
+      state.lang = newLang === "cz" ? "cz" : "en";
+      document.documentElement.lang = state.lang === "cz" ? "cs" : "en";
+      document.title = t("page_title");
+      if (persist) { try { localStorage.setItem("nq_dash_lang", state.lang); } catch (_) {} }
+      document.querySelectorAll("#langToggle button").forEach((b) => {
+        const on = b.dataset.lang === state.lang;
+        b.setAttribute("aria-pressed", String(on));
+        b.classList.toggle("bg-[var(--primary)]", on);
+        b.classList.toggle("text-[var(--primary-foreground)]", on);
+        b.classList.toggle("text-[var(--muted-foreground)]", !on);
+      });
+      document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+      document.querySelectorAll("[data-i18n-html]").forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml); });
+      document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
+      renderAll();
+    }
+
+    document.querySelectorAll("#langToggle button").forEach((b) => {
+      b.addEventListener("click", () => {
+        applyLang(b.dataset.lang);
+        if (window.self !== window.top) {
+          try {
+            const to = window.location.protocol === "file:" ? "*" : window.location.origin;
+            window.parent.postMessage({ type: "quant-hub:lang-changed", lang: state.lang }, to);
+          } catch (_) {}
+        }
+      });
+    });
+
+    window.addEventListener("message", (ev) => {
+      if (!isSameOriginEvent(ev)) return;
+      if (ev.data && ev.data.type === "quant-hub:set-lang" && (ev.data.lang === "cz" || ev.data.lang === "en")) {
+        if (ev.data.lang !== state.lang) applyLang(ev.data.lang);
+      }
+    });
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === "nq_dash_lang" && (e.newValue === "cz" || e.newValue === "en") && e.newValue !== state.lang) {
+        applyLang(e.newValue, { persist: false });
+      }
+    });
+
+    (function initLang() {
+      const qs = new URLSearchParams(window.location.search).get("lang");
+      let saved = null;
+      try { saved = localStorage.getItem("nq_dash_lang"); } catch (_) {}
+      const start = (qs === "cz" || qs === "en") ? qs : ((saved === "cz" || saved === "en") ? saved : "en");
+      applyLang(start, { persist: false });
+    })();
   </script>
 </body>
 </html>

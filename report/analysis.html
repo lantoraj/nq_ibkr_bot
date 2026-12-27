@@ -1148,7 +1148,42 @@ function applyLang(lang) {
   drawLiveWk(STATE.liveWk);
 }
 
-document.querySelectorAll('#langSeg button').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.lang)));
+if (window.self !== window.top) { const _ls = document.getElementById('langSeg'); if (_ls) _ls.style.display = 'none'; }
+
+function isSameOriginEvent(ev) {
+  try {
+    if ('Origin' in globalThis) {
+      let sender;
+      try { sender = Origin.from(ev); } catch (_) { sender = Origin.from(ev.origin); }
+      return sender.isSameOrigin(Origin.from(self));
+    }
+    const c = new URL(ev.origin), t = new URL(window.location.href);
+    return c.origin !== 'null' && c.origin === t.origin;
+  } catch (_) {
+    return window.location.protocol === 'file:' && ev.origin === 'null';
+  }
+}
+
+function _notifyParentLang(lang) {
+  if (window.self !== window.top) {
+    try {
+      const to = window.location.protocol === 'file:' ? '*' : window.location.origin;
+      window.parent.postMessage({ type: 'quant-hub:lang-changed', lang }, to);
+    } catch (_) {}
+  }
+}
+document.querySelectorAll('#langSeg button').forEach(b => b.addEventListener('click', () => { applyLang(b.dataset.lang); _notifyParentLang(STATE.lang); }));
+window.addEventListener('message', (ev) => {
+  if (!isSameOriginEvent(ev)) return;
+  if (ev.data && ev.data.type === 'quant-hub:set-lang' && (ev.data.lang === 'cz' || ev.data.lang === 'en')) {
+    if (ev.data.lang !== STATE.lang) applyLang(ev.data.lang);
+  }
+});
+window.addEventListener('storage', (e) => {
+  if (e.key === 'nq_dash_lang' && (e.newValue === 'cz' || e.newValue === 'en') && e.newValue !== STATE.lang) {
+    applyLang(e.newValue);
+  }
+});
 bindSeg('y5Seg', 'data-c', drawY5);
 bindSeg('tfSeg', 'data-c', drawTF);
 bindSeg('b1PlatSeg', 'data-c', drawB1Plat);

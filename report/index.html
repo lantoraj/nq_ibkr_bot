@@ -3531,7 +3531,42 @@ if (tvNextBtn) tvNextBtn.onclick = () => {
   if (idx >= 0 && idx < FILTERED_TRADES.length - 1) selectTradeById(FILTERED_TRADES[idx + 1].id, false);
 };
 
-document.querySelectorAll('#langSeg button').forEach(b => b.onclick = () => applyLang(b.dataset.lang));
+if (window.self !== window.top) { const _ls = document.getElementById('langSeg'); if (_ls) _ls.style.display = 'none'; }
+
+function isSameOriginEvent(ev) {
+  try {
+    if ('Origin' in globalThis) {
+      let sender;
+      try { sender = Origin.from(ev); } catch (_) { sender = Origin.from(ev.origin); }
+      return sender.isSameOrigin(Origin.from(self));
+    }
+    const c = new URL(ev.origin), t = new URL(window.location.href);
+    return c.origin !== 'null' && c.origin === t.origin;
+  } catch (_) {
+    return window.location.protocol === 'file:' && ev.origin === 'null';
+  }
+}
+
+function _notifyParentLang(lang) {
+  if (window.self !== window.top) {
+    try {
+      const to = window.location.protocol === 'file:' ? '*' : window.location.origin;
+      window.parent.postMessage({ type: 'quant-hub:lang-changed', lang }, to);
+    } catch (_) {}
+  }
+}
+document.querySelectorAll('#langSeg button').forEach(b => b.onclick = () => { applyLang(b.dataset.lang); _notifyParentLang(S.lang); });
+window.addEventListener('message', (ev) => {
+  if (!isSameOriginEvent(ev)) return;
+  if (ev.data && ev.data.type === 'quant-hub:set-lang' && (ev.data.lang === 'cz' || ev.data.lang === 'en')) {
+    if (ev.data.lang !== S.lang) applyLang(ev.data.lang);
+  }
+});
+window.addEventListener('storage', (e) => {
+  if (e.key === 'nq_dash_lang' && (e.newValue === 'cz' || e.newValue === 'en') && e.newValue !== S.lang) {
+    applyLang(e.newValue);
+  }
+});
 document.querySelectorAll('#calFilterSeg button').forEach(b => b.onclick = () => {
   document.querySelectorAll('#calFilterSeg button').forEach(x => x.classList.remove('on'));
   b.classList.add('on');
@@ -3548,8 +3583,7 @@ if (searchEl) searchEl.oninput = renderTrades;
   const qs = new URLSearchParams(window.location.search).get('lang');
   let saved = null;
   try { saved = localStorage.getItem('nq_dash_lang'); } catch (e) {}
-  // On cz.html (window.DEFAULT_LANG==='cz'), prioritize explicit ?lang=, else default to 'cz' unless toggled in session
-  const start = qs === 'cz' || qs === 'en' ? qs : (window.DEFAULT_LANG === 'cz' ? 'cz' : (saved || window.DEFAULT_LANG || 'en'));
+  const start = qs === 'cz' || qs === 'en' ? qs : (saved === 'cz' || saved === 'en' ? saved : (window.DEFAULT_LANG || 'en'));
   applyLang(start);
 })();
 

@@ -149,7 +149,7 @@ html, body {
 }
 
 .lang-toggle {
-  display: none;
+  display: inline-flex;
   align-items: center;
   background: var(--bg);
   border: 1px solid var(--border);
@@ -548,21 +548,21 @@ tr.highlight { background: rgba(34, 197, 94, 0.06); }
       <span class="pill">PAPER · DUA502317</span>
     </div>
 
-    <nav class="tabs" aria-label="Hlavní přepínač dashboardů">
-      <button class="tab-btn active" data-tab="overview">Přehled Portfolia <span class="kbd">1</span></button>
-      <button class="tab-btn" data-tab="nq">NQ / MNQ <span class="kbd">2</span></button>
-      <button class="tab-btn" data-tab="nq-analysis">NQ Analýza <span class="kbd">3</span></button>
-      <button class="tab-btn" data-tab="es-dashboard">ES / MES <span class="kbd">4</span></button>
-      <button class="tab-btn" data-tab="es-audit">ES Quant Audit <span class="kbd">5</span></button>
-      <button class="tab-btn" data-tab="paper">Paper Live (7T) <span class="kbd">6</span></button>
+    <nav class="tabs" id="mainTabs" aria-label="Hlavní přepínač dashboardů">
+      <button class="tab-btn active" data-tab="overview"><span data-i18n="tab_overview">Přehled Portfolia</span> <span class="kbd">1</span></button>
+      <button class="tab-btn" data-tab="nq"><span data-i18n="tab_nq">NQ / MNQ</span> <span class="kbd">2</span></button>
+      <button class="tab-btn" data-tab="nq-analysis"><span data-i18n="tab_nq_analysis">NQ Analýza</span> <span class="kbd">3</span></button>
+      <button class="tab-btn" data-tab="es-dashboard"><span data-i18n="tab_es">ES / MES</span> <span class="kbd">4</span></button>
+      <button class="tab-btn" data-tab="es-audit"><span data-i18n="tab_es_audit">ES Quant Audit</span> <span class="kbd">5</span></button>
+      <button class="tab-btn" data-tab="paper"><span data-i18n="tab_paper">Paper Live (7T)</span> <span class="kbd">6</span></button>
     </nav>
 
     <div class="controls">
-      <div class="lang-toggle" id="nqLangToggle" title="Přepnout jazyk NQ dashboardu">
-        <button class="lang-btn active" data-lang="cz">CZ</button>
-        <button class="lang-btn" data-lang="en">EN</button>
+      <div class="lang-toggle" id="nqLangToggle" role="group" aria-label="Přepínač jazyka / Language switch" title="Přepnout jazyk všech reportů / Switch language for all reports">
+        <button type="button" class="lang-btn active" data-lang="cz" aria-pressed="true">CZ</button>
+        <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
       </div>
-      <a class="open-ext hidden" id="openExtBtn" href="/cz.html" target="_blank" rel="noopener">Otevřít ↗</a>
+      <a class="open-ext hidden" id="openExtBtn" href="/nq.html" target="_blank" rel="noopener" data-i18n="open_ext">Otevřít ↗</a>
       <div class="clocks">
         <span>NY <strong id="clockNY">--:--:--</strong></span>
         <span>CET <strong id="clockCET">--:--:--</strong></span>
@@ -576,50 +576,50 @@ tr.highlight { background: rgba(34, 197, 94, 0.06); }
       <div class="container">
         <div class="hero-row">
           <div>
-            <h1 class="hero-title">Centrální Quant Hub · NQ/MNQ &amp; ES/MES Paper Portfolio</h1>
-            <p class="hero-sub">Jednotný HTTPS rozcestník pro živě běžící Paper boty na IBKR Gateway (účet <code>DUA502317</code>) a 5leté kvantitativní benchmarky.</p>
+            <h1 class="hero-title" data-i18n="hero_title">Centrální Quant Hub · NQ/MNQ &amp; ES/MES Paper Portfolio</h1>
+            <p class="hero-sub" data-i18n-html="hero_sub">Jednotný HTTPS rozcestník pro živě běžící Paper boty na IBKR Gateway (účet <code>DUA502317</code>) a 5leté kvantitativní benchmarky.</p>
           </div>
           <div class="hero-badges">
-            <span class="chip">Commit: <b>3b10bbc · 61/61 testů</b></span>
+            <span class="chip" data-i18n-html="chip_commit">Commit: <b>3b10bbc · 61/61 testů</b></span>
             <span class="chip">B1: <b>SHORT ATR% &lt; 0.16%</b></span>
             <span class="chip">Feed: <b>IBKR CME + TV Proxy (0s)</b></span>
-            <span class="chip">Klávesové zkratky: <b>1–6</b></span>
+            <span class="chip" data-i18n-html="chip_keys">Klávesové zkratky: <b>1–6</b></span>
           </div>
         </div>
 
         <div>
           <div class="section-title">
-            <span>Živý Paper výsledkový souhrn (9. 11. – 24. 12. 2026 · NQ + ES)</span>
-            <span>Kliknutím otevřete interaktivní Paper Live report (Tab 6) →</span>
+            <span data-i18n="sec_paper_title">Živý Paper výsledkový souhrn (9. 11. – 24. 12. 2026 · NQ + ES)</span>
+            <span data-i18n="sec_paper_hint">Kliknutím otevřete interaktivní Paper Live report (Tab 6) →</span>
           </div>
           <div class="paper-strip">
             <div class="pkpi" data-jump="paper">
-              <div class="pkpi-lbl">Post-Fix (24. 11. – 24. 12.)</div>
+              <div class="pkpi-lbl" data-i18n="pkpi1_lbl">Post-Fix (24. 11. – 24. 12.)</div>
               <div class="pkpi-val">+$5,627.24</div>
-              <div class="pkpi-sub">109 obchodů · E +$304 · D +$4,093 · ES +$1,230</div>
+              <div class="pkpi-sub" data-i18n="pkpi1_sub">109 obchodů · E +$304 · D +$4,093 · ES +$1,230</div>
             </div>
             <div class="pkpi" data-jump="paper">
-              <div class="pkpi-lbl">Inception (9. 11. – 24. 12.)</div>
+              <div class="pkpi-lbl" data-i18n="pkpi2_lbl">Inception (9. 11. – 24. 12.)</div>
               <div class="pkpi-val" style="color:var(--red)">-$971.00</div>
-              <div class="pkpi-sub">171 obchodů · NQ -$2,201 · ES +$1,230</div>
+              <div class="pkpi-sub" data-i18n="pkpi2_sub">171 obchodů · NQ -$2,201 · ES +$1,230</div>
             </div>
             <div class="pkpi" data-jump="paper">
-              <div class="pkpi-lbl">Týden W7 (21. – 25. 12.)</div>
+              <div class="pkpi-lbl" data-i18n="pkpi3_lbl">Týden W7 (21. – 25. 12.)</div>
               <div class="pkpi-val" style="color:var(--red)">-$3,159.16</div>
-              <div class="pkpi-sub">14 obchodů · E -$473 · D -$1,932 · ES -$754</div>
+              <div class="pkpi-sub" data-i18n="pkpi3_sub">14 obchodů · E -$473 · D -$1,932 · ES -$754</div>
             </div>
             <div class="pkpi cyan" data-jump="paper">
-              <div class="pkpi-lbl">ES Tandem (live od 17. 12.)</div>
+              <div class="pkpi-lbl" data-i18n="pkpi4_lbl">ES Tandem (live od 17. 12.)</div>
               <div class="pkpi-val">+$1,229.94</div>
-              <div class="pkpi-sub">4 / 5 ziskových (80% WR) · 2 MES + 1 ES</div>
+              <div class="pkpi-sub" data-i18n="pkpi4_sub">4 / 5 ziskových (80% WR) · 2 MES + 1 ES</div>
             </div>
           </div>
         </div>
 
         <div>
           <div class="section-title">
-            <span>Nasazené IBKR Paper instance (4 paralelní boti)</span>
-            <span>Kliknutím na kartu otevřete detailní dashboard</span>
+            <span data-i18n="sec_bots_title">Nasazené IBKR Paper instance (4 paralelní boti)</span>
+            <span data-i18n="sec_bots_hint">Kliknutím na kartu otevřete detailní dashboard</span>
           </div>
           <div class="bot-grid">
             <div class="bot-card" data-jump="nq">
@@ -631,10 +631,10 @@ tr.highlight { background: rgba(34, 197, 94, 0.06); }
                 <span class="bot-cid">CID 101</span>
               </div>
               <div class="bot-meta">
-                <div><div class="kv-label">Kontrakt</div><div class="kv-val">MNQH7</div></div>
-                <div><div class="kv-label">Denní stop</div><div class="kv-val neg">-$1,000</div></div>
+                <div><div class="kv-label" data-i18n="lbl_contract">Kontrakt</div><div class="kv-val">MNQH7</div></div>
+                <div><div class="kv-label" data-i18n="lbl_daily_stop">Denní stop</div><div class="kv-val neg">-$1,000</div></div>
               </div>
-              <div class="bot-foot"><span>Otevřít NQ / MNQ Dashboard →</span></div>
+              <div class="bot-foot"><span data-i18n="open_nq_dash">Otevřít NQ / MNQ Dashboard →</span></div>
             </div>
 
             <div class="bot-card" data-jump="nq">
@@ -646,10 +646,10 @@ tr.highlight { background: rgba(34, 197, 94, 0.06); }
                 <span class="bot-cid">CID 102</span>
               </div>
               <div class="bot-meta">
-                <div><div class="kv-label">Kontrakt</div><div class="kv-val">NQH7</div></div>
-                <div><div class="kv-label">Denní stop</div><div class="kv-val neg">-$2,500</div></div>
+                <div><div class="kv-label" data-i18n="lbl_contract">Kontrakt</div><div class="kv-val">NQH7</div></div>
+                <div><div class="kv-label" data-i18n="lbl_daily_stop">Denní stop</div><div class="kv-val neg">-$2,500</div></div>
               </div>
-              <div class="bot-foot"><span>Otevřít NQ / MNQ Dashboard →</span></div>
+              <div class="bot-foot"><span data-i18n="open_nq_dash">Otevřít NQ / MNQ Dashboard →</span></div>
             </div>
 
             <div class="bot-card" data-jump="es-dashboard">
@@ -661,10 +661,10 @@ tr.highlight { background: rgba(34, 197, 94, 0.06); }
                 <span class="bot-cid es">CID 201</span>
               </div>
               <div class="bot-meta">
-                <div><div class="kv-label">Kontrakt ($10/pt)</div><div class="kv-val">MESH7</div></div>
-                <div><div class="kv-label">Denní stop</div><div class="kv-val neg">-$900</div></div>
+                <div><div class="kv-label" data-i18n="lbl_contract_10">Kontrakt ($10/pt)</div><div class="kv-val">MESH7</div></div>
+                <div><div class="kv-label" data-i18n="lbl_daily_stop">Denní stop</div><div class="kv-val neg">-$900</div></div>
               </div>
-              <div class="bot-foot"><span>Otevřít ES / MES Dashboard →</span></div>
+              <div class="bot-foot"><span data-i18n="open_es_dash">Otevřít ES / MES Dashboard →</span></div>
             </div>
 
             <div class="bot-card" data-jump="es-dashboard">
@@ -676,10 +676,10 @@ tr.highlight { background: rgba(34, 197, 94, 0.06); }
                 <span class="bot-cid es">CID 202</span>
               </div>
               <div class="bot-meta">
-                <div><div class="kv-label">Kontrakt ($50/pt)</div><div class="kv-val">ESH7</div></div>
-                <div><div class="kv-label">Denní stop</div><div class="kv-val neg">-$4,500</div></div>
+                <div><div class="kv-label" data-i18n="lbl_contract_50">Kontrakt ($50/pt)</div><div class="kv-val">ESH7</div></div>
+                <div><div class="kv-label" data-i18n="lbl_daily_stop">Denní stop</div><div class="kv-val neg">-$4,500</div></div>
               </div>
-              <div class="bot-foot"><span>Otevřít ES / MES Dashboard →</span></div>
+              <div class="bot-foot"><span data-i18n="open_es_dash">Otevřít ES / MES Dashboard →</span></div>
             </div>
           </div>
         </div>
@@ -687,20 +687,20 @@ tr.highlight { background: rgba(34, 197, 94, 0.06); }
         <div class="split-grid">
           <div class="panel">
             <div class="panel-hdr">
-              <h2>Ověřené 5leté výsledky &amp; synergie portfolia (2021-11 – 2026-11)</h2>
-              <span>Zdroj: Phase 3 Audit &amp; Multi-Profile Replay</span>
+              <h2 data-i18n="tbl_5y_title">Ověřené 5leté výsledky &amp; synergie portfolia (2021-11 – 2026-11)</h2>
+              <span data-i18n="tbl_5y_src">Zdroj: Phase 3 Audit &amp; Multi-Profile Replay</span>
             </div>
             <div class="table-wrap">
               <table>
                 <thead>
                   <tr>
-                    <th>Strategie / Profil</th>
-                    <th class="num">Obchody</th>
+                    <th data-i18n="th_strategy">Strategie / Profil</th>
+                    <th class="num" data-i18n="th_trades">Obchody</th>
                     <th class="num">PF</th>
                     <th class="num">5Y Net PnL</th>
                     <th class="num">Max DD</th>
                     <th class="num">ShD</th>
-                    <th class="num">Poznámka / OOS</th>
+                    <th class="num" data-i18n="th_note">Poznámka / OOS</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -711,7 +711,7 @@ tr.highlight { background: rgba(34, 197, 94, 0.06); }
                     <td class="num pos">+$62,873</td>
                     <td class="num">$4,812</td>
                     <td class="num pos">1.74</td>
-                    <td class="num">DSR 1.000 · PBO 0.178 · 6/6 let+ · 3b10bbc</td>
+                    <td class="num" data-i18n="row1_note">DSR 1.000 · PBO 0.178 · 6/6 let+ · 3b10bbc</td>
                   </tr>
                   <tr class="highlight">
                     <td><b>NQ Combo D (1× NQ · v4.2 + B1 0.16% ★ Live)</b></td>
@@ -720,7 +720,7 @@ tr.highlight { background: rgba(34, 197, 94, 0.06); }
                     <td class="num pos">+$154,303</td>
                     <td class="num pos">$15,033 (-37%)</td>
                     <td class="num pos">1.77</td>
-                    <td class="num">DSR 0.9999 · 6/6 let+ · Martin 6.54 · 3b10bbc</td>
+                    <td class="num" data-i18n="row2_note">DSR 0.9999 · 6/6 let+ · Martin 6.54 · 3b10bbc</td>
                   </tr>
                   <tr class="highlight">
                     <td><b>NQ Combined (E + D · B1 0.16% ★ Live)</b></td>
@@ -750,22 +750,22 @@ tr.highlight { background: rgba(34, 197, 94, 0.06); }
                     <td class="num">HAR-RV 1/σ Sizing</td>
                   </tr>
                   <tr>
-                    <td>ES Tandem · 2× MES (Fixní)</td>
+                    <td data-i18n="row6_name">ES Tandem · 2× MES (Fixní)</td>
                     <td class="num">1,004</td>
                     <td class="num">1.16</td>
                     <td class="num pos">+$11,522.58</td>
                     <td class="num">$3,905.44</td>
                     <td class="num">+0.66</td>
-                    <td class="num">Živý profil CID 201</td>
+                    <td class="num" data-i18n="row6_note">Živý profil CID 201</td>
                   </tr>
                   <tr>
-                    <td>ES Tandem · 1× ES (Fixní)</td>
+                    <td data-i18n="row7_name">ES Tandem · 1× ES (Fixní)</td>
                     <td class="num">1,004</td>
                     <td class="num">1.18</td>
                     <td class="num pos">+$65,845.70</td>
                     <td class="num">$17,657.60</td>
                     <td class="num">+0.76</td>
-                    <td class="num">Živý profil CID 202</td>
+                    <td class="num" data-i18n="row7_note">Živý profil CID 202</td>
                   </tr>
                   <tr class="highlight">
                     <td><b>NQ Combo E + ES 3B (1–3 MES)</b></td>
@@ -783,14 +783,14 @@ tr.highlight { background: rgba(34, 197, 94, 0.06); }
 
           <div class="panel">
             <div class="panel-hdr">
-              <h2>USD Makro Kalendář (tento týden)</h2>
+              <h2 data-i18n="cal_title">USD Makro Kalendář (tento týden)</h2>
               <span id="calStatus">Načítám /ff_calendar.json...</span>
             </div>
             <div class="cal-list" id="calList">
               <div class="cal-item">
                 <div>
-                  <div class="cal-title">Načítám aktuální USD ekonomická data...</div>
-                  <div class="cal-time">Zdroj: /ff_calendar.json</div>
+                  <div class="cal-title" data-i18n="cal_loading_title">Načítám aktuální USD ekonomická data...</div>
+                  <div class="cal-time" data-i18n="cal_loading_src">Zdroj: /ff_calendar.json</div>
                 </div>
               </div>
             </div>
@@ -799,28 +799,28 @@ tr.highlight { background: rgba(34, 197, 94, 0.06); }
 
         <div>
           <div class="section-title">
-            <span>Rychlá navigace do detailních dashboardů</span>
+            <span data-i18n="sec_nav_title">Rychlá navigace do detailních dashboardů</span>
           </div>
           <div class="nav-grid">
             <div class="nav-card" data-jump="nq">
               <div class="nav-card-title">NQ / MNQ Live &amp; Forensic</div>
-              <div class="nav-card-desc">2m svíčky, 5Y trade replay (`data_dual_5y.json`), Combo E/D/v4.0 přepínač a CZ/EN režim.</div>
+              <div class="nav-card-desc" data-i18n="nav1_desc">2m svíčky, 5Y trade replay (data_dual_5y.json), Combo E/D/v4.0 přepínač a CZ/EN režim.</div>
             </div>
             <div class="nav-card" data-jump="nq-analysis">
-              <div class="nav-card-title">NQ Kompletní Analýza</div>
-              <div class="nav-card-desc">Algoritmický rozbor Oct 28 – Dec 26, 2026 (<code>3b10bbc</code> · Candidate B1 0.16% + 5Y Gate).</div>
+              <div class="nav-card-title" data-i18n="nav2_title">NQ Kompletní Analýza</div>
+              <div class="nav-card-desc" data-i18n-html="nav2_desc">Algoritmický rozbor Oct 28 – Dec 26, 2026 (<code>3b10bbc</code> · Candidate B1 0.16% + 5Y Gate).</div>
             </div>
             <div class="nav-card" data-jump="es-dashboard">
-              <div class="nav-card-title">ES / MES Inkubační Dashboard</div>
-              <div class="nav-card-desc">Srovnání profilů `2× MES`, `1× ES`, `1–3 MES (1/σ)`, ekvitní křivky, roční rozpad a scorecard.</div>
+              <div class="nav-card-title" data-i18n="nav3_title">ES / MES Inkubační Dashboard</div>
+              <div class="nav-card-desc" data-i18n="nav3_desc">Srovnání profilů 2× MES, 1× ES, 1–3 MES (1/σ), ekvitní křivky, roční rozpad a scorecard.</div>
             </div>
             <div class="nav-card" data-jump="es-audit">
               <div class="nav-card-title">ES Phase 3 Quant Audit</div>
-              <div class="nav-card-desc">8-Gate institucionální brána, Paretova hranice `NSGA-II`, `CPCV PBO`, `DSR` a korelace s `NQ`.</div>
+              <div class="nav-card-desc" data-i18n="nav4_desc">8-Gate institucionální brána, Paretova hranice NSGA-II, CPCV PBO, DSR a korelace s NQ.</div>
             </div>
             <div class="nav-card" data-jump="paper" style="border-color:rgba(34,197,94,0.45)">
-              <div class="nav-card-title">Paper Live Portfolio (7T)</div>
-              <div class="nav-card-desc">Interaktivní report 171 živých Paper obchodů (NQ + ES, 9. 11. – 24. 12. 2026) s filtry a denním PnL.</div>
+              <div class="nav-card-title" data-i18n="nav5_title">Paper Live Portfolio (7T)</div>
+              <div class="nav-card-desc" data-i18n="nav5_desc">Interaktivní report 171 živých Paper obchodů (NQ + ES, 9. 11. – 24. 12. 2026) s filtry a denním PnL.</div>
             </div>
           </div>
         </div>
@@ -834,73 +834,244 @@ tr.highlight { background: rgba(34, 197, 94, 0.06); }
         <div id="loaderLabel">Načítám dashboard...</div>
       </div>
       <iframe class="sub-frame" id="frame-nq" title="NQ / MNQ Dashboard"></iframe>
-      <iframe class="sub-frame" id="frame-nq-analysis" title="NQ Analýza"></iframe>
+      <iframe class="sub-frame" id="frame-nq-analysis" title="NQ Analysis"></iframe>
       <iframe class="sub-frame" id="frame-es-dashboard" title="ES / MES Dashboard"></iframe>
       <iframe class="sub-frame" id="frame-es-audit" title="ES Quant Audit"></iframe>
-      <iframe class="sub-frame" id="frame-paper" title="Paper Live Portfolio (7T)"></iframe>
+      <iframe class="sub-frame" id="frame-paper" title="Paper Live Portfolio"></iframe>
     </div>
   </main>
 </div>
 
 <script>
 (function () {
+  const I18N = {
+    cz: {
+      page_title: "Quant Hub · NQ/MNQ & ES/MES Paper Portfolio",
+      nav_aria: "Hlavní přepínač dashboardů",
+      tab_overview: "Přehled Portfolia",
+      tab_nq: "NQ / MNQ",
+      tab_nq_analysis: "NQ Analýza",
+      tab_es: "ES / MES",
+      tab_es_audit: "ES Quant Audit",
+      tab_paper: "Paper Live (7T)",
+      open_ext: "Otevřít ↗",
+      hero_title: "Centrální Quant Hub · NQ/MNQ & ES/MES Paper Portfolio",
+      hero_sub: "Jednotný HTTPS rozcestník pro živě běžící Paper boty na IBKR Gateway (účet <code>DUA502317</code>) a 5leté kvantitativní benchmarky.",
+      chip_commit: "Commit: <b>3b10bbc · 61/61 testů</b>",
+      chip_keys: "Klávesové zkratky: <b>1–6</b>",
+      sec_paper_title: "Živý Paper výsledkový souhrn (9. 11. – 24. 12. 2026 · NQ + ES)",
+      sec_paper_hint: "Kliknutím otevřete interaktivní Paper Live report (Tab 6) →",
+      pkpi1_lbl: "Post-Fix (24. 11. – 24. 12.)",
+      pkpi1_sub: "109 obchodů · E +$304 · D +$4,093 · ES +$1,230",
+      pkpi2_lbl: "Inception (9. 11. – 24. 12.)",
+      pkpi2_sub: "171 obchodů · NQ -$2,201 · ES +$1,230",
+      pkpi3_lbl: "Týden W7 (21. – 25. 12.)",
+      pkpi3_sub: "14 obchodů · E -$473 · D -$1,932 · ES -$754",
+      pkpi4_lbl: "ES Tandem (live od 17. 12.)",
+      pkpi4_sub: "4 / 5 ziskových (80% WR) · 2 MES + 1 ES",
+      sec_bots_title: "Nasazené IBKR Paper instance (4 paralelní boti)",
+      sec_bots_hint: "Kliknutím na kartu otevřete detailní dashboard",
+      lbl_contract: "Kontrakt",
+      lbl_contract_10: "Kontrakt ($10/pt)",
+      lbl_contract_50: "Kontrakt ($50/pt)",
+      lbl_daily_stop: "Denní stop",
+      open_nq_dash: "Otevřít NQ / MNQ Dashboard →",
+      open_es_dash: "Otevřít ES / MES Dashboard →",
+      tbl_5y_title: "Ověřené 5leté výsledky & synergie portfolia (2021-11 – 2026-11)",
+      tbl_5y_src: "Zdroj: Phase 3 Audit & Multi-Profile Replay",
+      th_strategy: "Strategie / Profil",
+      th_trades: "Obchody",
+      th_note: "Poznámka / OOS",
+      row1_note: "DSR 1.000 · PBO 0.178 · 6/6 let+ · 3b10bbc",
+      row2_note: "DSR 0.9999 · 6/6 let+ · Martin 6.54 · 3b10bbc",
+      row6_name: "ES Tandem · 2× MES (Fixní)",
+      row6_note: "Živý profil CID 201",
+      row7_name: "ES Tandem · 1× ES (Fixní)",
+      row7_note: "Živý profil CID 202",
+      cal_title: "USD Makro Kalendář (tento týden)",
+      cal_loading_status: "Načítám /ff_calendar.json...",
+      cal_loading_title: "Načítám aktuální USD ekonomická data...",
+      cal_loading_src: "Zdroj: /ff_calendar.json",
+      cal_events_status: "USD události: ",
+      cal_empty: "Tento týden bez USD High/Medium událostí.",
+      cal_unavail: "Kalendář nedostupný",
+      cal_err_title: "Nepodařilo se načíst /ff_calendar.json",
+      cal_err_src: "Zobrazuje se pouze při servírování z live NQ web serveru.",
+      sec_nav_title: "Rychlá navigace do detailních dashboardů",
+      nav1_desc: "2m svíčky, 5Y trade replay (data_dual_5y.json), Combo E/D/v4.0 přepínač a CZ/EN režim.",
+      nav2_title: "NQ Kompletní Analýza",
+      nav2_desc: "Algoritmický rozbor Oct 28 – Dec 26, 2026 (<code>3b10bbc</code> · Candidate B1 0.16% + 5Y Gate).",
+      nav3_title: "ES / MES Inkubační Dashboard",
+      nav3_desc: "Srovnání profilů 2× MES, 1× ES, 1–3 MES (1/σ), ekvitní křivky, roční rozpad a scorecard.",
+      nav4_desc: "8-Gate institucionální brána, Paretova hranice NSGA-II, CPCV PBO, DSR a korelace s NQ.",
+      nav5_title: "Paper Live Portfolio (7T)",
+      nav5_desc: "Interaktivní report 171 živých Paper obchodů (NQ + ES, 9. 11. – 24. 12. 2026) s filtry a denním PnL.",
+      loading_prefix: "Načítám "
+    },
+    en: {
+      page_title: "Quant Hub · NQ/MNQ & ES/MES Paper Portfolio",
+      nav_aria: "Main dashboard switcher",
+      tab_overview: "Portfolio Overview",
+      tab_nq: "NQ / MNQ",
+      tab_nq_analysis: "NQ Analysis",
+      tab_es: "ES / MES",
+      tab_es_audit: "ES Quant Audit",
+      tab_paper: "Paper Live (7W)",
+      open_ext: "Open ↗",
+      hero_title: "Central Quant Hub · NQ/MNQ & ES/MES Paper Portfolio",
+      hero_sub: "Unified HTTPS hub for live Paper bots on IBKR Gateway (account <code>DUA502317</code>) and 5-year quantitative benchmarks.",
+      chip_commit: "Commit: <b>3b10bbc · 61/61 tests</b>",
+      chip_keys: "Shortcuts: <b>1–6</b>",
+      sec_paper_title: "Live Paper Performance Summary (Nov 09 – Dec 24, 2026 · NQ + ES)",
+      sec_paper_hint: "Click to open interactive Paper Live report (Tab 6) →",
+      pkpi1_lbl: "Post-Fix (Nov 24 – Dec 24)",
+      pkpi1_sub: "109 trades · E +$304 · D +$4,093 · ES +$1,230",
+      pkpi2_lbl: "Inception (Nov 09 – Dec 24)",
+      pkpi2_sub: "171 trades · NQ -$2,201 · ES +$1,230",
+      pkpi3_lbl: "Week W7 (Dec 21 – 25)",
+      pkpi3_sub: "14 trades · E -$473 · D -$1,932 · ES -$754",
+      pkpi4_lbl: "ES Tandem (live since Dec 17)",
+      pkpi4_sub: "4 / 5 winners (80% WR) · 2 MES + 1 ES",
+      sec_bots_title: "Deployed IBKR Paper Instances (4 Parallel Bots)",
+      sec_bots_hint: "Click a card to open the detailed dashboard",
+      lbl_contract: "Contract",
+      lbl_contract_10: "Contract ($10/pt)",
+      lbl_contract_50: "Contract ($50/pt)",
+      lbl_daily_stop: "Daily Stop",
+      open_nq_dash: "Open NQ / MNQ Dashboard →",
+      open_es_dash: "Open ES / MES Dashboard →",
+      tbl_5y_title: "Verified 5-Year Results & Portfolio Synergy (2021-11 – 2026-11)",
+      tbl_5y_src: "Source: Phase 3 Audit & Multi-Profile Replay",
+      th_strategy: "Strategy / Profile",
+      th_trades: "Trades",
+      th_note: "Notes / OOS",
+      row1_note: "DSR 1.000 · PBO 0.178 · 6/6 yrs+ · 3b10bbc",
+      row2_note: "DSR 0.9999 · 6/6 yrs+ · Martin 6.54 · 3b10bbc",
+      row6_name: "ES Tandem · 2× MES (Fixed)",
+      row6_note: "Live profile CID 201",
+      row7_name: "ES Tandem · 1× ES (Fixed)",
+      row7_note: "Live profile CID 202",
+      cal_title: "USD Macro Calendar (This Week)",
+      cal_loading_status: "Loading /ff_calendar.json...",
+      cal_loading_title: "Loading current USD economic releases...",
+      cal_loading_src: "Source: /ff_calendar.json",
+      cal_events_status: "USD events: ",
+      cal_empty: "No USD High/Medium events this week.",
+      cal_unavail: "Calendar unavailable",
+      cal_err_title: "Failed to load /ff_calendar.json",
+      cal_err_src: "Available only when served from the live NQ web server.",
+      sec_nav_title: "Quick Navigation to Detailed Dashboards",
+      nav1_desc: "2m candles, 5Y trade replay (data_dual_5y.json), Combo E/D/v4.0 switcher, and CZ/EN mode.",
+      nav2_title: "NQ Complete Analysis",
+      nav2_desc: "Algorithmic review Oct 28 – Dec 26, 2026 (<code>3b10bbc</code> · Candidate B1 0.16% + 5Y Gate).",
+      nav3_title: "ES / MES Incubation Dashboard",
+      nav3_desc: "Profile comparison for 2× MES, 1× ES, 1–3 MES (1/σ), equity curves, yearly breakdown, and scorecard.",
+      nav4_desc: "8-Gate institutional validation, NSGA-II Pareto frontier, CPCV PBO, DSR, and NQ correlation.",
+      nav5_title: "Paper Live Portfolio (7W)",
+      nav5_desc: "Interactive report of 171 live Paper trades (NQ + ES, Nov 09 – Dec 24, 2026) with filters and daily PnL.",
+      loading_prefix: "Loading "
+    }
+  };
+
   const ROUTES = {
-    overview: { hash: "#overview", ext: null },
+    overview: { hash: "#overview" },
     nq: {
       frameId: "frame-nq",
-      urls: { cz: "/cz.html", en: "/nq.html" },
-      hashes: { cz: "#nq-cz", en: "#nq-en" },
-      label: "NQ / MNQ Live & Forensic Dashboard"
+      url: "/nq.html",
+      hash: "#nq",
+      label: { cz: "NQ / MNQ Live & Forensic Dashboard", en: "NQ / MNQ Live & Forensic Dashboard" }
     },
     "nq-analysis": {
       frameId: "frame-nq-analysis",
       url: "/analysis.html",
       hash: "#nq-analysis",
-      label: "NQ Kompletní Analýza"
+      label: { cz: "NQ Kompletní Analýza", en: "NQ Complete Analysis" }
     },
     "es-dashboard": {
       frameId: "frame-es-dashboard",
       url: "/es/es_incubation_dashboard.html",
       hash: "#es-dashboard",
-      label: "ES / MES Inkubační Dashboard"
+      label: { cz: "ES / MES Inkubační Dashboard", en: "ES / MES Incubation Dashboard" }
     },
     "es-audit": {
       frameId: "frame-es-audit",
       url: "/es/es_phase3_quant_audit.html",
       hash: "#es-audit",
-      label: "ES Phase 3 Quant Audit"
+      label: { cz: "ES Phase 3 Quant Audit", en: "ES Phase 3 Quant Audit" }
     },
     paper: {
       frameId: "frame-paper",
       url: "/paper.html",
       hash: "#paper",
-      label: "Paper Live Portfolio (7T)"
+      label: { cz: "Paper Live Portfolio (7T)", en: "Paper Live Portfolio (7W)" }
     }
   };
 
+  function isSameOriginEvent(ev) {
+    try {
+      if ("Origin" in globalThis) {
+        let sender;
+        try { sender = Origin.from(ev); } catch (_) { sender = Origin.from(ev.origin); }
+        return sender.isSameOrigin(Origin.from(self));
+      }
+      const c = new URL(ev.origin);
+      const t = new URL(window.location.href);
+      return c.origin !== "null" && c.origin === t.origin;
+    } catch (_) {
+      return window.location.protocol === "file:" && ev.origin === "null";
+    }
+  }
+
+  function postLangToFrame(frame, lang) {
+    if (!frame || !frame.contentWindow) return;
+    try {
+      const targetOrigin = window.location.protocol === "file:" ? "*" : window.location.origin;
+      frame.contentWindow.postMessage({ type: "quant-hub:set-lang", lang }, targetOrigin);
+    } catch (_) {}
+  }
+
+  function broadcastLang(lang) {
+    allFrames.forEach((f) => {
+      if (f.getAttribute("src")) postLangToFrame(f, lang);
+    });
+  }
+
   let activeTab = "overview";
-  let nqLang = "cz";
-  const loadedFrames = new Set();
+  let currentLang = "cz";
+  let cachedCalEvents = null;
+  let cachedCalError = null;
 
   const tabBtns = document.querySelectorAll(".tab-btn");
   const overviewView = document.getElementById("overviewView");
   const frameContainer = document.getElementById("frameContainer");
   const loaderOverlay = document.getElementById("loaderOverlay");
   const loaderLabel = document.getElementById("loaderLabel");
-  const nqLangToggle = document.getElementById("nqLangToggle");
-  const langBtns = nqLangToggle.querySelectorAll(".lang-btn");
+  const langToggle = document.getElementById("nqLangToggle");
+  const langBtns = langToggle.querySelectorAll(".lang-btn");
   const openExtBtn = document.getElementById("openExtBtn");
   const allFrames = document.querySelectorAll(".sub-frame");
 
-  function getTargetUrl(tabKey) {
+  function t(key) {
+    return (I18N[currentLang] && I18N[currentLang][key]) || I18N.cz[key] || key;
+  }
+
+  function getBaseUrl(tabKey) {
     const r = ROUTES[tabKey];
-    if (!r) return null;
-    return r.urls ? r.urls[nqLang] : r.url;
+    return r && r.url ? r.url : null;
+  }
+
+  function getTargetUrl(tabKey) {
+    const base = getBaseUrl(tabKey);
+    if (!base) return null;
+    return base + "?lang=" + currentLang;
   }
 
   function updateControls(tabKey) {
-    nqLangToggle.classList.toggle("visible", tabKey === "nq");
-    langBtns.forEach((b) => b.classList.toggle("active", b.dataset.lang === nqLang));
+    langBtns.forEach((b) => {
+      const on = b.dataset.lang === currentLang;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
     const url = getTargetUrl(tabKey);
     if (url) {
       openExtBtn.href = url;
@@ -908,6 +1079,57 @@ tr.highlight { background: rgba(34, 197, 94, 0.06); }
     } else {
       openExtBtn.classList.add("hidden");
     }
+  }
+
+  function renderCalendar() {
+    const listEl = document.getElementById("calList");
+    const statusEl = document.getElementById("calStatus");
+    if (cachedCalError !== null) {
+      statusEl.textContent = `${t("cal_unavail")} (${cachedCalError})`;
+      listEl.innerHTML = `<div class="cal-item"><div><div class="cal-title">${escapeHtml(t("cal_err_title"))}</div><div class="cal-time">${escapeHtml(t("cal_err_src"))}</div></div></div>`;
+      return;
+    }
+    if (cachedCalEvents === null) {
+      statusEl.textContent = t("cal_loading_status");
+      listEl.innerHTML = `<div class="cal-item"><div><div class="cal-title">${escapeHtml(t("cal_loading_title"))}</div><div class="cal-time">${escapeHtml(t("cal_loading_src"))}</div></div></div>`;
+      return;
+    }
+    statusEl.textContent = t("cal_events_status") + cachedCalEvents.length;
+    if (!cachedCalEvents.length) {
+      listEl.innerHTML = `<div class="cal-item"><div><div class="cal-title">${escapeHtml(t("cal_empty"))}</div></div></div>`;
+      return;
+    }
+    listEl.innerHTML = cachedCalEvents.slice(0, 14).map((ev) => {
+      const tier = Number(ev.tier || 0);
+      const cls = tier === 1 ? "tier-1" : tier === 2 ? "tier-2" : "tier-0";
+      const badge = tier > 0 ? "TIER " + tier : (ev.impact || "USD");
+      const meta = [
+        ev.date_cet && ev.time_cet ? `${ev.date_cet} ${ev.time_cet} CET` : "",
+        ev.time_et ? `${ev.time_et} ET` : "",
+        ev.forecast ? `Fcst: ${ev.forecast}` : "",
+        ev.previous ? `Prev: ${ev.previous}` : ""
+      ].filter(Boolean).join(" · ");
+      return `<div class="cal-item"><div><div class="cal-title">${escapeHtml(ev.title || "USD Event")}</div><div class="cal-time">${escapeHtml(meta)}</div></div><span class="tier-badge ${cls}">${escapeHtml(badge)}</span></div>`;
+    }).join("");
+  }
+
+  function applyGlobalLang(lang, { broadcast = true, persist = true } = {}) {
+    currentLang = lang === "en" ? "en" : "cz";
+    document.documentElement.lang = currentLang === "cz" ? "cs" : "en";
+    document.title = t("page_title");
+    document.getElementById("mainTabs").setAttribute("aria-label", t("nav_aria"));
+    if (persist) {
+      try { localStorage.setItem("nq_dash_lang", currentLang); } catch (_) {}
+    }
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      el.textContent = t(el.dataset.i18n);
+    });
+    document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+      el.innerHTML = t(el.dataset.i18nHtml);
+    });
+    updateControls(activeTab);
+    renderCalendar();
+    if (broadcast) broadcastLang(currentLang);
   }
 
   function showTab(tabKey, pushHash) {
@@ -929,41 +1151,42 @@ tr.highlight { background: rgba(34, 197, 94, 0.06); }
     frameContainer.classList.remove("hidden");
 
     const route = ROUTES[tabKey];
-    const targetUrl = getTargetUrl(tabKey);
+    const baseUrl = getBaseUrl(tabKey);
     const frame = document.getElementById(route.frameId);
 
     allFrames.forEach((f) => f.classList.remove("active"));
     frame.classList.add("active");
 
-    const loadedKey = route.frameId + ":" + targetUrl;
-    if (frame.dataset.loadedUrl !== targetUrl) {
-      loaderLabel.textContent = "Načítám " + route.label + "...";
+    if (frame.dataset.baseUrl !== baseUrl) {
+      loaderLabel.textContent = t("loading_prefix") + (route.label[currentLang] || route.label.cz) + "...";
       loaderOverlay.classList.add("visible");
       frame.onload = () => {
-        frame.dataset.loadedUrl = targetUrl;
-        loadedFrames.add(loadedKey);
+        frame.dataset.baseUrl = baseUrl;
+        postLangToFrame(frame, currentLang);
         if (activeTab === tabKey) {
           loaderOverlay.classList.remove("visible");
         }
       };
-      frame.src = targetUrl;
+      frame.src = getTargetUrl(tabKey);
     } else {
+      postLangToFrame(frame, currentLang);
       loaderOverlay.classList.remove("visible");
     }
 
     if (pushHash) {
-      const h = route.hashes ? route.hashes[nqLang] : route.hash;
-      history.replaceState(null, "", h);
+      history.replaceState(null, "", route.hash);
     }
   }
 
   function applyHash() {
     const h = (location.hash || "#overview").toLowerCase();
     if (h === "#nq-en") {
-      nqLang = "en";
+      applyGlobalLang("en");
       showTab("nq", false);
-    } else if (h === "#nq-cz" || h === "#nq") {
-      nqLang = "cz";
+    } else if (h === "#nq-cz") {
+      applyGlobalLang("cz");
+      showTab("nq", false);
+    } else if (h === "#nq") {
       showTab("nq", false);
     } else if (h === "#nq-analysis") {
       showTab("nq-analysis", false);
@@ -988,10 +1211,22 @@ tr.highlight { background: rgba(34, 197, 94, 0.06); }
 
   langBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
-      if (nqLang === btn.dataset.lang) return;
-      nqLang = btn.dataset.lang;
-      showTab("nq", true);
+      if (currentLang === btn.dataset.lang) return;
+      applyGlobalLang(btn.dataset.lang);
     });
+  });
+
+  window.addEventListener("message", (ev) => {
+    if (!isSameOriginEvent(ev)) return;
+    if (ev.data && ev.data.type === "quant-hub:lang-changed" && (ev.data.lang === "cz" || ev.data.lang === "en")) {
+      if (ev.data.lang !== currentLang) applyGlobalLang(ev.data.lang);
+    }
+  });
+
+  window.addEventListener("storage", (e) => {
+    if (e.key === "nq_dash_lang" && (e.newValue === "cz" || e.newValue === "en") && e.newValue !== currentLang) {
+      applyGlobalLang(e.newValue, { persist: false });
+    }
   });
 
   window.addEventListener("hashchange", applyHash);
@@ -1022,36 +1257,34 @@ tr.highlight { background: rgba(34, 197, 94, 0.06); }
   setInterval(updateClocks, 1000);
 
   async function loadCalendar() {
-    const listEl = document.getElementById("calList");
-    const statusEl = document.getElementById("calStatus");
     try {
       const resp = await fetch("/ff_calendar.json?t=" + Date.now(), { cache: "no-store" });
       if (!resp.ok) throw new Error("HTTP " + resp.status);
       const data = await resp.json();
-      const events = (data.events || []).filter(
+      cachedCalEvents = (data.events || []).filter(
         (ev) => String(ev.country || "").toUpperCase() === "USD" && (ev.tier >= 1 || ["High", "Medium"].includes(ev.impact))
       );
-      statusEl.textContent = "USD události: " + events.length;
-      if (!events.length) {
-        listEl.innerHTML = '<div class="cal-item"><div><div class="cal-title">Tento týden bez USD High/Medium událostí.</div></div></div>';
-        return;
-      }
-      listEl.innerHTML = events.slice(0, 14).map((ev) => {
-        const tier = Number(ev.tier || 0);
-        const cls = tier === 1 ? "tier-1" : tier === 2 ? "tier-2" : "tier-0";
-        const badge = tier > 0 ? "TIER " + tier : (ev.impact || "USD");
-        const meta = [ev.date_cet && ev.time_cet ? `${ev.date_cet} ${ev.time_cet} CET` : "", ev.time_et ? `${ev.time_et} ET` : "", ev.forecast ? `Fcst: ${ev.forecast}` : "", ev.previous ? `Prev: ${ev.previous}` : ""].filter(Boolean).join(" · ");
-        return `<div class="cal-item"><div><div class="cal-title">${escapeHtml(ev.title || "USD Event")}</div><div class="cal-time">${escapeHtml(meta)}</div></div><span class="tier-badge ${cls}">${escapeHtml(badge)}</span></div>`;
-      }).join("");
+      cachedCalError = null;
     } catch (err) {
-      statusEl.textContent = "Kalendář nedostupný (" + err.message + ")";
-      listEl.innerHTML = '<div class="cal-item"><div><div class="cal-title">Nepodařilo se načíst /ff_calendar.json</div><div class="cal-time">Zobrazuje se pouze při servírování z live NQ web serveru.</div></div></div>';
+      cachedCalError = err.message;
     }
+    renderCalendar();
   }
 
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
+
+  (function initGlobalLang() {
+    const qs = new URLSearchParams(window.location.search).get("lang");
+    let saved = null;
+    try { saved = localStorage.getItem("nq_dash_lang"); } catch (_) {}
+    const h = (location.hash || "").toLowerCase();
+    const start = qs === "cz" || qs === "en"
+      ? qs
+      : (h === "#nq-en" ? "en" : (h === "#nq-cz" ? "cz" : (saved === "cz" || saved === "en" ? saved : "cz")));
+    applyGlobalLang(start, { broadcast: false });
+  })();
 
   applyHash();
   loadCalendar();
