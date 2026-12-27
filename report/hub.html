@@ -554,7 +554,7 @@ tr.highlight { background: rgba(34, 197, 94, 0.06); }
       <button class="tab-btn" data-tab="nq-analysis">NQ Analýza <span class="kbd">3</span></button>
       <button class="tab-btn" data-tab="es-dashboard">ES / MES <span class="kbd">4</span></button>
       <button class="tab-btn" data-tab="es-audit">ES Quant Audit <span class="kbd">5</span></button>
-      <button class="tab-btn" data-tab="paper">Paper Live (6T) <span class="kbd">6</span></button>
+      <button class="tab-btn" data-tab="paper">Paper Live (7T) <span class="kbd">6</span></button>
     </nav>
 
     <div class="controls">
@@ -580,7 +580,8 @@ tr.highlight { background: rgba(34, 197, 94, 0.06); }
             <p class="hero-sub">Jednotný HTTPS rozcestník pro živě běžící Paper boty na IBKR Gateway (účet <code>DUA502317</code>) a 5leté kvantitativní benchmarky.</p>
           </div>
           <div class="hero-badges">
-            <span class="chip">Commit: <b>b311261 · 56/56 testů</b></span>
+            <span class="chip">Commit: <b>3b10bbc · 61/61 testů</b></span>
+            <span class="chip">B1: <b>SHORT ATR% &lt; 0.16%</b></span>
             <span class="chip">Feed: <b>IBKR CME + TV Proxy (0s)</b></span>
             <span class="chip">Klávesové zkratky: <b>1–6</b></span>
           </div>
@@ -588,29 +589,29 @@ tr.highlight { background: rgba(34, 197, 94, 0.06); }
 
         <div>
           <div class="section-title">
-            <span>Živý Paper výsledkový souhrn (9. 11. – 18. 12. 2026 · NQ + ES)</span>
+            <span>Živý Paper výsledkový souhrn (9. 11. – 24. 12. 2026 · NQ + ES)</span>
             <span>Kliknutím otevřete interaktivní Paper Live report (Tab 6) →</span>
           </div>
           <div class="paper-strip">
             <div class="pkpi" data-jump="paper">
-              <div class="pkpi-lbl">Post-Fix (24. 11. – 18. 12.)</div>
-              <div class="pkpi-val">+$8,786.40</div>
-              <div class="pkpi-sub">95 obchodů · E +$777 · D +$6,025 · ES +$1,984</div>
+              <div class="pkpi-lbl">Post-Fix (24. 11. – 24. 12.)</div>
+              <div class="pkpi-val">+$5,627.24</div>
+              <div class="pkpi-sub">109 obchodů · E +$304 · D +$4,093 · ES +$1,230</div>
             </div>
             <div class="pkpi" data-jump="paper">
-              <div class="pkpi-lbl">Inception (9. 11. – 18. 12.)</div>
-              <div class="pkpi-val">+$2,188.16</div>
-              <div class="pkpi-sub">157 obchodů · NQ +$204 · ES +$1,984</div>
+              <div class="pkpi-lbl">Inception (9. 11. – 24. 12.)</div>
+              <div class="pkpi-val" style="color:var(--red)">-$971.00</div>
+              <div class="pkpi-sub">171 obchodů · NQ -$2,201 · ES +$1,230</div>
             </div>
             <div class="pkpi" data-jump="paper">
-              <div class="pkpi-lbl">Týden W6 (14. – 18. 12.)</div>
-              <div class="pkpi-val">+$4,661.70</div>
-              <div class="pkpi-sub">18 obchodů · 3B-NA +$1,332 · ES +$1,984</div>
+              <div class="pkpi-lbl">Týden W7 (21. – 25. 12.)</div>
+              <div class="pkpi-val" style="color:var(--red)">-$3,159.16</div>
+              <div class="pkpi-sub">14 obchodů · E -$473 · D -$1,932 · ES -$754</div>
             </div>
             <div class="pkpi cyan" data-jump="paper">
               <div class="pkpi-lbl">ES Tandem (live od 17. 12.)</div>
-              <div class="pkpi-val">+$1,984.14</div>
-              <div class="pkpi-sub">4 / 4 ziskové (100% WR) · 2 MES + 1 ES</div>
+              <div class="pkpi-val">+$1,229.94</div>
+              <div class="pkpi-sub">4 / 5 ziskových (80% WR) · 2 MES + 1 ES</div>
             </div>
           </div>
         </div>
@@ -625,7 +626,7 @@ tr.highlight { background: rgba(34, 197, 94, 0.06); }
               <div class="bot-head">
                 <div>
                   <div class="bot-name">NQ Combo E (2× MNQ)</div>
-                  <div class="bot-strat">v4.2 (Full 3.0R) + MR-B + 3B-NA</div>
+                  <div class="bot-strat">v4.2 (Full 3.0R + B1 0.16%) + MR-B + 3B-NA</div>
                 </div>
                 <span class="bot-cid">CID 101</span>
               </div>
@@ -640,7 +641,7 @@ tr.highlight { background: rgba(34, 197, 94, 0.06); }
               <div class="bot-head">
                 <div>
                   <div class="bot-name">NQ Combo D (1× NQ)</div>
-                  <div class="bot-strat">v4.2 Trend Engine</div>
+                  <div class="bot-strat">v4.2 Trend (Full 3.0R + B1 0.16%)</div>
                 </div>
                 <span class="bot-cid">CID 102</span>
               </div>
@@ -704,13 +705,31 @@ tr.highlight { background: rgba(34, 197, 94, 0.06); }
                 </thead>
                 <tbody>
                   <tr class="highlight">
-                    <td><b>NQ Combo E (3-Sleeve · Full 3.0R ★ Live)</b></td>
-                    <td class="num">2,276</td>
-                    <td class="num">1.29</td>
-                    <td class="num pos">+$56,314</td>
-                    <td class="num">$4,975</td>
-                    <td class="num pos">1.52</td>
-                    <td class="num">DSR 0.995 · 6/6 let+ · b311261</td>
+                    <td><b>NQ Combo E (3-Sleeve · Full 3.0R + B1 0.16% ★ Live)</b></td>
+                    <td class="num">2,050</td>
+                    <td class="num">1.35</td>
+                    <td class="num pos">+$62,873</td>
+                    <td class="num">$4,812</td>
+                    <td class="num pos">1.74</td>
+                    <td class="num">DSR 1.000 · PBO 0.178 · 6/6 let+ · 3b10bbc</td>
+                  </tr>
+                  <tr class="highlight">
+                    <td><b>NQ Combo D (1× NQ · v4.2 + B1 0.16% ★ Live)</b></td>
+                    <td class="num">1,211</td>
+                    <td class="num">1.41</td>
+                    <td class="num pos">+$154,303</td>
+                    <td class="num pos">$15,033 (-37%)</td>
+                    <td class="num pos">1.77</td>
+                    <td class="num">DSR 0.9999 · 6/6 let+ · Martin 6.54 · 3b10bbc</td>
+                  </tr>
+                  <tr class="highlight">
+                    <td><b>NQ Combined (E + D · B1 0.16% ★ Live)</b></td>
+                    <td class="num">3,261</td>
+                    <td class="num">—</td>
+                    <td class="num pos">+$217,176</td>
+                    <td class="num pos">$15,646 (-28%)</td>
+                    <td class="num pos">1.98</td>
+                    <td class="num">DSR 1.000 · PBO 0.133 · Martin 9.62</td>
                   </tr>
                   <tr>
                     <td>NQ Combo E (2-Sleeve · Legacy)</td>
@@ -789,7 +808,7 @@ tr.highlight { background: rgba(34, 197, 94, 0.06); }
             </div>
             <div class="nav-card" data-jump="nq-analysis">
               <div class="nav-card-title">NQ Kompletní Analýza</div>
-              <div class="nav-card-desc">Algoritmický rozbor Oct 28 – Dec 19, 2026 (<code>b311261</code> · Full 3.0R + Hybrid Feed).</div>
+              <div class="nav-card-desc">Algoritmický rozbor Oct 28 – Dec 26, 2026 (<code>3b10bbc</code> · Candidate B1 0.16% + 5Y Gate).</div>
             </div>
             <div class="nav-card" data-jump="es-dashboard">
               <div class="nav-card-title">ES / MES Inkubační Dashboard</div>
@@ -800,8 +819,8 @@ tr.highlight { background: rgba(34, 197, 94, 0.06); }
               <div class="nav-card-desc">8-Gate institucionální brána, Paretova hranice `NSGA-II`, `CPCV PBO`, `DSR` a korelace s `NQ`.</div>
             </div>
             <div class="nav-card" data-jump="paper" style="border-color:rgba(34,197,94,0.45)">
-              <div class="nav-card-title">Paper Live Portfolio (6T)</div>
-              <div class="nav-card-desc">Interaktivní report 157 živých Paper obchodů (NQ + ES, 9. 11. – 18. 12. 2026) s filtry a denním PnL.</div>
+              <div class="nav-card-title">Paper Live Portfolio (7T)</div>
+              <div class="nav-card-desc">Interaktivní report 171 živých Paper obchodů (NQ + ES, 9. 11. – 24. 12. 2026) s filtry a denním PnL.</div>
             </div>
           </div>
         </div>
@@ -818,7 +837,7 @@ tr.highlight { background: rgba(34, 197, 94, 0.06); }
       <iframe class="sub-frame" id="frame-nq-analysis" title="NQ Analýza"></iframe>
       <iframe class="sub-frame" id="frame-es-dashboard" title="ES / MES Dashboard"></iframe>
       <iframe class="sub-frame" id="frame-es-audit" title="ES Quant Audit"></iframe>
-      <iframe class="sub-frame" id="frame-paper" title="Paper Live Portfolio (6T)"></iframe>
+      <iframe class="sub-frame" id="frame-paper" title="Paper Live Portfolio (7T)"></iframe>
     </div>
   </main>
 </div>
@@ -855,7 +874,7 @@ tr.highlight { background: rgba(34, 197, 94, 0.06); }
       frameId: "frame-paper",
       url: "/paper.html",
       hash: "#paper",
-      label: "Paper Live Portfolio (6T)"
+      label: "Paper Live Portfolio (7T)"
     }
   };
 
