@@ -3139,4 +3139,112 @@ def test_candidate_b1_max_short_atr_pct_filter(monkeypatch) -> None:
     assert parsed.max_short_atr_pct == 0.16
 
 
+def test_partial_entry_stop_qty_preservation_and_immediate_partial_exit_self_heal(tmp_path) -> None:
+    """Verify unified 2-lot stop qty is preserved on partial-entry re-anchor, expanded on bar close, and healed immediately on partial exit."""
+    from types import SimpleNamespace
+    from ib_async import Future
+    from ibkr_execution import IBKRNQBotRunner
+    from strategy import TradeSignal
+    from trade_journal import TradeJournal
+
+    cfg = BotConfig()
+    cfg.risk.fixed_contracts = 2
+    cfg.risk.enable_partial_tp = False
+    cfg.risk.max_daily_loss_usd = 1000.0
+    runner = IBKRNQBotRunner(cfg, mode="paper")
+    runner.journal = TradeJournal(base_dir=str(tmp_path / "j_partial"), timezone="America/New_York")
+    runner.contract = Future(conId=840227399, symbol="MNQ", localSymbol="MNQH7", multiplier="2", exchange="CME", currency="USD")
+    runner._send_discord_alert = lambda *a, **k: None
+
+    req_counter = iter(range(5000, 5050))
+    runner.ib.client = SimpleNamespace(getReqId=lambda: next(req_counter), isConnected=lambda: False)
+    placed: list = []
+    open_trades: list = []
+    positions: list = []
+    runner.ib.placeOrder = lambda c, o: placed.append(o) or SimpleNamespace(order=o)
+    runner.ib.cancelOrder = lambda o: None
+    runner.ib.openTrades = lambda: open_trades
+    runner.ib.trades = lambda: open_trades
+    runner.ib.positions = lambda: positions
+
+    sig = TradeSignal(
+        timestamp=pd.Timestamp("2026-12-29 12:14:00-05:00"),
+        strategy_id="MR-B",
+        direction="LONG",
+        reason="MR-B Low-Vol Bull VWAP Dip",
+        entry_price=28061.5,
+        stop_loss=28033.0,
+        take_profit=28141.5,
+        stop_distance_points=28.5,
+        atr=14.31,
+        rsi=40.6,
+        vwap=28141.41,
+        ema_fast=28070.0,
+        ema_slow=28078.0,
+    )
+    runner.place_bracket_order(sig, quantity=2)
+    parent = runner._active_parent_order
+    tp_ord = runner._active_tp_order
+    sl_ord = runner._active_stop_order
+    assert runner._order_planned_qty[sl_ord.orderId] == 2
+
+    # 1. Simulate IBKR shrinking unified stop & TP to 1 lot during partial entry Fill #1 (1/2 filled)
+    sl_ord.totalQuantity = 1
+    tp_ord.totalQuantity = 1
+    placed.clear()
+    fill_t1 = pd.Timestamp("2026-12-29 18:16:09", tz="UTC")
+    runner._on_exec_details(
+        SimpleNamespace(),
+        SimpleNamespace(contract=runner.contract, execution=SimpleNamespace(orderId=parent.orderId, side="BOT", shares=1, price=28062.5, time=fill_t1)),
+    )
+    assert sl_ord.totalQuantity == 2
+    assert sl_ord.auxPrice == 28034.0
+    assert sl_ord in placed
+
+    # Partial entry Fill #2 (2/2 filled) restores TP qty to 2 and verifies stop coverage
+    positions[:] = [SimpleNamespace(contract=runner.contract, position=2)]
+    open_trades[:] = [
+        SimpleNamespace(contract=runner.contract, order=tp_ord, orderStatus=SimpleNamespace(status="Submitted", remaining=1, filled=0)),
+        SimpleNamespace(contract=runner.contract, order=sl_ord, orderStatus=SimpleNamespace(status="Submitted", remaining=1, filled=0)),
+    ]
+    placed.clear()
+    runner._on_exec_details(
+        SimpleNamespace(),
+        SimpleNamespace(contract=runner.contract, execution=SimpleNamespace(orderId=parent.orderId, side="BOT", shares=1, price=28062.5, time=fill_t1)),
+    )
+    assert tp_ord.totalQuantity == 2
+    assert sl_ord.totalQuantity == 2
+    assert tp_ord in placed and sl_ord in placed
+
+    # 2. Bar-close self-heal expands under-sized 1-lot stop to cover 2 open contracts
+    sl_ord.totalQuantity = 1
+    open_trades[:] = [
+        SimpleNamespace(contract=runner.contract, order=sl_ord, orderStatus=SimpleNamespace(status="Submitted", remaining=1, filled=0)),
+    ]
+    placed.clear()
+    healed = runner._ensure_protective_stop_coverage(fallback_price=28050.0, trigger="bar_close")
+    assert healed is True
+    assert sl_ord.totalQuantity == 2
+    assert sl_ord in placed
+
+    # 3. Partial stop fill (1/2 closed, stop order Filled / remaining=0) immediately submits SELL 1 STP HEAL without _on_bar_update
+    open_trades[:] = [
+        SimpleNamespace(contract=runner.contract, order=sl_ord, orderStatus=SimpleNamespace(status="Filled", remaining=0, filled=1)),
+    ]
+    positions[:] = [SimpleNamespace(contract=runner.contract, position=2)]  # briefly stale broker cache
+    placed.clear()
+    runner._on_exec_details(
+        SimpleNamespace(order=SimpleNamespace(orderId=sl_ord.orderId, orderType="STP", totalQuantity=1), orderStatus=SimpleNamespace(status="Filled", remaining=0)),
+        SimpleNamespace(contract=runner.contract, execution=SimpleNamespace(orderId=sl_ord.orderId, side="SLD", shares=1, price=28034.75, time=pd.Timestamp("2026-12-29 18:30:09", tz="UTC"))),
+    )
+    assert len(placed) == 1
+    heal_ord = placed[0]
+    assert heal_ord.orderType == "STP"
+    assert heal_ord.action == "SELL"
+    assert heal_ord.totalQuantity == 1
+    assert heal_ord.auxPrice == 28034.0
+    assert heal_ord.orderRef == "MR-B:HEAL"
+
+
+
 

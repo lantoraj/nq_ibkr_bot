@@ -188,6 +188,7 @@ class IBKRNQBotRunner:
         self._daily_ema50: Optional[float] = None
         self._deferred_closed_trades: dict[Any, dict] = {}
         self._order_strategy_map: dict[int, str] = {}
+        self._order_planned_qty: dict[int, int] = {}
         self._last_roll_check_date: Optional[date] = None
         self._noise_area_warmed_date: Optional[date] = None
         self._noise_area_last_attempt_utc: Optional[pd.Timestamp] = None
@@ -1585,11 +1586,154 @@ class IBKRNQBotRunner:
             oid = getattr(stp, "orderId", 0)
             if oid and int(oid) in dead_ids:
                 continue
+            if oid:
+                planned = self._order_planned_qty.get(int(oid), 0)
+                cur_qty = int(getattr(stp, "totalQuantity", 0) or 0)
+                if planned > 0 and not self._tp1_filled and cur_qty < planned:
+                    stp.totalQuantity = planned
+                    logger.info(
+                        "Restored StopOrder %s quantity %d -> %d before re-anchor/modify",
+                        oid, cur_qty, planned,
+                    )
             stp.auxPrice = new_sl
             stp.cashQty = UNSET_DOUBLE
             stp.overridePercentageConstraints = True
             stp.transmit = True
             self.ib.placeOrder(self.contract, stp)
+
+    def _ensure_protective_stop_coverage(
+        self,
+        fallback_price: float,
+        trigger: str = "bar_close",
+        exclude_order_ids: Optional[set] = None,
+    ) -> bool:
+        """Ensure working IBKR StopOrder quantity covers the open position; expand or heal shortfalls."""
+        if self.contract is None or self._active_stop_order is None or self._active_signal is None:
+            return False
+
+        closed_so_far = max(
+            self._current_trade_closed_qty,
+            int(getattr(self, "_closing_exec_qty", 0) or 0),
+        )
+        expected_open_qty = (
+            (self._current_trade_filled_qty - closed_so_far)
+            if self._current_trade_filled_qty > 0
+            else 1
+        )
+        if expected_open_qty <= 0:
+            return False
+
+        pos_obj = next(
+            (p for p in self.ib.positions() if p.contract.conId == self.contract.conId and p.position != 0),
+            None,
+        )
+        if trigger == "bar_close":
+            if pos_obj is None:
+                return False
+            target_qty = abs(int(pos_obj.position))
+            if self._current_trade_filled_qty > 0:
+                target_qty = min(target_qty, expected_open_qty)
+            rev_action = "SELL" if pos_obj.position > 0 else "BUY"
+        else:
+            if pos_obj is not None:
+                target_qty = min(abs(int(pos_obj.position)), expected_open_qty)
+                rev_action = "SELL" if pos_obj.position > 0 else "BUY"
+            else:
+                target_qty = expected_open_qty
+                rev_action = "SELL" if self._trade_direction != "SHORT" else "BUY"
+
+        if target_qty <= 0:
+            return False
+
+        excluded = exclude_order_ids or set()
+        open_stp = [
+            t for t in self.ib.openTrades()
+            if t.contract.conId == self.contract.conId
+            and t.order.orderType in ("STP", "STOP")
+            and t.orderStatus.status not in ("Cancelled", "ApiCancelled", "Inactive", "Filled")
+            and int(getattr(t.order, "orderId", 0) or 0) not in excluded
+        ]
+
+        covered_qty = 0
+        for t in open_stp:
+            os_obj = getattr(t, "orderStatus", None)
+            rem = getattr(os_obj, "remaining", None)
+            if isinstance(rem, (int, float)) and rem > 0:
+                covered_qty += int(round(rem))
+            else:
+                tot = getattr(getattr(t, "order", None), "totalQuantity", None)
+                if isinstance(tot, (int, float)) and tot > 0:
+                    filled = getattr(os_obj, "filled", None)
+                    filled_val = float(filled) if isinstance(filled, (int, float)) and filled > 0 else 0.0
+                    covered_qty += max(0, int(round(float(tot) - filled_val)))
+                else:
+                    covered_qty += 1
+
+        if covered_qty >= target_qty:
+            return False
+
+        target_sl = float(self._active_stop_order.auxPrice or self._trade_initial_sl or fallback_price)
+        active_strat = getattr(self._active_signal, "strategy_id", self._active_strategy_id) or "v4.2"
+
+        if covered_qty > 0 and len(open_stp) == 1:
+            ord_obj = open_stp[0].order
+            ord_obj.totalQuantity = target_qty
+            ord_obj.cashQty = UNSET_DOUBLE
+            ord_obj.overridePercentageConstraints = True
+            ord_obj.transmit = True
+            self.ib.placeOrder(self.contract, ord_obj)
+            logger.warning(
+                "Expanded under-sized StopOrder for %s (%s): %d -> %d ct @ %.2f",
+                self.contract.localSymbol,
+                trigger,
+                covered_qty,
+                target_qty,
+                target_sl,
+            )
+            return True
+
+        missing_qty = target_qty - covered_qty
+        tp_trade = next(
+            (
+                t for t in self.ib.openTrades()
+                if t.contract.conId == self.contract.conId
+                and t.order.orderType == "LMT"
+                and t.orderStatus.status not in ("Cancelled", "ApiCancelled", "Inactive", "Filled")
+            ),
+            None,
+        )
+        oca_grp = (
+            tp_trade.order.ocaGroup
+            if tp_trade and getattr(tp_trade.order, "ocaGroup", "")
+            else f"RECOVERY_{self.ib.client.getReqId()}"
+        )
+        new_stp = StopOrder(
+            action=rev_action,
+            totalQuantity=missing_qty,
+            stopPrice=target_sl,
+            outsideRth=not self.cfg.risk.rth_only,
+            tif="DAY",
+            ocaGroup=oca_grp,
+            ocaType=3,
+            overridePercentageConstraints=True,
+            transmit=True,
+            orderRef=f"{active_strat}:HEAL",
+        )
+        self.ib.placeOrder(self.contract, new_stp)
+        self._active_stop_order = new_stp
+        if covered_qty == 0:
+            self._active_stop_orders = [new_stp]
+        else:
+            self._active_stop_orders.append(new_stp)
+        logger.warning(
+            "Self-healed missing StopOrder for open %s position (%s): submitted %s %d STP @ %.2f",
+            self.contract.localSymbol,
+            trigger,
+            rev_action,
+            missing_qty,
+            target_sl,
+        )
+        return True
 
     def place_bracket_order(
         self,
@@ -1792,7 +1936,10 @@ class IBKRNQBotRunner:
             is_conn = False
         pace = is_conn and hasattr(self.ib, "sleep")
         for idx_ord, o in enumerate(orders_to_place):
-            self._order_strategy_map[int(getattr(o, "orderId", 0) or 0)] = strat_id
+            oid_int = int(getattr(o, "orderId", 0) or 0)
+            self._order_strategy_map[oid_int] = strat_id
+            if oid_int:
+                self._order_planned_qty[oid_int] = int(getattr(o, "totalQuantity", 0) or 0)
             trades.append(self.ib.placeOrder(self.contract, o))
             if pace and use_scale_out and idx_ord in (0, 2, 3):
                 self.ib.sleep(0.05)
@@ -2338,58 +2485,8 @@ class IBKRNQBotRunner:
                     and (pd.Timestamp.now(tz="UTC") - last_exit_utc).total_seconds() <= 15.0
                 )
                 if expected_open_qty > 0 and not recent_exit:
-                    # Self-healing StopOrder check: ensure a working STP order is active on IBKR at all times
-                    open_stp = [
-                        t for t in self.ib.openTrades()
-                        if t.contract.conId == self.contract.conId
-                        and t.order.orderType in ("STP", "STOP")
-                        and t.orderStatus.status not in ("Cancelled", "ApiCancelled", "Inactive", "Filled")
-                    ]
-                    if not open_stp:
-                        pos_obj = next(
-                            (p for p in self.ib.positions() if p.contract.conId == self.contract.conId and p.position != 0),
-                            None,
-                        )
-                        if pos_obj is not None:
-                            rev_action = "SELL" if pos_obj.position > 0 else "BUY"
-                            qty = abs(int(pos_obj.position))
-                            if self._current_trade_filled_qty > 0:
-                                qty = min(qty, expected_open_qty)
-                            if qty > 0:
-                                target_sl = float(self._active_stop_order.auxPrice or self._trade_initial_sl or close_p)
-                                tp_trade = next(
-                                    (
-                                        t for t in self.ib.openTrades()
-                                        if t.contract.conId == self.contract.conId
-                                        and t.order.orderType == "LMT"
-                                        and t.orderStatus.status not in ("Cancelled", "ApiCancelled", "Inactive", "Filled")
-                                    ),
-                                    None,
-                                )
-                                oca_grp = (
-                                    tp_trade.order.ocaGroup
-                                    if tp_trade and getattr(tp_trade.order, "ocaGroup", "")
-                                    else f"RECOVERY_{self.ib.client.getReqId()}"
-                                )
-                                new_stp = StopOrder(
-                                    action=rev_action,
-                                    totalQuantity=qty,
-                                    stopPrice=target_sl,
-                                    outsideRth=not self.cfg.risk.rth_only,
-                                    tif="DAY",
-                                    ocaGroup=oca_grp,
-                                    ocaType=3,
-                                    overridePercentageConstraints=True,
-                                    transmit=True,
-                                    orderRef=f"{active_strat}:HEAL",
-                                )
-                                self.ib.placeOrder(self.contract, new_stp)
-                                self._active_stop_order = new_stp
-                                self._active_stop_orders = [new_stp]
-                                logger.warning(
-                                    "Self-healed missing StopOrder for open %s position: submitted %s %d STP @ %.2f",
-                                    self.contract.localSymbol, rev_action, qty, target_sl,
-                                )
+                    # Self-healing StopOrder check: ensure working STP order(s) cover full open quantity at all times
+                    self._ensure_protective_stop_coverage(fallback_price=close_p, trigger="bar_close")
 
             # Delay-aware check: only evaluate BE, Time-Decay, and Time-Exit on bars that
             # closed AT OR AFTER the real-time entry fill timestamp (handles 10-min delayed Paper bars).
@@ -3324,10 +3421,46 @@ class IBKRNQBotRunner:
                                 and getattr(getattr(ot, "orderStatus", None), "status", "") not in terminal
                             ):
                                 self.ib.cancelOrder(ot.order)
+                elif self._current_trade_filled_qty > 0 and self._closing_exec_qty < self._current_trade_filled_qty:
+                    # Partial closing fill: immediately verify/replace protective stop coverage for remaining qty
+                    tr_status = str(getattr(getattr(trade, "orderStatus", None), "status", "") or "")
+                    tr_rem = getattr(getattr(trade, "orderStatus", None), "remaining", None)
+                    tr_ord = getattr(trade, "order", None)
+                    tr_otype = str(getattr(tr_ord, "orderType", "") or "")
+                    tr_tot = int(getattr(tr_ord, "totalQuantity", 0) or 0)
+                    exec_shares = int(getattr(e, "shares", 1) or 1)
+                    exec_ord_exhausted = (
+                        tr_status == "Filled"
+                        or (isinstance(tr_rem, (int, float)) and tr_rem == 0 and tr_status != "")
+                        or (tr_otype in ("STP", "STOP") and 0 < tr_tot <= exec_shares)
+                    )
+                    excl = {exec_oid} if (exec_ord_exhausted and exec_oid) else set()
+                    self._ensure_protective_stop_coverage(
+                        fallback_price=float(e.price),
+                        trigger="partial_exit_fill",
+                        exclude_order_ids=excl,
+                    )
             return
 
         self._current_trade_filled_qty += int(e.shares)
         if self._entry_fill_handled:
+            if len(self._active_parent_orders) <= 1:
+                if len(self._active_tp_orders) == 1 and self._active_tp1_order is None:
+                    tp_ord = self._active_tp_orders[0]
+                    tp_oid = int(getattr(tp_ord, "orderId", 0) or 0)
+                    if tp_oid not in self._get_dead_order_ids():
+                        tp_planned = self._order_planned_qty.get(tp_oid, 0)
+                        tp_target_qty = max(self._current_trade_filled_qty, tp_planned)
+                        if int(getattr(tp_ord, "totalQuantity", 0) or 0) < tp_target_qty:
+                            tp_ord.totalQuantity = tp_target_qty
+                            tp_ord.cashQty = UNSET_DOUBLE
+                            tp_ord.overridePercentageConstraints = True
+                            tp_ord.transmit = True
+                            self.ib.placeOrder(self.contract, tp_ord)
+                self._ensure_protective_stop_coverage(
+                    fallback_price=float(e.price),
+                    trigger="partial_entry_fill",
+                )
             return
         self._entry_fill_handled = True
 
