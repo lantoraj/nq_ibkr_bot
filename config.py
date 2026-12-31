@@ -26,6 +26,9 @@ class IBKRConfig:
     use_tradingview_data: bool = True  # Use TradingView real-time / hybrid 2m bar feed to bypass IBKR Paper 10m delay
     tradingview_auth_token: str = field(default_factory=lambda: os.getenv("TRADINGVIEW_AUTH_TOKEN", ""))
     tradingview_realtime_proxy: str = "CAPITALCOM:US100"
+    data_feed_provider: str = field(default_factory=lambda: (os.getenv("DATA_FEED_PROVIDER", "auto").strip().lower() or "auto"))  # auto | tastytrade | tv_hybrid | ibkr
+    tastytrade_client_secret: str = field(default_factory=lambda: os.getenv("TASTYTRADE_CLIENT_SECRET", ""))
+    tastytrade_refresh_token: str = field(default_factory=lambda: os.getenv("TASTYTRADE_REFRESH_TOKEN", ""))
 
 
 @dataclass

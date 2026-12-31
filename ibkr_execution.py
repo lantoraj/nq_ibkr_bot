@@ -45,6 +45,7 @@ from noise_area import NoiseAreaEngine
 from risk_manager import RiskManager
 from strategy import NQIntradayStrategy, TradeSignal
 from trade_journal import TradeJournal, load_journal
+from tastytrade_data_feed import TastytradeDXLinkFeed
 from tv_data_feed import TradingViewDataFeed
 
 logger = logging.getLogger("nq_ibkr_bot")
@@ -128,13 +129,26 @@ class IBKRNQBotRunner:
         self.bars: Optional[BarDataList | pd.DataFrame] = None
         self.bar_count: int = 0
         self._last_processed_bar_time: Optional[datetime] = None
+        _provider = str(getattr(config.ibkr, "data_feed_provider", "auto") or "auto").strip().lower()
+        _tt_secret = str(getattr(config.ibkr, "tastytrade_client_secret", "") or "").strip()
+        _tt_refresh = str(getattr(config.ibkr, "tastytrade_refresh_token", "") or "").strip()
+        self.tt_feed: Optional[TastytradeDXLinkFeed] = (
+            TastytradeDXLinkFeed(
+                client_secret=_tt_secret,
+                refresh_token=_tt_refresh,
+                tick_size=config.contract.tick_size,
+                logger_name="nq_ibkr_bot",
+            )
+            if _provider in ("auto", "tastytrade") and _tt_secret and _tt_refresh
+            else None
+        )
         self.tv_feed: Optional[TradingViewDataFeed] = (
             TradingViewDataFeed(
                 auth_token=getattr(config.ibkr, "tradingview_auth_token", ""),
                 realtime_proxy_symbol=getattr(config.ibkr, "tradingview_realtime_proxy", "CAPITALCOM:US100"),
                 tick_size=config.contract.tick_size,
             )
-            if getattr(config.ibkr, "use_tradingview_data", True)
+            if _provider != "ibkr" and getattr(config.ibkr, "use_tradingview_data", True)
             else None
         )
 
@@ -199,6 +213,8 @@ class IBKRNQBotRunner:
         self._ibkr_cme_cache_conid: Optional[int] = None
         self._ibkr_cme_cache_ttl_sec: float = 90.0
         self._hybrid_mode_logged: bool = False
+        self._tt_mode_logged: bool = False
+        self._last_active_feed: str = "ibkr"
 
     def _now_utc(self) -> pd.Timestamp:
         """Return current UTC timestamp (isolated helper for deterministic clock-watchdog tests)."""
@@ -2222,11 +2238,13 @@ class IBKRNQBotRunner:
         return True
 
     def _bars_to_dataframe(self, bars: BarDataList | pd.DataFrame) -> pd.DataFrame:
-        """Convert IBKR BarDataList or TradingView DataFrame to standardized OHLCV DataFrame (excluding incomplete forming bar)."""
+        """Convert IBKR BarDataList, Tastytrade DXLink, or TradingView DataFrame to standardized OHLCV DataFrame (excluding incomplete forming bar)."""
         if isinstance(bars, pd.DataFrame):
             if bars.empty:
                 return pd.DataFrame()
-            df = bars[["timestamp", "open", "high", "low", "close", "volume"]].copy().reset_index(drop=True)
+            base_cols = ["timestamp", "open", "high", "low", "close", "volume"]
+            extra_cols = [c for c in ("bar_vwap", "bid_volume", "ask_volume") if c in bars.columns]
+            df = bars[base_cols + extra_cols].copy().reset_index(drop=True)
             if len(df) > 1:
                 bar_sec = self._bar_size_seconds()
                 now_utc = self._now_utc()
@@ -2278,11 +2296,27 @@ class IBKRNQBotRunner:
         ).total_seconds()
         stale_bar, stale_reason = self._is_signal_bar_stale(processed_lag_sec)
         _tv_mode = getattr(_tv, "last_cme_update_mode", None) if _tv else None
-        feed_name = (
-            "ibkr_tv_hybrid"
-            if isinstance(bars, pd.DataFrame) and _tv_mode == "ibkr_cme_hybrid"
-            else ("tradingview" if isinstance(bars, pd.DataFrame) else "ibkr")
-        )
+        _last_feed = getattr(self, "_last_active_feed", None)
+        if _last_feed == "tastytrade_dxlink":
+            feed_name = "tastytrade_dxlink"
+        elif isinstance(bars, pd.DataFrame) and _tv_mode == "ibkr_cme_hybrid":
+            feed_name = "ibkr_tv_hybrid"
+        elif isinstance(bars, pd.DataFrame):
+            feed_name = "tradingview"
+        else:
+            feed_name = "ibkr"
+
+        _extra_bar_fields: dict[str, object] = {}
+        for _col in ("bar_vwap", "bid_volume", "ask_volume"):
+            if _col in df.columns and pd.notna(_lb.get(_col)):
+                _extra_bar_fields[_col] = float(_lb[_col])
+        if "ask_volume" in _extra_bar_fields and "bid_volume" in _extra_bar_fields:
+            _extra_bar_fields["bar_delta"] = float(_extra_bar_fields["ask_volume"]) - float(_extra_bar_fields["bid_volume"])
+        _tt_q = self.tt_feed.get_latest_quote() if (self.tt_feed is not None and feed_name == "tastytrade_dxlink") else None
+        if _tt_q is not None:
+            _extra_bar_fields["quote_bid"] = float(_tt_q["bid_price"])
+            _extra_bar_fields["quote_ask"] = float(_tt_q["ask_price"])
+
         self.journal.log(
             "bar",
             bar_ts=latest_closed_ts,
@@ -2292,10 +2326,11 @@ class IBKRNQBotRunner:
             close=float(_lb["close"]),
             volume=float(_lb["volume"]),
             feed=feed_name,
-            tv_basis=getattr(_tv, "last_basis_points", None) if _tv else None,
-            tv_stitched_bars=getattr(_tv, "last_stitched_bars_count", None) if _tv else None,
-            tv_cme_mode=_tv_mode,
+            tv_basis=getattr(_tv, "last_basis_points", None) if (_tv and feed_name != "tastytrade_dxlink") else None,
+            tv_stitched_bars=getattr(_tv, "last_stitched_bars_count", None) if (_tv and feed_name != "tastytrade_dxlink") else None,
+            tv_cme_mode=_tv_mode if feed_name != "tastytrade_dxlink" else "dxlink_realtime",
             processed_lag_sec=processed_lag_sec,
+            **_extra_bar_fields,
         )
         # 0. Check if a pending 10-bar post-trade review chart is ready to be dispatched
         if self._pending_post_trade_chart is not None:
@@ -4134,10 +4169,38 @@ class IBKRNQBotRunner:
 
     def _fetch_latest_bars(self) -> BarDataList | pd.DataFrame | None:
         """
-        Fetch the latest 2-minute OHLCV bars from TradingView (0-second real-time / hybrid CME feed)
-        when `use_tradingview_data` is enabled. If TradingView CME futures switch to `endofday`,
-        automatically stitch genuine IBKR CME history (`T-10m`) with live 0s TradingView proxy bars.
+        Fetch the latest 2-minute OHLCV bars in priority order:
+          1. Tastytrade DXLink real-time exchange-direct CME feed (when configured via `DATA_FEED_PROVIDER=auto|tastytrade`).
+          2. TradingView real-time / IBKR CME + TradingView Proxy hybrid (automatic fallback & `DATA_FEED_PROVIDER=tv_hybrid`).
+          3. Raw IBKR `reqHistoricalData` (used directly when `DATA_FEED_PROVIDER=ibkr` or all external feeds fail).
         """
+        if self.tt_feed is not None and self.contract is not None:
+            try:
+                tt_df = self.tt_feed.fetch_bars(
+                    local_symbol=self.contract.localSymbol,
+                    base_symbol=self.cfg.contract.symbol,
+                    bar_size=self.cfg.strategy.bar_size,
+                    n_bars=1500,
+                )
+                if tt_df is not None and not tt_df.empty:
+                    self._last_active_feed = "tastytrade_dxlink"
+                    self._hybrid_mode_logged = False
+                    if not self._tt_mode_logged:
+                        logger.info(
+                            "Tastytrade DXLink real-time CME feed active (%s -> %s): %d bars",
+                            self.contract.localSymbol,
+                            getattr(self.tt_feed, "active_symbol", self.contract.localSymbol),
+                            len(tt_df),
+                        )
+                        self._tt_mode_logged = True
+                    return tt_df
+            except Exception as exc:
+                self._tt_mode_logged = False
+                logger.warning(
+                    "Tastytrade DXLink unavailable (%s); falling back to IBKR+TV hybrid / IBKR.",
+                    exc,
+                )
+
         if self.tv_feed is not None and self.contract is not None:
             if not getattr(self.tv_feed, "tv_cme_unavailable", False):
                 try:
@@ -4149,6 +4212,7 @@ class IBKRNQBotRunner:
                     )
                     if tv_df is not None and not tv_df.empty:
                         self._hybrid_mode_logged = False
+                        self._last_active_feed = "tradingview"
                         return tv_df
                 except Exception as exc:
                     if getattr(self.tv_feed, "tv_cme_unavailable", False):
@@ -4176,6 +4240,7 @@ class IBKRNQBotRunner:
                         drop_last_cme=True,
                     )
                     if hybrid_df is not None and not hybrid_df.empty:
+                        self._last_active_feed = "ibkr_tv_hybrid"
                         if not self._hybrid_mode_logged:
                             logger.info(
                                 "IBKR CME + TradingView Proxy hybrid active (%s + %s): basis=%.2f pts, stitched=%d bars",
@@ -4192,6 +4257,7 @@ class IBKRNQBotRunner:
                     exc,
                 )
 
+        self._last_active_feed = "ibkr"
         return self.ib.reqHistoricalData(
             self.contract,
             endDateTime="",
@@ -4216,11 +4282,14 @@ class IBKRNQBotRunner:
             if self.cfg.strategy.enable_noise_area:
                 self._refresh_noise_area_history(pd.Timestamp.now(tz="UTC"))
 
-            feed_label = (
-                f"TradingView Real-Time Hybrid ({self.contract.localSymbol} + {self.cfg.ibkr.tradingview_realtime_proxy})"
-                if self.tv_feed is not None
-                else "IBKR Historical/Streaming"
-            )
+            if self.tt_feed is not None and self.tv_feed is not None:
+                feed_label = f"Tastytrade DXLink CME ({self.contract.localSymbol}, fallback: IBKR+TV Hybrid)"
+            elif self.tt_feed is not None:
+                feed_label = f"Tastytrade DXLink CME ({self.contract.localSymbol}, fallback: IBKR)"
+            elif self.tv_feed is not None:
+                feed_label = f"TradingView Real-Time Hybrid ({self.contract.localSymbol} + {self.cfg.ibkr.tradingview_realtime_proxy})"
+            else:
+                feed_label = "IBKR Historical/Streaming"
             logger.info(
                 "Subscribing to %s bars via %s (%s, RTH=%s)...",
                 self.contract.localSymbol,
@@ -4229,7 +4298,7 @@ class IBKRNQBotRunner:
                 self.cfg.risk.rth_only,
             )
             self.bars = self._fetch_latest_bars()
-            poll_interval = 10 if self.tv_feed is not None else 20
+            poll_interval = 10 if (self.tt_feed is not None or self.tv_feed is not None) else 20
             logger.info("Bot is now live and polling 2-min bar closes every %ds (%s). Press Ctrl+C to stop.", poll_interval, feed_label)
             window_desc = (
                 f"`{self.cfg.risk.premarket_start_time}–{self.cfg.risk.premarket_end_time} ET (Pre-Market)` + "
@@ -4391,6 +4460,11 @@ class IBKRNQBotRunner:
             )
             raise
         finally:
+            if self.tt_feed is not None:
+                try:
+                    self.tt_feed.close()
+                except Exception:
+                    pass
             if self.ib.isConnected():
                 self.ib.disconnect()
                 logger.info("Disconnected from IBKR.")

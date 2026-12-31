@@ -33,6 +33,9 @@ services:
     environment:
       DISCORD_WEBHOOK_URL: ${DISCORD_WEBHOOK_URL:-}
       GIT_COMMIT: ${GIT_COMMIT:-unknown}
+      DATA_FEED_PROVIDER: ${DATA_FEED_PROVIDER:-auto}
+      TASTYTRADE_CLIENT_SECRET: ${TASTYTRADE_CLIENT_SECRET:-}
+      TASTYTRADE_REFRESH_TOKEN: ${TASTYTRADE_REFRESH_TOKEN:-}
     volumes:
       - ./journal/combo_e_mnq:/app/journal
       - ./report:/app/report
@@ -69,6 +72,9 @@ services:
     environment:
       DISCORD_WEBHOOK_URL: ${DISCORD_WEBHOOK_URL:-}
       GIT_COMMIT: ${GIT_COMMIT:-unknown}
+      DATA_FEED_PROVIDER: ${DATA_FEED_PROVIDER:-auto}
+      TASTYTRADE_CLIENT_SECRET: ${TASTYTRADE_CLIENT_SECRET:-}
+      TASTYTRADE_REFRESH_TOKEN: ${TASTYTRADE_REFRESH_TOKEN:-}
     volumes:
       - ./journal/combo_d_nq:/app/journal
     command: >

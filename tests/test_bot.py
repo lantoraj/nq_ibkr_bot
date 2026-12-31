@@ -3246,5 +3246,141 @@ def test_partial_entry_stop_qty_preservation_and_immediate_partial_exit_self_hea
     assert heal_ord.orderRef == "MR-B:HEAL"
 
 
+def test_tastytrade_dxlink_symbol_mapping_and_compact_parser():
+    from tastytrade_data_feed import (
+        TastytradeDXLinkFeed,
+        ibkr_symbol_to_dxlink_symbol,
+        parse_dxlink_compact_events,
+    )
+
+    assert ibkr_symbol_to_dxlink_symbol("MNQH7", "MNQ", ref_year=2026) == "/MNQH27:XCME"
+    assert ibkr_symbol_to_dxlink_symbol("NQH7", "NQ", ref_year=2026) == "/NQH27:XCME"
+    assert ibkr_symbol_to_dxlink_symbol("MESH7", "MES", ref_year=2026) == "/MESH27:XCME"
+    assert ibkr_symbol_to_dxlink_symbol("ESH7", "ES", ref_year=2026) == "/ESH27:XCME"
+    assert ibkr_symbol_to_dxlink_symbol("MNQZ26", "MNQ", ref_year=2026) == "/MNQZ26:XCME"
+    assert ibkr_symbol_to_dxlink_symbol("/MNQH27:XCME", "MNQ", ref_year=2026) == "/MNQH27:XCME"
+    # Decade roll: 2029 seeing H0 -> 2030
+    assert ibkr_symbol_to_dxlink_symbol("MNQH0", "MNQ", ref_year=2029) == "/MNQH30:XCME"
+
+    ts1 = 1798749600000
+    ts2 = ts1 + 120000
+    compact_candles = [
+        "Candle",
+        [
+            "/MNQH27:XCME{=2m}", 0, ts1, 27480.0, 27490.0, 27475.0, 27485.0, 1200.0, 27482.5, 550.0, 650.0,
+            "/MNQH27:XCME{=2m}", 0, ts2, 27485.0, 27488.0, 27480.0, "NaN", 100.0, "NaN", None, None,
+            "/MNQH27:XCME{=2m}", 0x02, ts1, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+        ],
+    ]
+    events = parse_dxlink_compact_events(compact_candles)
+    assert len(events) == 3
+    assert events[0][0] == "Candle"
+    assert events[0][1]["vwap"] == 27482.5
+    assert events[0][1]["bidVolume"] == 550.0
+    assert events[0][1]["askVolume"] == 650.0
+
+    feed = TastytradeDXLinkFeed(client_secret="s", refresh_token="r", tick_size=0.25)
+    # Ingest first two only -> ts1 stored, ts2 (NaN close) skipped
+    feed._ingest_events(events[:2], "/MNQH27:XCME")
+    assert len(feed._candles) == 1
+    assert feed._candles[ts1]["bar_vwap"] == 27482.5
+    # Ingest REMOVE_EVENT -> ts1 removed
+    feed._ingest_events(events[2:], "/MNQH27:XCME")
+    assert len(feed._candles) == 0
+
+    quote_ev = parse_dxlink_compact_events(["Quote", ["/MNQH27:XCME", 27484.75, 27485.25, 4.0, 6.0]])
+    feed._ingest_events(quote_ev, "/MNQH27:XCME")
+    q = feed.get_latest_quote()
+    assert q is not None
+    assert q["bid_price"] == 27484.75
+    assert q["ask_price"] == 27485.25
+    assert q["bid_size"] == 4.0
+    assert q["ask_size"] == 6.0
+
+
+def test_nq_runner_feed_priority_fallback_and_microstructure_journal(tmp_path):
+    import json
+    from types import SimpleNamespace
+    from ib_async import Future
+    from config import BotConfig
+    from ibkr_execution import IBKRNQBotRunner
+    from trade_journal import TradeJournal
+
+    ts = pd.date_range("2026-12-31 15:00:00", periods=5, freq="2min", tz="UTC")
+    tt_df = pd.DataFrame(
+        {
+            "timestamp": ts,
+            "open": [27480.0 + i for i in range(5)],
+            "high": [27485.0 + i for i in range(5)],
+            "low": [27478.0 + i for i in range(5)],
+            "close": [27482.0 + i for i in range(5)],
+            "volume": [1000.0] * 5,
+            "bar_vwap": [27481.5 + i for i in range(5)],
+            "bid_volume": [420.0] * 5,
+            "ask_volume": [580.0] * 5,
+        }
+    )
+    tv_df = tt_df[["timestamp", "open", "high", "low", "close", "volume"]].copy()
+    tv_df["close"] = tv_df["close"] - 2.0
+
+    # 1. Auto mode with TT credentials -> Tastytrade primary, journal logs microstructure fields
+    cfg = BotConfig()
+    cfg.ibkr.data_feed_provider = "auto"
+    cfg.ibkr.tastytrade_client_secret = "dummy_secret"
+    cfg.ibkr.tastytrade_refresh_token = "dummy_refresh"
+    cfg.ibkr.use_tradingview_data = True
+    runner = IBKRNQBotRunner(cfg, mode="paper")
+    runner.journal = TradeJournal(base_dir=str(tmp_path / "j_tt"), timezone="America/New_York")
+    runner.contract = Future(conId=840227399, symbol="MNQ", localSymbol="MNQH7", multiplier="2", exchange="CME", currency="USD")
+    assert runner.tt_feed is not None and runner.tv_feed is not None
+
+    runner.tt_feed.fetch_bars = lambda **kw: tt_df.copy()
+    runner.tt_feed.get_latest_quote = lambda: {"bid_price": 27485.75, "ask_price": 27486.0, "bid_size": 2.0, "ask_size": 3.0, "age_sec": 0.2}
+    runner.tv_feed.fetch_bars = lambda **kw: tv_df.copy()
+
+    got = runner._fetch_latest_bars()
+    assert runner._last_active_feed == "tastytrade_dxlink"
+    assert float(got["close"].iloc[-1]) == 27486.0
+
+    # Preserve extra cols through _bars_to_dataframe and journal via _on_bar_update
+    runner._check_pending_entry_guards = lambda bars: False
+    runner._check_clock_watchdog = lambda: False
+    runner._on_bar_update(got, True)
+    evs = []
+    for p in sorted((tmp_path / "j_tt" / "events").glob("*.jsonl")):
+        for line in p.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                evs.append(json.loads(line))
+    bar_evs = [e for e in evs if e.get("event") == "bar"]
+    assert len(bar_evs) == 1
+    assert bar_evs[0]["feed"] == "tastytrade_dxlink"
+    assert bar_evs[0]["bar_vwap"] == 27485.5
+    assert bar_evs[0]["bid_volume"] == 420.0
+    assert bar_evs[0]["ask_volume"] == 580.0
+    assert bar_evs[0]["bar_delta"] == 160.0
+    assert bar_evs[0]["quote_bid"] == 27485.75
+    assert bar_evs[0]["quote_ask"] == 27486.0
+
+    # 2. Automatic fallback to TV / hybrid when Tastytrade raises
+    def _boom(**kw):
+        raise RuntimeError("stale")
+
+    runner.tt_feed.fetch_bars = _boom
+    got_fb = runner._fetch_latest_bars()
+    assert runner._last_active_feed == "tradingview"
+    assert float(got_fb["close"].iloc[-1]) == 27484.0
+
+    # 3. DATA_FEED_PROVIDER=ibkr disables both external feeds
+    cfg_ib = BotConfig()
+    cfg_ib.ibkr.data_feed_provider = "ibkr"
+    cfg_ib.ibkr.tastytrade_client_secret = "dummy_secret"
+    cfg_ib.ibkr.tastytrade_refresh_token = "dummy_refresh"
+    cfg_ib.ibkr.use_tradingview_data = True
+    runner_ib = IBKRNQBotRunner(cfg_ib, mode="paper")
+    assert runner_ib.tt_feed is None
+    assert runner_ib.tv_feed is None
+
+
+
 
 
