@@ -193,6 +193,184 @@ footer { margin-top: 42px; padding-top: 16px; border-top: 1px solid var(--border
 </style>
 </head>
 <body>
+<!-- QH_STANDALONE_NAV_START -->
+<style id="qh-standalone-nav-style">
+#qh-standalone-nav {
+  position: relative;
+  z-index: 60;
+  background: #0b101d;
+  color: #e6ebf5;
+  border-bottom:1px solid #1f2b42;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  font-size: 12.5px;
+  line-height: 1.2;
+  padding: 8px 16px;
+  box-sizing: border-box;
+}
+#qh-standalone-nav.qh-hidden { display: none !important; }
+#qh-standalone-nav .qh-nav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  max-width: 1680px;
+  margin: 0 auto;
+}
+#qh-standalone-nav .qh-nav-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#qh-standalone-nav .qh-nav-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  color: #f8fafc;
+  text-decoration: none;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid #1f2b42;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+#qh-standalone-nav .qh-nav-brand:hover {
+  background: rgba(59, 130, 246, 0.16);
+  border-color: rgba(59, 130, 246, 0.45);
+}
+#qh-standalone-nav .qh-nav-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.65);
+  flex-shrink: 0;
+}
+#qh-standalone-nav .qh-nav-sep {
+  width: 1px;
+  height: 18px;
+  background: #1f2b42;
+  margin: 0 2px;
+  flex-shrink: 0;
+}
+#qh-standalone-nav .qh-nav-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 7px;
+  color: #94a3b8;
+  text-decoration: none;
+  font-weight: 600;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+#qh-standalone-nav .qh-nav-link:hover {
+  color: #f8fafc;
+  background: rgba(148, 163, 184, 0.12);
+}
+#qh-standalone-nav .qh-nav-link.qh-active {
+  color: #ffffff;
+  background: rgba(59, 130, 246, 0.22);
+  border-color: #3b82f6;
+}
+#qh-standalone-nav .qh-nav-ext {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  color: #38bdf8;
+  text-decoration: none;
+  font-weight: 600;
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  white-space: nowrap;
+  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+#qh-standalone-nav .qh-nav-ext:hover {
+  color: #ffffff;
+  background: rgba(56, 189, 248, 0.2);
+  border-color: #38bdf8;
+}
+</style>
+<nav id="qh-standalone-nav" aria-label="Quant Hub Navigation">
+  <div class="qh-nav-inner">
+    <div class="qh-nav-group">
+      <a class="qh-nav-brand" href="/"><span class="qh-nav-dot" aria-hidden="true"></span><span>&larr; Quant Hub</span></a>
+      <span class="qh-nav-sep" aria-hidden="true"></span>
+      <a class="qh-nav-link" href="/" data-qh-en="Overview" data-qh-cz="Přehled">Overview</a>
+      <a class="qh-nav-link" href="/nq.html" data-qh-en="NQ / MNQ" data-qh-cz="NQ / MNQ">NQ / MNQ</a>
+      <a class="qh-nav-link qh-active" href="/analysis.html" aria-current="page" data-qh-en="NQ Analysis" data-qh-cz="NQ Analýza">NQ Analysis</a>
+      <a class="qh-nav-link" href="/es/" data-qh-en="ES / MES" data-qh-cz="ES / MES">ES / MES</a>
+      <a class="qh-nav-link" href="/es/es_phase3_quant_audit.html" data-qh-en="ES Quant Audit" data-qh-cz="ES Quant Audit">ES Quant Audit</a>
+      <a class="qh-nav-link" href="/paper.html" data-qh-en="Paper Live (8W)" data-qh-cz="Paper Live (8T)">Paper Live (8W)</a>
+    </div>
+    <a class="qh-nav-ext" href="https://quant-es-nq-dashboard.pages.dev/" target="_blank" rel="noopener noreferrer">quant-es-nq &nearr;</a>
+  </div>
+</nav>
+<script id="qh-standalone-nav-script">
+(function () {
+  var nav = document.getElementById('qh-standalone-nav');
+  if (!nav) return;
+  try {
+    if (window.self !== window.top) {
+      nav.classList.add('qh-hidden');
+      return;
+    }
+  } catch (e) {
+    nav.classList.add('qh-hidden');
+    return;
+  }
+  function detectLang(hint) {
+    if (hint === 'cz' || hint === 'cs') return 'cz';
+    if (hint === 'en') return 'en';
+    try {
+      var q = new URLSearchParams(window.location.search).get('lang');
+      if (q === 'cz' || q === 'cs') return 'cz';
+      if (q === 'en') return 'en';
+    } catch (e) {}
+    try {
+      var stored = window.localStorage.getItem('nq_dash_lang');
+      if (stored === 'cz' || stored === 'cs') return 'cz';
+      if (stored === 'en') return 'en';
+    } catch (e) {}
+    if (typeof DEFAULT_LANG !== 'undefined') {
+      if (DEFAULT_LANG === 'cz' || DEFAULT_LANG === 'cs') return 'cz';
+      if (DEFAULT_LANG === 'en') return 'en';
+    }
+    var dl = (document.documentElement.getAttribute('lang') || '').toLowerCase();
+    return (dl === 'cs' || dl === 'cz') ? 'cz' : 'en';
+  }
+  function applyNavLang(hint) {
+    var lang = detectLang(hint);
+    var nodes = nav.querySelectorAll('[data-qh-en][data-qh-cz]');
+    for (var i = 0; i < nodes.length; i++) {
+      nodes[i].textContent = lang === 'cz'
+        ? nodes[i].getAttribute('data-qh-cz')
+        : nodes[i].getAttribute('data-qh-en');
+    }
+  }
+  applyNavLang();
+  document.addEventListener('DOMContentLoaded', function () { applyNavLang(); });
+  window.addEventListener('storage', function (ev) {
+    if (!ev || ev.key === 'nq_dash_lang') applyNavLang();
+  });
+  document.addEventListener('click', function (ev) {
+    var el = ev.target && ev.target.closest
+      ? ev.target.closest('#langSeg, [data-lang], #langBtn, #langToggle')
+      : null;
+    if (!el) return;
+    var hinted = el.getAttribute && el.getAttribute('data-lang');
+    setTimeout(function () { applyNavLang(hinted || undefined); }, 0);
+  });
+})();
+</script>
+<!-- QH_STANDALONE_NAV_END -->
 <header>
   <div class="nav-inner">
     <div class="brand">
